@@ -41,6 +41,8 @@ export default function Layout(props: LayoutProps) {
         <script type="module" src="/js/copy.js"></script>
         <script type="module" src="/js/tabs.js"></script>
         <script type="module" src="/js/menu.js"></script>
+
+        <script src="https://neatstats.net/view.js"></script>
       </head>
 
       <body>
