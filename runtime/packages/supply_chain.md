@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Supply chain management"
 description: "Keep Ende dependencies deterministic and safe: lockfile discipline, minimum dependency age, intentional updates, and a recommended CI baseline."
 ---
@@ -123,18 +123,29 @@ error: Module not found in frozen lockfile: https://example.com/dependency/mod.t
 
 Common causes and fixes:
 
-| Symptom                                                    | Cause                                          | Fix                                                                                                                         |
-| ---------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Need to bump a version but command fails with frozen error | Lockfile is in frozen mode                     | Re-run with `--frozen=false` (one-off) or temporarily set `"lock": { "frozen": false }`, then update and re-freeze          |
-| New transitive dependency appears after editing code       | Code now imports something not in lockfile     | Unfreeze (`--frozen=false`) and run `ende install --entrypoint <entry>.ts` to record it                                     |
-| Removed imports but lockfile still contains old entries    | Lockfile is additive; entries persist          | (Optional) regenerate: move `ende.lock` aside (`mv ende.lock ende.lock.old`), run install to recreate, compare, then commit |
-| Lockfile corruption / merge conflict                       | Manual edit or conflict left inconsistent JSON | Delete conflicting sections and re-run install, or regenerate entirely                                                      |
-| Using vendored deps but lockfile complains                 | Vendor dir out of sync with lockfile           | Re-run `ende install --entrypoint <entry>` (unfrozen) to sync both, then commit                                             |
+| Symptom                                                    | Cause                                          | Fix                                                                                                                                                                                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Need to bump a version but command fails with frozen error | Lockfile is in frozen mode                     | Re-run with `--frozen=false` (one-off) or temporarily set `"lock": { "frozen": false }`, then update and re-freeze                                                                                                    |
+| New transitive dependency appears after editing code       | Code now imports something not in lockfile     | Unfreeze (`--frozen=false`) and run `ende install --entrypoint <entry>.ts` to record it                                                                                                                               |
+| Removed imports but lockfile still contains old entries    | Lockfile is additive; entries persist          | (Optional) regenerate: move `ende.lock` aside (`mv ende.lock ende.lock.old`), run install to recreate, compare, then commit. This drops extension and `isolate` approvals ([see below](#safe-regeneration-checklist)) |
+| Lockfile corruption / merge conflict                       | Manual edit or conflict left inconsistent JSON | Delete conflicting sections and re-run install, or regenerate entirely                                                                                                                                                |
+| Using vendored deps but lockfile complains                 | Vendor dir out of sync with lockfile           | Re-run `ende install --entrypoint <entry>` (unfrozen) to sync both, then commit                                                                                                                                       |
+| `changed since ende.lock approved it`                      | An extension or `isolate` rule changed         | Review and approve with `ende install` (or the `ende install --entrypoint …` command the error names), then commit                                                                                                    |
+| `has no record of these isolate rules` (`ende ci`)         | A new `isolate` rule was never recorded        | Run `ende install --entrypoint <entry>` with an entry point that imports it, then commit `ende.lock`; remove rules nothing imports                                                                                    |
 
 ## Safe regeneration checklist
 
 Only regenerate the entire `ende.lock` when necessary (corruption, massive
 pruning). When you do:
+
+> [!WARNING]
+>
+> `ende.lock` also holds the approvals for your
+> [extensions](/runtime/fundamentals/extensions/) and
+> [`isolate` rules](/runtime/fundamentals/sandboxed_dependencies/) (Ende
+> NEXT_RELEASE+). Deleting it drops every approval: the next run records each
+> one again as it is now, with only a `Recorded …` line. Check that what those
+> lines say each extension and sandbox will run with is what you expect.
 
 1. Back it up: `cp ende.lock ende.lock.bak`.
 2. Remove it: `rm ende.lock`.
@@ -147,7 +158,8 @@ pruning). When you do:
 These are complementary:
 
 - Lockfile: records exact resolved versions + integrity hashes for remote and
-  JSR deps.
+  JSR deps, and what each extension and `isolate` rule was approved to run
+  with.
 - Vendor directory: stores the actual source locally for hermetic, offline, and
   patchable builds.
 

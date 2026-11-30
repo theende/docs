@@ -122,7 +122,10 @@ ende info jsr:@ende/http
 ## Lockfile and reproducible installs
 
 Ende automatically maintains a `ende.lock` file recording the exact version and
-integrity hash of every dependency, and verifies it on subsequent runs. Commit
+integrity hash of every dependency, and verifies it on subsequent runs. It also
+records what each [extension](/runtime/fundamentals/extensions/) and
+[`isolate` rule](/runtime/fundamentals/sandboxed_dependencies/) was approved to
+run with (Ende NEXT_RELEASE+), so deleting it drops those approvals. Commit
 it. In CI and production, install strictly from the lockfile with
 [`ende ci`](/runtime/reference/cli/ci/), which errors if `ende.lock` is missing
 or out of date instead of silently resolving new versions:

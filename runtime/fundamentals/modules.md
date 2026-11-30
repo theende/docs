@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Modules"
 description: "Learn how Ende's ECMAScript module system works: importing local and third-party modules, import attributes, import maps, and supported import types such as Wasm and data URLs."
 oldUrl:
@@ -334,6 +334,35 @@ import { camelCase } from "@luca/cases";
 The remapped name can be any valid specifier. It's a very powerful feature in
 Ende that can remap anything. Learn more in the
 [configuration dependencies section](/runtime/reference/ende_json/#dependencies).
+
+The one exception is `extension:`. An import map entry that points at an
+extension is an error, so an extension is always imported by its own name:
+
+```sh
+$ ende run viamap.ts
+error: Import map entries can't point at extensions: "x" resolves to "extension:@acme/x". Import "extension:@acme/x" directly.
+```
+
+## Importing extensions
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> The `extension:` scheme is new in this release.
+
+An import that starts with `extension:` loads an
+[extension](/runtime/fundamentals/extensions/) declared in the `extensions`
+field of `ende.json`. The extension runs in a worker of its own, with its own
+permissions, and its functions return promises:
+
+```ts title="main.ts"
+import { greet } from "extension:@acme/greet";
+
+console.log(await greet("./data/name.txt"));
+```
+
+The name after `extension:` must be one that `ende.json` declares. Extensions
+can only be imported in the main thread, not from a worker or from another
+extension.
 
 ## Differentiating between `imports` or `importMap` in `ende.json` and `--import-map` option
 

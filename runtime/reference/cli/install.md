@@ -22,7 +22,9 @@ on how Ende handles modules, see
 
 Use this command to install all dependencies defined in
 [`ende.json`](/runtime/fundamentals/configuration/). They are installed in the
-global cache.
+global cache. It also records and approves changes to the extensions and
+`isolate` rules `ende.json` declares (see
+[below](#approving-extensions-and-isolate-rules)).
 
 ### ende install [PACKAGES]
 
@@ -53,6 +55,87 @@ ende install -e main.js
 Download jsr:@ende/fmt
 Download jsr:@ende/path
 ```
+
+### Approving extensions and isolate rules
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Approvals and `--yes` (`-y`) are new in this release.
+
+`ende.lock` records what each [extension](/runtime/fundamentals/extensions/)
+and each [`isolate` rule](/runtime/fundamentals/sandboxed_dependencies/) was
+approved to run with. When one changes, `ende run` and the other commands stop
+and point you here. `ende install` records new extensions, and with
+`--entrypoint` new `isolate` rules, then shows each change and asks before
+recording it:
+
+```sh
+$ ende install
+Extension "@acme/greet" changed:
+  grant (ende.json):
+    - {"read":["./data"]}
+    + {"read":["./data"],"net":["api.example.com"]}
+  it will run with: read /Users/me/app/data
+Approve these extension changes? [y/N] y
+Recorded the approved changes to extension "@acme/greet" in ende.lock.
+```
+
+Answering no, or pressing Enter, leaves the lockfile as it was and exits with
+an error. The question needs stdin and stderr on a terminal. Without one,
+`ende install` prints the changes and refuses:
+
+```sh
+$ ende install </dev/null
+Extension "@acme/greet" changed:
+  grant (ende.json):
+    - {"read":["./data"]}
+    + {"read":["./data"],"net":["api.example.com"]}
+  it will run with: read /Users/me/app/data
+error: Extension changes need approval: run `ende install` where Ende can ask (stdin and stderr on a terminal) to review them, or `ende install --yes` to approve them. No changes were approved.
+```
+
+`--yes` (`-y`) approves every change without asking. `--no-prompt` or
+`ENDE_NO_PROMPT` turns the question off, so only `--yes` approves. A frozen
+lockfile (`--frozen`, or `"lock": { "frozen": true }`) can't take an approval,
+so the command fails; pass `--frozen=false` to approve.
+[`ende ci`](/runtime/reference/cli/ci/) never approves.
+
+`isolate` rules are recorded per entry point. Plain `ende install` records
+none, and it and `ende install --entrypoint` warn about each rule still
+unrecorded:
+
+```sh
+$ ende install
+Warning ende.lock has no record of these isolate rules yet, so `ende ci` fails and the first run that imports them records them:
+  isolate["./vendor/csv/"]
+Run `ende install --entrypoint <entry>` with the entry points that import them (or, for a rule only a computed import() reaches, its sandboxed module), and commit ende.lock. Remove rules nothing imports.
+```
+
+Pass the entry points that import the rule, or, for a rule only a computed
+`import()` reaches, the sandboxed module itself:
+
+```sh
+$ ende install --entrypoint main.ts
+Recorded isolate["./vendor/csv/"] in ende.lock; it will run with: no permissions
+```
+
+A run that would give a sandbox more than any approved run is also approved per
+entry point. The error names the command:
+
+```sh
+$ ende install --entrypoint main.ts --yes
+isolate["./vendor/csv/"] changed:
+  grant (ende.json):
+    - []
+    + {"read":["./data"]}
+  new run from main.ts (asks for: no manifest): read /Users/me/app/data
+  (never more than the app)
+Recorded the approved changes to isolate["./vendor/csv/"] in ende.lock.
+```
+
+Only the workspace root's `extensions` and `isolate` apply. In a workspace
+member's `ende.json`, either field makes `ende install` fail, with an error that
+says to move it to the root.
 
 ### ende install --global [PACKAGE_OR_URL]
 

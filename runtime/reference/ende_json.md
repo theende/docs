@@ -1,7 +1,7 @@
 ---
 last_modified: 2026-11-30
 title: "Configuration file (ende.json)"
-description: "Reference for every ende.json field: dependencies and import maps, tasks, lint and fmt, lockfile, TypeScript compiler options, unstable flags, include/exclude, exports, permissions, compile, desktop, and proxies."
+description: "Reference for every ende.json field: dependencies and import maps, tasks, lint and fmt, lockfile, TypeScript compiler options, unstable flags, include/exclude, exports, permissions, extensions, isolate, compile, desktop, and proxies."
 oldUrl:
   - /runtime/manual/basics/modules/import_maps/
   - /runtime/basics/import_maps/
@@ -312,6 +312,11 @@ Ende uses lockfile by default, you can disable it with following configuration:
   "lock": false
 }
 ```
+
+[Extensions](#extensions) and [`isolate`](#isolate) rules need the lockfile,
+which records what each one was approved to run with. While either is declared,
+`"lock": false` is an error; `--no-lock` on the command line runs them unpinned,
+with a warning (Ende NEXT_RELEASE+).
 
 ### Merge conflicts
 
@@ -766,6 +771,150 @@ in that a script could modify the `ende.json` to elevate permissions. That's why
 this requires an explicit opt-in with `-P` and is not loaded by default.
 
 If you're ok with this risk, then this feature will be useful for you.
+
+While [extensions](#extensions) are declared, the app can't write its root
+`ende.json`, its lockfile or its vendor folder, even with `--allow-write` or
+`-A`, and no extension or sandbox may write a config file or lockfile anywhere
+(Ende NEXT_RELEASE+). A subprocess started with `--allow-run` isn't bound by
+this.
+
+## Extensions
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> The `extensions` field is new in this release.
+
+The `extensions` field declares the sandboxed extensions the program can import
+as `extension:@scope/name`. Each one runs in a worker of its own with only the
+permissions granted here. The [Extensions guide](/runtime/fundamentals/extensions/)
+explains how to write and approve one.
+
+```json title="ende.json"
+{
+  "extensions": {
+    "@acme/greet": {
+      "source": "./ext/greet/mod.ts",
+      "permissions": { "read": ["./data"] }
+    },
+    "@acme/pure": {
+      "source": "./ext/pure/mod.ts",
+      "permissions": []
+    }
+  }
+}
+```
+
+Each key is the extension's name, `@scope/name`, in lowercase ASCII letters,
+digits and hyphens, neither part starting with a hyphen. Each entry has exactly
+two fields, both required; any other field is an error.
+
+| Field         | Type            | Description                                                                                 |
+| ------------- | --------------- | ------------------------------------------------------------------------------------------- |
+| `source`      | string          | The extension's entry module. See the forms below.                                          |
+| `permissions` | array or object | What the extension is granted. `[]` grants nothing; there is no default, so it must be set. |
+
+`source` takes one of these forms:
+
+- a path relative to `ende.json` starting with `./` or `../`, such as
+  `./ext/greet/mod.ts`;
+- a `file:` URL, for an absolute path;
+- an `https:` URL;
+- a `jsr:` package, `jsr:@scope/name`, with an optional version and path
+  (`jsr:@scope/name@1/sub`).
+
+A bare path (`ext/mod.ts`) is an error that suggests `./ext/mod.ts`, and an
+absolute path needs a `file:` URL. `npm:`, `http:` and `data:` sources are
+errors. A local source's folder must be below the folder that holds `ende.json`:
+the extension may read its whole folder, and the app may not write to it.
+
+`permissions` is either:
+
+- a list of permission names, each granting that whole kind: `all`, `read`,
+  `write`, `import`, `env`, `net`, `run`, `ffi`, `sys`;
+- an object in the form of a [permission set](#permissions), with lists, `true`,
+  `false`, or `allow`/`deny` (and `ignore` for `read` and `env`) objects. Relative
+  paths resolve against `ende.json`.
+
+A permission set's name isn't accepted: the grant is written inline. The
+extension runs with this grant intersected with the permissions its own
+`manifest` export asks for. Its grant doesn't depend on the app's permissions.
+
+`extensions` can only be set in the workspace root's `ende.json`. In a workspace
+member's `ende.json` it is an error for an `extension:` import, type checking,
+`ende install`, `ende ci`, `ende cache` and `ende grants`. In the `ende.json` of
+a package the root lists under [`links`](#overriding-packages) it is ignored
+with a warning, and its extensions can't be imported. Ende also refuses to run
+in a nested workspace or an unlisted folder the root's `extensions` would cover;
+see [Isolate](#isolate). While any extension is declared, the lockfile can't be
+turned off (see [Lockfile](#lockfile)).
+
+## Isolate
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> The `isolate` field is new in this release.
+
+The `isolate` field names dependencies to run in a sandbox of their own, with
+only the permissions granted here, and never more than the program has. The
+[Per-package permissions guide](/runtime/fundamentals/sandboxed_dependencies/)
+explains how sandboxes behave.
+
+```json title="ende.json"
+{
+  "isolate": {
+    "./vendor/csv/": { "permissions": [] },
+    "./vendor/report/": { "permissions": { "write": ["./out"] }, "lazy": true },
+    "./vendor/fast/": { "permissions": [], "sync": true }
+  }
+}
+```
+
+Each key is a matcher. Modules are matched by their resolved specifier, after
+the import map:
+
+| Matcher                    | Matches                                                                |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `jsr:@scope/name`          | Every version and entry of the package.                                |
+| `https:` URL ending in `/` | Every module under that URL.                                           |
+| other `https:` URL         | That one module, whatever its query or fragment.                       |
+| `./dir/` or `../dir/`      | Every module in that folder, relative to `ende.json`. Must end in `/`. |
+| `file:` URL ending in `/`  | Every module in that folder.                                           |
+
+A `jsr:` matcher with a version or a path (`jsr:@std/csv@1`) is an error that
+suggests the package name. A folder without the trailing `/`, or a path without
+`./` (`vendor/x/`), is an error that suggests the right form. `npm:` and `http:`
+matchers are errors, and so is a folder that holds `ende.json` or is above it.
+A rule can't match an extension's source or overlap a local extension's folder.
+
+A module several rules match belongs to the most specific one: the deepest
+folder or the longest URL prefix, whatever order the rules are written in. A
+rule that matches no module of a run's graph gives a warning.
+
+Each rule has these fields; any other field is an error:
+
+| Field         | Type            | Default    | Description                                                                                                                                                                                                  |
+| ------------- | --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `permissions` | array or object | (required) | What the sandbox is granted, in the same forms as an extension's `permissions`, except that `write` must name folders of data: `["write"]`, `["all"]` and `{"write": true}` are errors. `[]` grants nothing. |
+| `sync`        | boolean         | `false`    | Calls into the sandbox block until they return, and give values instead of promises.                                                                                                                         |
+| `lazy`        | boolean         | `false`    | The sandbox's worker starts at the first call instead of at the import. Only functions can be imported from the rule.                                                                                        |
+
+The sandbox runs with `permissions` intersected with the manifests of the
+entries the app imports (if they export one) and with the program's own
+permissions. `sync` and `lazy` aren't permissions: changing them needs no new
+approval in the lockfile.
+
+`isolate` can only be set in the workspace root's `ende.json`. In a workspace
+member's `ende.json` it is an error for every command that would apply it. In
+the `ende.json` of a package the root lists under
+[`links`](#overriding-packages) it is ignored with a warning: add folder rules
+to the root, with paths relative to it, to sandbox that package's code. An
+`ende.json` in a folder the app only reaches through an import map path isn't
+read for `isolate` at all. Ende refuses to run in a folder that has its own
+`"workspace"` key, or isn't a member, when the root declares `isolate` or
+`extensions` and lists the folder, lists a member inside it, or has a folder
+rule inside it. While any rule is declared, the lockfile can't be turned off
+(see [Lockfile](#lockfile)), and
+`ende compile` and `ende desktop` refuse to build the program.
 
 ## Compile config
 

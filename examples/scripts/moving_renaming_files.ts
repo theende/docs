@@ -36,5 +36,7 @@ await Ende.rename("./hello-again.txt", "./hello.txt");
 console.log(await Ende.readTextFile("./hello.txt"));
 
 // Read and write permissions are necessary to perform this operation. The
-// source file needs to be readable and the destination path needs to be
-// writable.
+// source needs to be readable and writable, and the destination path needs to
+// be writable. When the source is a directory, write access must also cover
+// everything inside it: a `--deny-write` rule for any path in the directory
+// denies the rename (Ende NEXT_RELEASE+).

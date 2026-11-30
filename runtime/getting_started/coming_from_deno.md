@@ -187,6 +187,48 @@ Some `@std/*` packages read `Deno.version.deno` and break on Ende, so switch
 even if your imports seem to work. Browse the packages in the
 [standard library reference](/runtime/reference/std/).
 
+## Intentional differences
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> These differences are new in this release.
+
+Ende keeps Deno's permission model but closes some gaps in it on purpose. Code
+that relied on them fails with `NotCapable` or a load error:
+
+- **Deny rules hold through symlinks.** A `--deny-read` or `--deny-write` rule
+  also matches with symlinks resolved, on the rule and on the path. If `link`
+  points to `real`, `--deny-read=link` denies `real/secret.txt` too. On macOS
+  that includes `/tmp` and `/var`, which are symlinks into `/private`. See
+  [Symbolic links](/runtime/reference/permissions/#symbolic-links).
+- **Renaming a directory needs write access to all of it.** `Ende.rename` on a
+  directory is denied when a `--deny-write` rule covers anything inside it, as
+  a recursive `Ende.remove` already was. See
+  [File system access](/runtime/reference/permissions/#file-system-access).
+- **`ende eval` honors deny flags.** It still allows everything by default, but
+  `--deny-read`, `--deny-write` and the other `--deny-*` flags now apply. See
+  [`ende eval`](/runtime/reference/cli/eval/).
+- **Remote modules can't redirect to other schemes.** A module fetched over
+  `http:` or `https:` can redirect only to another `http:` or `https:` URL, also
+  when the redirect comes from the cache. See
+  [Importing from the Web](/runtime/reference/permissions/#importing-from-the-web).
+
+Ende also adds ways to run part of a program with its own permissions, which
+Deno doesn't have:
+
+- [Sandboxed dependencies](/runtime/fundamentals/sandboxed_dependencies/): name
+  a dependency in the `isolate` key of `ende.json` and it runs in its own worker
+  with only the permissions its rule grants, never more than the app.
+- [Extensions](/runtime/fundamentals/extensions/): plugins imported as
+  `extension:@scope/name`, each in its own worker with the permissions you grant
+  it in `ende.json`.
+- [`ende grants`](/runtime/reference/cli/grants/) reports which dependencies
+  run sandboxed, what each may do, and whether the lockfile pins them.
+
+`-A` doesn't widen either kind of sandboxed code. See
+[Permissions](/runtime/fundamentals/security/#permissions) in the security
+guide.
+
 ## Drop features Ende removed
 
 Ende removed these Deno features. Removed `--unstable-*` flags print a tip

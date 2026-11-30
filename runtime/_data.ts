@@ -195,6 +195,14 @@ export const sidebar = [
         href: "/runtime/fundamentals/security/"
       },
       {
+        title: "Extensions",
+        href: "/runtime/fundamentals/extensions/"
+      },
+      {
+        title: "Package permissions",
+        href: "/runtime/fundamentals/sandboxed_dependencies/"
+      },
+      {
         title: "Modules",
         href: "/runtime/fundamentals/modules/"
       },

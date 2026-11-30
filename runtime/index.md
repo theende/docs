@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-28
+last_modified: 2026-11-30
 title: "Get started with Ende"
 description: "Install Ende and build your first project: why Ende, install, create, run, test, add a dependency, and use the built-in toolchain. No build step, no config."
 pagination_next: /runtime/getting_started/installation/
@@ -30,6 +30,11 @@ This page takes you from nothing to a running, tested project in a few minutes.
   directly. No `tsc`, no build step, no config.
 - **[Secure by default](/runtime/fundamentals/security/).** Code runs in a
   sandbox with no file, network, or environment access until you grant it.
+- **Sandboxed plugins.** Load plugins as
+  [extensions](/runtime/fundamentals/extensions/), or name dependencies you
+  don't fully trust in [`isolate`](/runtime/fundamentals/sandboxed_dependencies/).
+  Each runs in its own worker with only the permissions you grant it in
+  `ende.json` (Ende NEXT_RELEASE+).
 - **A full toolchain, no plumbing.** Built-in
   [formatter](/runtime/lint_and_format/), [linter](/runtime/lint_and_format/),
   [test runner](/runtime/test/), benchmarking, and

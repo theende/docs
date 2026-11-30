@@ -37,9 +37,23 @@ the key principles of Ende's security model:
   code executing on the same thread shares the same privilege level. It is not
   possible for different modules to have different privilege levels within the
   same thread.
+- **Code that needs different permissions runs in its own worker**: To give part
+  of a program different permissions, Ende runs it on a separate thread with its
+  own permission set, and calls into it through a proxy (async unless the rule
+  sets `sync`) (Ende NEXT_RELEASE+). A dependency named in
+  [`isolate`](/runtime/fundamentals/sandboxed_dependencies/) in `ende.json` gets
+  at most what the app has, and less if its rule says so. An
+  [extension](/runtime/fundamentals/extensions/) gets exactly what its
+  `ende.json` entry and its manifest both allow, which may be more or less than
+  the app has.
 - **Code can not escalate its privileges without user consent**: Code executing
   in an Ende runtime can not escalate its privileges without the user agreeing
   explicitly to an escalation via interactive prompt or a invocation time flag.
+  An extension's grant in `ende.json` is such an agreement
+  (Ende NEXT_RELEASE+): it is pinned in the lockfile, and a changed grant is
+  refused until `ende install` approves it. Two things skip that check:
+  `--no-lock` runs the changed grant with a warning, and after `ende.lock` is
+  deleted the next run records the grant again with a notice.
 - **The initial static module graph can import modules without restrictions**:
   All modules that are imported in the initial static module graph (local files,
   jsr packages, and remote URLs) are loaded by the runtime without consulting
@@ -50,7 +64,11 @@ the key principles of Ende's security model:
   exemption applies only to loading. Once code runs, anything it does still goes
   through the permission system, and `import()` calls with non-literal
   specifiers (e.g. `import(someVariable)`) are checked against `--allow-read` /
-  `--allow-import` at runtime.
+  `--allow-import` at runtime. Extensions and sandboxed dependencies are
+  exceptions (Ende NEXT_RELEASE+): an extension's static graph may read local
+  files only from its own folder, and a sandboxed dependency needs its own read
+  permission for local files outside its folder. See
+  [the Permissions reference](/runtime/reference/permissions/#file-system-access).
 
 These key principles are designed to provide an environment where a user can
 execute code with minimal risk of harm to the host machine or network. The
@@ -134,6 +152,17 @@ extreme, `-A` (`--allow-all`) grants everything and turns the sandbox off
 entirely, giving the same access as running code in Node, so reach for it
 sparingly.
 
+`-A` covers only the app's own code (Ende NEXT_RELEASE+). Sandboxed
+dependencies and extensions keep the permissions `ende.json` gives them, and
+when extensions are declared, the app still can't write the config file, the
+lockfile, the vendor folder or a local extension's folder. That holds only
+inside the Ende process: a subprocess (`--allow-run`) or native code
+(`--allow-ffi`), both part of `-A`, can still change them. The next run refuses
+a changed grant or changed code for an extension the lockfile already records,
+unless the lockfile was changed to match. Other edits aren't caught: a newly
+declared extension is recorded on its first run, and the app's own permissions
+in `ende.json` aren't pinned.
+
 See the [Permissions reference](/runtime/reference/permissions/) for every
 permission and its flags, and
 [`permissions` in ende.json](/runtime/reference/ende_json/#permissions) for
@@ -191,6 +220,19 @@ Dropping permissions you no longer need after startup is a simple way to shrink
 the attack surface available to the rest of your code, including your
 dependencies.
 
+A revoke also reaches dependencies sandboxed with
+[`isolate`](/runtime/fundamentals/sandboxed_dependencies/), even ones already
+running, because a sandbox never has more than the app (Ende NEXT_RELEASE+).
+After `Ende.permissions.revoke({ name: "read" })`, a sandbox granted `read`
+fails too:
+
+```text
+NotCapable: ./vendor/pkg/: Requires read access to "secret.txt", which the app itself isn't allowed. isolate["./vendor/pkg/"] can only narrow the app's permissions; run again with the --allow-read flag
+```
+
+Extensions have their own permissions, so the app's revoke doesn't change
+them.
+
 ## Evaluation of code
 
 Ende sets no limits on the execution of code at the same privilege level. This
@@ -214,6 +256,16 @@ using all of these when executing arbitrary untrusted code:
 - Run `ende` with limited permissions and determine upfront what code actually
   needs to run (and prevent more code being loaded using `--frozen` lockfile and
   `--cached-only`).
+- Give an untrusted dependency only the permissions it needs by naming it in
+  [`isolate`](/runtime/fundamentals/sandboxed_dependencies/) in `ende.json`.
+  It runs in its own worker with what its rule grants, never more than the app,
+  and its grant is pinned in the lockfile (Ende NEXT_RELEASE+). As for the app,
+  granting it `run` or `ffi` lets it [bypass the sandbox](#permissions-that-bypass-the-sandbox).
+- Load plugins as [extensions](/runtime/fundamentals/extensions/), each in its
+  own worker with the permissions you grant it in `ende.json`, and with its
+  code and grant pinned in the lockfile (Ende NEXT_RELEASE+). Granting it `run`,
+  `ffi` or unscoped `write` lets it
+  [bypass the sandbox](#permissions-that-bypass-the-sandbox).
 - Isolate the untrusted part in a
   [Web Worker with a reduced permission set](/runtime/reference/web_platform_apis/#specifying-worker-permissions),
   so it cannot inherit everything the main program was granted.
@@ -252,6 +304,9 @@ When a permission broker is active:
   mode).
 - Every permission check is sent to the broker; the broker must reply with a
   decision for each request.
+- In a sandboxed dependency or an extension, the broker can only narrow: a
+  `"deny"` applies, but an `"allow"` falls back to that code's own permissions,
+  so a broker can't widen them (Ende NEXT_RELEASE+).
 
 If anything goes wrong during brokering (for example: Ende cannot connect to the
 socket/pipe, messages are malformed, arrive out of order, IDs do not match, or

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-06
+last_modified: 2026-11-30
 title: "ende compile"
 oldUrl:
   - /runtime/manual/tools/compile/
@@ -286,6 +286,31 @@ import "./worker.ts";
 ```sh
 ende compile main.ts
 ```
+
+## Extensions and isolate rules
+
+A compiled executable can't start the workers that
+[extensions](/runtime/fundamentals/extensions/) and
+[`isolate` rules](/runtime/fundamentals/sandboxed_dependencies/) run in, so
+`ende compile` refuses a program that uses them, rather than run their code
+with the program's permissions (Ende NEXT_RELEASE+). A program that imports an
+extension:
+
+```sh
+$ ende compile main.ts
+Check main.ts
+error: ende compile doesn't support extensions yet: "extension:@acme/x"
+```
+
+An `ende.json` with `isolate` rules, whether or not the program imports what
+they match:
+
+```sh
+$ ende compile main.ts
+error: ende compile doesn't support "isolate" rules yet: a compiled app can't run its sandboxed dependencies in sandboxes. Remove "isolate" from ende.json to compile.
+```
+
+`ende desktop` refuses both with the same messages.
 
 ## Self-Extracting Executables
 

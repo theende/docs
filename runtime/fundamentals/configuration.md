@@ -66,6 +66,9 @@ including:
 - [`include` and `exclude`](/runtime/reference/ende_json/#include-and-exclude)
 - [Exports](/runtime/reference/ende_json/#exports)
 - [Permissions](/runtime/reference/ende_json/#permissions)
+- [Extensions](/runtime/reference/ende_json/#extensions) and
+  [`isolate` rules](/runtime/reference/ende_json/#isolate), which run code in a
+  sandbox of its own (Ende NEXT_RELEASE+)
 - [Compile options](/runtime/reference/ende_json/#compile-config)
 - [Minimum dependency age](/runtime/reference/ende_json/#minimum-dependency-age)
 

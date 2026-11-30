@@ -170,6 +170,26 @@ Enable unstable net APIs. These APIs include:
 - [`WebSocketStream`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocketStream)
 - [`Ende.DatagramConn`](https://docs.ende.sh/api/ende/~/Ende.DatagramConn)
 
+## `--unstable-fs`
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `Ende.openRoot` is new in this release.
+
+Enable unstable file system APIs. Today that is `Ende.openRoot`, its sync form
+`Ende.openRootSync`, and the `Ende.Root` class they return. A root is a handle
+to a directory that file names are resolved under without leaving it. Without
+the flag these names are `undefined` on the `Ende` namespace.
+
+```sh
+ende run --unstable-fs --allow-read=./uploads --allow-write=./uploads main.ts
+```
+
+It can also be enabled with `"unstable": ["fs"]` in `ende.json`; it has no
+environment variable. See [Roots](/runtime/reference/permissions/#roots) for how
+roots interact with permissions, and the
+[example](/examples/fs_root/) for a walkthrough.
+
 ## `--unstable-otel`
 
 Enable the

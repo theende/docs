@@ -19,8 +19,9 @@ code are what enforce the rules.
 A dependency runs sandboxed when a rule in the `isolate` key of `ende.json`
 matches it. The report also lists the extensions declared in `ende.json`, and
 whether the lockfile records what `ende.json` grants each rule and extension.
-Isolate rules and extensions will get their own guide page; this page covers
-the command.
+[Per-package permissions](/runtime/fundamentals/sandboxed_dependencies/) explains
+`isolate` rules, and [Extensions](/runtime/fundamentals/extensions/) explains
+extensions; this page covers the command.
 
 ## Usage
 

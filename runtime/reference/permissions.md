@@ -51,6 +51,34 @@ ende run -A script.ts
 ende run --allow-all script.ts
 ```
 
+`-A` applies to your app's own code. It doesn't widen code that runs with its
+own permissions (Ende NEXT_RELEASE+):
+
+- A dependency sandboxed with
+  [`isolate`](/runtime/fundamentals/sandboxed_dependencies/) in `ende.json`
+  still gets only what its rule grants. A rule with `"permissions": []` gets
+  nothing, even under `-A`.
+- An [extension](/runtime/fundamentals/extensions/) gets only what its
+  `ende.json` entry and its manifest both allow.
+- When `ende.json` declares extensions, the app can't write the config file,
+  the lockfile, the vendor folder or a local extension's folder, even with
+  `-A`. Edit them outside the app, then run `ende install`.
+
+Under `-A`, an extension declared with `"permissions": []` that reads a file,
+and the app writing its lockfile, both throw `NotCapable`:
+
+```text
+@acme/plug: Requires read access to "secret.txt". Grant it in ende.json under extensions["@acme/plug"].permissions.read (the extension's manifest must ask for it too)
+Requires write access to "ende.lock", which pins this app's extensions. Run `ende install` to change it
+```
+
+These are checks inside the Ende process. A subprocess started with
+`--allow-run` and native code loaded with `--allow-ffi`, both part of `-A`, can
+still change those files. The next run refuses a changed grant or changed code
+for an extension the lockfile already records, unless the lockfile was changed
+to match. Other edits aren't caught: a newly declared extension is recorded on
+its first run, and the app's own permissions in `ende.json` aren't pinned.
+
 By default, Ende will not generate a stack trace for permission requests as it
 comes with a hit to performance. Users can enable stack traces with the
 `ENDE_TRACE_PERMISSIONS` environment variable to `1`.
@@ -158,6 +186,18 @@ ende run --allow-write=./ --deny-write=./secrets script.ts
 ende run --deny-write script.ts
 ```
 
+Renaming or removing a directory moves or deletes everything inside it, so both
+need write access to the whole directory. A `--deny-write` rule for any path
+inside it denies the operation. With `--allow-write --deny-write=data/d/secret`,
+`Ende.rename("data/d", "data/d2")` throws
+`NotCapable: Requires write access to "data/d"`, while renaming a file elsewhere
+in `data/d` still works. `Ende.rename` also needs read access to the old path.
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `Ende.rename` used to check only the old path itself, so renaming a directory
+> could move a denied path out from under its rule. Upstream Deno still does.
+
 Some APIs in Ende are implemented using file system operations under the hood,
 even though they do not provide direct read/write access to specific files.
 These APIs read and write to disk but do not require any explicit read/write
@@ -196,6 +236,19 @@ explicit permissions, and sometimes is allowed by default:
   can narrow with `--unstable-worker-options` (Ende 2026.11.06+). A worker
   created with `import: false` can't run a remote module it imports statically,
   even when the thread that created it has `--allow-import`.
+- An [extension](/runtime/fundamentals/extensions/)'s static graph is loaded
+  with its own limits, not the app's (Ende NEXT_RELEASE+). A local extension's
+  imports may read only its own folder, with symlinks resolved, and a remote or
+  `jsr:` extension's imports can't read local files. Importing a file outside
+  that folder fails to load, even under `-A`:
+  `Extension "@acme/plug": Requires read access to ".../util.ts"`.
+- A dependency sandboxed with
+  [`isolate`](/runtime/fundamentals/sandboxed_dependencies/) loads local files
+  outside its own folder, code or data, with its own read permission
+  (Ende NEXT_RELEASE+). A sandbox granted `"permissions": []` that imports one
+  of the app's modules fails:
+  `./vendor/pkg/: Requires read access to ".../util.ts"; grant it in ende.json under isolate["./vendor/pkg/"].permissions.read`.
+  Remote modules in its graph load as usual.
 
 When fetching modules from the network, or when transpiling code from TypeScript
 to JavaScript, Ende uses the file system as a cache. This means that file system
@@ -208,6 +261,22 @@ When reading or writing through a symbolic link, Ende checks permissions based
 on the symlink's location, not the target it points to. This means if you have
 `--allow-read=/app`, you can read through a symlink at `/app/link` even if it
 points to a file outside `/app`.
+
+Deny rules are matched both ways: as written, and with symlinks resolved on both
+the rule and the path being accessed (Ende NEXT_RELEASE+). Given a symlink
+`link` that points to `real`, `--deny-read=link` also denies reading
+`real/secret.txt`, and `--deny-read=real` also denies reading
+`link/secret.txt`. The same holds for `--deny-write` and for deny rules in
+`ende.json`. Allow rules are still matched only as written.
+
+```sh
+$ ende run --allow-read --deny-read=link main.ts   # main.ts reads real/secret.txt
+error: Uncaught (in promise) NotCapable: Requires read access to "real/secret.txt", run again with the --allow-read flag
+```
+
+This also covers symlinks you didn't create. On macOS, `/var` and `/tmp` are
+symlinks into `/private`, so a rule written with one spelling now holds for a
+path written with the other.
 
 However, Ende prevents privilege escalation through symlinks. If a symlink
 resolves to a sensitive system path, additional permissions are required:
@@ -228,6 +297,78 @@ because symlinks can point to arbitrary locations.
 > using the permissions for the symlink's location. The full read/write
 > permission requirement only applies to _creating_ new symlinks with
 > [`Ende.symlink()`](/api/ende/~/Ende.symlink/).
+
+### Roots
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `Ende.openRoot` is new and unstable. It needs
+> [`--unstable-fs`](/runtime/reference/cli/unstable_flags/#--unstable-fs) or
+> `"unstable": ["fs"]` in `ende.json`.
+
+`Ende.openRoot(path, { read, write })` opens a directory as an `Ende.Root`. The
+root's methods (`readTextFile`, `writeTextFile`, `open`, `mkdir`, `rename` and
+so on) take names relative to that directory, and the names can't lead out of
+it. Use a root when a file name comes from input you don't control. See the
+[example](/examples/fs_root/).
+
+A root never gives the code that opened it more access than it already has:
+
+- Opening a root needs `--allow-read` for its directory (unless you pass
+  `read: false`), and `--allow-write` too with `write: true`. Without them
+  `openRoot` throws `NotCapable`, like any other file system call.
+- Every call through the root is checked again against where it really lands.
+  `--deny-read` and `--deny-write` rules for paths inside the root still apply,
+  and so does `Ende.permissions.revoke`. A name is checked before it is looked
+  up, so a denied name fails the same way whether or not it exists.
+- A root opened without `write: true` refuses writes, even when the program has
+  write access:
+  `NotCapable: Ende.Root.writeFile() needs a root opened with { write: true }; pass it to Ende.openRoot()`.
+- Renaming a directory under a root needs write access to everything inside it,
+  as with [`Ende.rename`](#file-system-access).
+
+A name that would resolve outside the root throws `Ende.errors.PathEscape`, a
+separate error from `NotCapable`:
+
+- an absolute name, such as `/etc/passwd`;
+- `..` that climbs above the root;
+- a symlink that points outside the root, including any symlink with an
+  absolute target;
+- on Windows, a reserved device name such as `NUL` or `COM1`, or an NTFS stream
+  name such as `a:b`.
+
+```text
+PathEscape: path ../secret.txt escapes from its root
+```
+
+`..` and symlinks are fine while they stay inside. One exception is stricter
+than Go's `os.Root`: a name that climbs above the root as written is refused
+even when a symlink would bring it back inside. If `link` points to `sub/deep`,
+`link/../../a.txt` throws `PathEscape`, while `sub/deep/../../a.txt` works.
+
+Calls that create, open for writing, rename or remove don't follow a final
+symlink, even one that stays inside the root. They act on the link itself, or
+fail. To write through a link, open its target.
+
+A root doesn't cover:
+
+- a mount point or bind mount inside the root, which is followed like any other
+  directory;
+- a hard link inside the root to a file outside it, which is read like any other
+  file, and writing to it changes the file outside;
+- files embedded in a binary built with
+  [`ende compile`](/runtime/reference/cli/compile/): `openRoot` on one of them
+  throws `NotSupported`.
+
+A root passed to an [extension](/runtime/fundamentals/extensions/) gives it no
+access of its own: the extension's permissions apply to every call. A root
+passed into a [sandboxed dependency](/runtime/fundamentals/sandboxed_dependencies/)
+lets it use the app's access to that directory. A write root over the project
+folder, the app's code or its config isn't passed into a sandbox:
+
+```text
+NotCapable: isolate["./vendor/pkg/"] may write /home/me/app through the Ende.Root it is passed, which is the folder that holds ende.json, or above it. A sandbox could then rewrite the app; pass it a root on only the folders it writes, like "./out", or a read-only root
+```
 
 ## Network access
 
@@ -581,7 +722,28 @@ By default Ende allows importing sources from following hosts:
 > replaces the default hosts (see below), so name the others you import from
 > too, for example `--allow-import=deno.land,jsr.io`.
 
-Imports are only allowed using HTTPS.
+The default hosts are allowed on port 443, so imports from them use `https:`. A
+host you add with `--allow-import=<host>` can also be imported over `http:`, and
+so can any host under `--allow-import` with no list or `-A`. With
+`--cached-only`, modules already in the cache load from any host.
+
+A remote module can redirect only to another `http:` or `https:` URL. A redirect
+to any other scheme, such as `file:`, is refused when the module is fetched, and
+again when a redirect stored in the cache is followed on a later run
+(Ende NEXT_RELEASE+):
+
+```console
+error: Failed reading location header for 'https://example.com/mod.ts' to 'file:///home/me/secret.json': a remote module can only redirect to an http: or https: URL
+```
+
+A redirect from the cache fails the same way, starting with
+`Failed resolving redirect from '…' to '…'`.
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases followed such a redirect once it was in the cache, for
+> example with `--cached-only`, and loaded the local file without read
+> permission.
 
 This allow list is applied by default for static imports, and by default to
 dynamic imports if the `--allow-import` flag is specified.

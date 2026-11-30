@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende eval"
 oldUrl: /runtime/manual/tools/eval/
 command: eval
@@ -11,6 +11,18 @@ description: "Evaluate JavaScript and TypeScript code in the command line"
 `ende eval` executes a string of code directly from the command line without
 needing a file. Unlike `ende run`, **`ende eval` runs with all permissions
 enabled by default**.
+
+The `--deny-*` flags still apply, so you can take back part of that access:
+
+```sh
+ende eval --deny-write=./data "Ende.writeTextFileSync('data/out.txt', 'x')"
+# error: Uncaught (in promise) NotCapable: Requires write access to "data/out.txt", run again with the --allow-write flag
+```
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases accepted `--deny-read`, `--deny-write` and the other
+> `--deny-*` flags on `ende eval` but ignored them.
 
 ## Basic usage
 

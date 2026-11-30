@@ -353,6 +353,12 @@ export const items = [
     category: "File system"
   },
   {
+    title: "Keeping file access inside a directory",
+    href: "/examples/fs_root/",
+    type: "example",
+    category: "File system"
+  },
+  {
     title: "Streaming file operations",
     href: "/examples/streaming_files/",
     type: "example",
