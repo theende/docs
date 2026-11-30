@@ -1,19 +1,19 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Hot module replacement"
-description: "ende desktop --hmr keeps the runtime and rendering backend alive across edits: framework dev servers in framework projects, V8 hot-swap in everything else."
+description: "ende desktop --hmr keeps the runtime and rendering backend alive across edits, hot-swapping changed modules into the running app with V8."
 ---
 
 ```sh
-ende desktop --hmr .
+ende desktop --hmr main.ts
 ```
 
 `--hmr` enables hot module replacement during development: a file watcher plus
 V8's `Debugger.setScriptSource`. The Ende runtime and the rendering backend
-(CEF, WebView, …) stay alive across changes. There is no full restart, no
-webview teardown, no reconnect.
+(CEF, WebView, …) stay alive across changes. There is no full restart and no
+webview teardown.
 
-## Plain-app HMR
+## How it works
 
 `--hmr` watches your source files and uses V8's `Debugger.setScriptSource` to
 hot-swap modules into the running isolate.
@@ -29,8 +29,13 @@ ende desktop --hmr main.ts
 ```
 
 Edit `main.ts` (change the response body, add a route) and the change applies on
-save. The runtime does not restart, the webview does not reload, the listening
-socket stays bound.
+save. The runtime does not restart and the listening socket stays bound. After a
+change is applied, every open window reloads its page, so it fetches from the
+new code.
+
+Only modules the Ende runtime has loaded are hot-swapped. A change to any other
+file in the project (HTML, CSS, or scripts that only the page loads) doesn't
+trigger anything; reload the window yourself to see it.
 
 ### What persists across reloads
 
@@ -62,32 +67,21 @@ So:
   class declaration is replaced; existing instances keep their old shape.
 - The set of imports. Adding a new `import` line requires a full reload.
 
-When the change is too disruptive to apply incrementally, `--hmr` falls back to
-a full reload of the affected module. If even that is not safe (for example,
-top-level state would be lost in a way the runtime cannot recover from), it logs
-a warning suggesting a full restart.
+When V8 rejects a change because it changes a module's imports, exports, or
+top-level `let` / `const` declarations, the runtime keeps running the old code.
+`--hmr` logs an error and reloads the open windows, which still get the old code
+from the server. Stop and start `ende desktop --hmr` to pick up such a change.
+Deleting a module the runtime has loaded also reloads the windows.
 
-## Browser-side HMR
-
-The webview is a browser. Browser HMR (fast refresh in React, Vue's HMR runtime,
-etc.) runs entirely inside the rendering backend, talking to your dev server.
-`ende desktop --hmr` does not interfere with it; if your framework wires browser
-HMR up, it works as designed.
-
-The Ende-side HMR described on this page is **separate** from browser HMR. The
-two coexist:
-
-- A change to a React component file → browser HMR applies it inside the
-  webview.
-- A change to your [`Ende.serve()`](/api/ende/~/Ende.serve/) handler or a
-  binding implementation → Ende-side HMR applies it inside the runtime.
-
-You almost never need to think about the split; both happen on save.
+Any other failure, such as a syntax error in the edited file or a change V8
+refuses for another reason, is logged and nothing reloads. The runtime keeps the
+old code until a later save succeeds.
 
 ## Limitations and caveats
 
-- `--hmr` is for development only. Do not ship a binary built with `--hmr`; the
-  file watcher and inspector overhead are not appropriate for end users.
+- `--hmr` is for development only. It packages nothing: it builds a throwaway
+  library under `<ENDE_DIR>/desktop/` and runs it, so there is nothing to ship.
+  Build without `--hmr` to make the app.
 - Source maps are required for accurate line numbers in stack traces after a hot
   swap. They are emitted by default; do not disable them in your bundler config.
 - HMR cooperates with `--inspect` (see [DevTools](/runtime/desktop/devtools/)).

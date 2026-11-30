@@ -1,7 +1,7 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Desktop apps"
-description: "Build self-contained desktop applications from an Ende project, with framework auto-detection, hot reload, native windowing, auto-update, and cross-platform distribution."
+description: "Build self-contained desktop applications from an Ende project, with hot module replacement, native windowing, auto-update, and cross-platform distribution."
 ---
 
 `ende desktop` turns an Ende project (anything from a single TypeScript file to
@@ -14,8 +14,7 @@ rendering engine into one bundle per platform.
 Web technology is the most widely-known UI toolkit in the world. Desktop apps
 built on web stacks (Electron, Tauri, Electrobun) take advantage of that, but
 each has tradeoffs you have to live with: huge binaries, missing platform
-support, no JavaScript ecosystem, no built-in update story, no framework
-integration.
+support, no JavaScript ecosystem, no built-in update story.
 
 `ende desktop` is opinionated about those tradeoffs:
 
@@ -45,19 +44,26 @@ Ende.serve(() =>
 ```
 
 ```sh
-ende desktop main.ts
+ende desktop --output MyApp main.ts
 ```
 
-The compiled binary opens a window pointed at a local HTTP server bound to your
-[`Ende.serve()`](/api/ende/~/Ende.serve/) handler. Run it directly:
+The packaged app opens a window that loads the pages your
+[`Ende.serve()`](/api/ende/~/Ende.serve/) handler serves. Run it directly:
 
 ```sh
-./main      # macOS / Linux
-.\main.exe  # Windows
+open MyApp.app      # macOS
+./MyApp/MyApp       # Linux
+.\MyApp\MyApp.exe   # Windows
 ```
 
+Without `--output` (or `desktop.output` or `desktop.app.name` in `ende.json`),
+the app is named after the entrypoint's file name, or after its folder for
+`main.ts`, `mod.ts`, `index.ts` and `cli.ts`.
+
 [`Ende.serve()`](/api/ende/~/Ende.serve/) automatically binds to the address the
-webview navigates to, so you do not need to pass a port or hostname. See
+webview loads the app from, so you do not need to pass a port or hostname. With
+the default webview backend on macOS and Windows, that is an in-process
+`app://` origin rather than a network port. See
 [HTTP serving](/runtime/desktop/serving/) for details.
 
 ## A complete example
@@ -91,8 +97,8 @@ plus a vanilla HTML/CSS/JS frontend — and covers window management via
   native popups.
 - [Notifications](/runtime/desktop/notifications/): native OS notifications via
   the Web `Notification` API.
-- [Hot module replacement](/runtime/desktop/hmr/): `--hmr` for framework and
-  non-framework apps.
+- [Hot module replacement](/runtime/desktop/hmr/): `--hmr` to apply code
+  changes to a running app.
 - [DevTools](/runtime/desktop/devtools/): unified DevTools attached to both the
   Ende runtime and the webview.
 - [Auto-update](/runtime/desktop/auto_update/):

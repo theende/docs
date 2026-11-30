@@ -1,7 +1,7 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Configuration"
-description: "Configure ende desktop in ende.json: app metadata, icons, deep-link URL schemes, backend selection, output paths, error reporting, and the auto-update server."
+description: "Configure ende desktop in ende.json: app metadata and identifier, icons, deep-link URL schemes, backend selection, output paths, the initial window, error reporting, and the auto-update server."
 ---
 
 All configuration for `ende desktop` lives in the `desktop` block in
@@ -40,6 +40,10 @@ still compiles, using sensible defaults.
     },
     "errorReporting": {
       "url": "https://errors.example.com/report"
+    },
+    "initialWindow": {
+      "width": 1024,
+      "height": 720
     }
   }
 }
@@ -51,22 +55,73 @@ Metadata baked into the compiled binary.
 
 ### `app.name`
 
-Display name of the application. Used as the window title default, the macOS
-menu bar app name, the Windows taskbar tooltip, and the Linux `.desktop` entry
-name. Falls back to the `name` field at the root of `ende.json`.
+Display name of the application. Used as the macOS menu bar app name, the
+Windows taskbar tooltip, and the Linux `.desktop` entry name. When no output
+path is set, it also names the built app, and so becomes the default window
+title; with an output path, the window title defaults to the output's name.
+
+Without `app.name`, the app is named after its output path (`desktop.output` or
+`--output`), or else after the entrypoint's file name, or its folder for
+`main.ts`, `mod.ts`, `index.ts` and `cli.ts`. The `name` field at the root of
+`ende.json` isn't used.
 
 ### `app.identifier`
 
-Reverse-DNS bundle / application identifier (e.g. `com.example.myapp`). Used for
-the macOS `CFBundleIdentifier`, the Linux `.desktop` file identifier, and the
-Windows AppUserModelID. When unset, a synthetic `com.ende.desktop.<app-slug>` is
-generated. macOS needs a stable identifier to grant notification permission, so
-set a real one for any app that uses
-[notifications](/runtime/desktop/notifications/).
+Reverse-DNS bundle / application identifier (e.g. `com.example.myapp`). Set it
+for every app you ship: the identifier is the key to the app's data, so changing
+it later starts the app with empty storage.
+
+It names:
+
+- The page's origin, `app://<identifier>` lowercased, with the webview backend
+  on macOS and Windows (see [HTTP serving](/runtime/desktop/serving/)). The
+  page's `localStorage` and IndexedDB are kept per origin.
+- The folder of the runtime's own storage (`localStorage` and `caches` in your
+  Ende code): `<data dir>/<identifier>/storage`, where `<data dir>` is
+  `~/Library/Application Support` on macOS, `%LOCALAPPDATA%` on Windows and
+  `$XDG_DATA_HOME` (usually `~/.local/share`) on Linux. Inside that folder the
+  storage is also keyed by the app's name, so renaming the built app starts this
+  storage empty even when the identifier stays the same.
+- The WebView2 data folder on Windows, `%LOCALAPPDATA%\<identifier>\WebView2`.
+- The `app://` cookie file on macOS,
+  `~/Library/Application Support/<identifier>/cookies.json`.
+- The macOS `CFBundleIdentifier` and the Linux `.desktop` file identifier.
+- The MSI's upgrade code on Windows, which lets a newer installer replace an
+  older one. Without `app.identifier`, the MSI uses
+  `sh.ende.desktop.<app name>` with the app name only lowercased, not the
+  derived identifier described below.
+
+macOS also needs a stable identifier to grant notification permission, so an
+app that uses [notifications](/runtime/desktop/notifications/) needs one too.
+
+Because the identifier becomes a URL host, it must be a valid domain name:
+dot-separated labels of 1 to 63 letters, digits or hyphens, not starting or
+ending with a hyphen, and a last label that isn't a number. It can't be
+`localhost` or end in `.localhost`. `ende desktop` fails with an error naming
+`desktop.app.identifier` when it doesn't fit. An identifier that isn't in
+reverse-DNS form at all (no `.`, or characters other than letters, digits, `-`
+and `.`) fails a macOS build, and other builds warn and use the derived
+identifier described below instead.
+
+When `app.identifier` is unset, `ende desktop` warns and derives one from the
+app name: `sh.ende.desktop.<name>`, where `<name>` is the app name lowercased,
+with every run of characters other than letters and digits turned into a single
+`-` (`my_app` becomes `sh.ende.desktop.my-app`). Renaming the app then changes
+the identifier, and the app loses its storage.
+
+> [!NOTE] Ende 2026.11.10
+>
+> The identifier names the app's origin and storage folder. Apps built with
+> earlier releases kept the runtime's storage in `<data dir>/<app name>`; that
+> folder is moved to `<data dir>/<identifier>/storage` on the first launch, if
+> the new folder doesn't exist yet. On macOS, the derived bundle identifier of
+> some app names (such as `my_app`) changed to match the origin, and
+> `ende desktop` warns when it does: an installed copy loses its notification
+> permission and WebKit data once.
 
 ### `app.icons`
 
-Per-platform icon paths, relative to `ende.json`.
+Per-platform icon paths, relative to the directory you run `ende desktop` from.
 
 ```jsonc
 "icons": {
@@ -76,8 +131,9 @@ Per-platform icon paths, relative to `ende.json`.
 }
 ```
 
-For macOS and Linux you may also pass an array of PNGs to be assembled into a
-multi-resolution icon at build time:
+Each platform also accepts an array of PNGs at specific sizes. macOS assembles
+them into an `.icns` file and Windows into an `.ico` file at build time; Linux
+uses the largest one:
 
 ```jsonc
 "icons": {
@@ -91,8 +147,12 @@ multi-resolution icon at build time:
 }
 ```
 
-`.icns` (macOS) and `.ico` (Windows) inputs are passed through unchanged. PNGs
-are assembled into the right container per platform.
+`.icns` (macOS) and `.ico` (Windows) inputs are passed through unchanged. A
+single `.png` also works on macOS and Linux.
+
+`ende desktop` uses the entry for the OS it builds for: the OS of `--target`, or
+of the host without it. `--all-targets` uses each target's own entry. The
+`--icon` CLI flag overrides it for one build.
 
 If no `icons` entry is set for a platform, the default Ende icon is used.
 
@@ -149,9 +209,9 @@ Default: `"webview"`.
 "backend": "webview"
 ```
 
-The CLI flag `--backend` overrides this for one build, but accepts only `cef`
-and `webview`; select `raw` here in `ende.json`. See
-[Backends](/runtime/desktop/backends/) for tradeoffs and supported targets.
+The CLI flag `--backend` (`webview`, `cef` or `raw`) overrides this for one
+build. See [Backends](/runtime/desktop/backends/) for tradeoffs and supported
+targets.
 
 ## `output`
 
@@ -172,19 +232,26 @@ The path's extension determines what is produced:
 | `.app`             | macOS application bundle             |
 | `.dmg`             | DMG disk image (built via `hdiutil`) |
 
-| Extension on Windows | Output                                        |
-| -------------------- | --------------------------------------------- |
-| (none) / directory   | App directory with a `.bat` launcher and DLLs |
-| `.msi`               | Windows Installer package                     |
+| Extension on Windows | Output                                           |
+| -------------------- | ------------------------------------------------ |
+| (none) / directory   | App directory with `<name>.exe` and `<name>.dll` |
+| `.msi`               | Windows Installer package                        |
 
-| Extension on Linux | Output                             |
-| ------------------ | ---------------------------------- |
-| (none) / directory | App directory with launcher script |
-| `.AppImage`        | `.AppImage` single-file bundle     |
-| `.deb`             | Debian/Ubuntu package              |
-| `.rpm`             | Fedora/RHEL package                |
+| Extension on Linux | Output                            |
+| ------------------ | --------------------------------- |
+| (none) / directory | App directory with the app binary |
+| `.AppImage`        | `.AppImage` single-file bundle    |
+| `.deb`             | Debian/Ubuntu package             |
+| `.rpm`             | Fedora/RHEL package               |
 
-The CLI flag `--output` overrides this for one build.
+`ende desktop` uses the path for the OS it builds for: the OS of `--target`, or
+of the host without it. `--all-targets` uses each target's own path. The CLI
+flag `--output` overrides it for one build.
+
+> [!NOTE] Ende 2026.11.10
+>
+> `output` and `app.icons` follow `--target`. Earlier releases always used the
+> entry for the host's OS.
 
 ## `macos`
 
@@ -239,6 +306,37 @@ native alert, but no report is sent.
 
 See [Error reporting](/runtime/desktop/error_reporting/) for the report schema.
 
+## `initialWindow`
+
+The window the app starts with. It's created before your code runs, and the
+first [`Ende.BrowserWindow`](/runtime/desktop/windows/#the-initial-window) your
+code creates adopts it, so set its creation-time options here.
+
+```jsonc
+"initialWindow": {
+  "width": 1024,
+  "height": 720,
+  "frameless": true,
+  "showOnFirstLoad": false
+}
+```
+
+| Field                 | Type    | Default | Notes                                                                                   |
+| --------------------- | ------- | ------- | --------------------------------------------------------------------------------------- |
+| `width`               | integer | `800`   | Width in pixels, 1 to 65535.                                                            |
+| `height`              | integer | `600`   | Height in pixels, 1 to 65535.                                                           |
+| `frameless`           | boolean | `false` | Remove the title bar and standard window chrome.                                        |
+| `noActivate`          | boolean | `false` | Floating, non-activating panel that doesn't take key focus when shown.                  |
+| `transparentTitlebar` | boolean | `false` | Make the title bar transparent.                                                         |
+| `transparent`         | boolean | `false` | Transparent window background (macOS and Linux with the `webview` backend).             |
+| `showOnFirstLoad`     | boolean | `true`  | Show the window once its first page has loaded. `false` keeps it hidden until `show()`. |
+
+An invalid value fails `ende desktop`.
+
+> [!NOTE] Ende 2026.11.10
+>
+> The `initialWindow` section is new in this release.
+
 ## Working directory & assets
 
 The compiled binary runs with the current working directory set to the user's
@@ -247,19 +345,22 @@ relative to itself (framework build outputs, static assets), use `import.meta`
 or the framework's own resolution; do not assume
 [`Ende.cwd()`](/api/ende/~/Ende.cwd/).
 
-For framework projects this is handled automatically: detected build outputs
-(`.next/`, `dist/`, `_fresh/`, `.output/`, etc.) are embedded in the binary's
-virtual filesystem and self-extracted at runtime so framework code finds them
-relative to its own working directory.
+`ende desktop` needs an explicit entrypoint and doesn't detect frameworks. To
+ship build output or other static assets, include them in the binary with
+`--include` and read them relative to your module, for example with
+`new URL("./dist/", import.meta.url)`.
 
 ## Validation
 
-Configuration is validated at the start of `ende desktop`:
+`ende desktop` checks the `desktop` section before it builds and fails with an
+error that names the key:
 
-- `backend` must be one of the listed values.
-- Icon paths must resolve to existing files.
-- Output paths must be writable.
-- `release.baseUrl` must parse as a URL.
+- Each section (`app`, `app.icons`, `output`, `release`, `errorReporting`,
+  `macos`, `initialWindow`) must be an object, and unknown keys are errors.
+- `initialWindow` values must have the right type and range (for example
+  `invalid "initialWindow.width"`).
+- `app.identifier` must be a valid host (see [`app.identifier`](#appidentifier)).
 - `app.deepLinks` entries must be valid, non-reserved URL schemes.
 
-Errors are reported with the offending `ende.json` location.
+A missing icon file is reported as a warning, and the app is built without that
+icon.

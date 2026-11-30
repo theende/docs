@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende desktop"
 openGraphLayout: "/open_graph/cli-commands.jsx"
 openGraphTitle: "ende desktop"
@@ -32,9 +32,9 @@ ende desktop --allow-read --allow-net main.ts
 
 ## Backend
 
-`--backend` selects the rendering engine. It accepts `webview` (the default) or
-`cef`. The `raw` backend is selected through the `desktop.backend` field in
-`ende.json`. See [Backends](/runtime/desktop/backends/) for the tradeoffs.
+`--backend` selects the rendering engine. It accepts `webview` (the default),
+`cef`, or `raw`, and overrides the `desktop.backend` field in `ende.json`. See
+[Backends](/runtime/desktop/backends/) for the tradeoffs.
 
 ```sh
 ende desktop --backend webview main.ts
@@ -49,10 +49,22 @@ ende desktop --backend webview main.ts
 ende desktop --output ./dist/MyApp.dmg main.ts
 ```
 
+An `.msi` upgrades an installed copy only if the `version` in `ende.json` is
+higher, so bump it for every MSI release: a rebuild of the same version installs
+as a repair. See [Distribution](/runtime/desktop/distribution/#windows).
+
+`--compress` makes the packaged app self-extracting: the payload is compressed
+inside the app and unpacked on first launch. It's off by default. `--compress`
+alone uses `xz`; `--compress=zstd` is faster to unpack but needs the `zstd` tool
+on the user's machine. See
+[Compressing the bundle](/runtime/desktop/distribution/#compressing-the-bundle).
+
 Use `--icon` to set the application icon (`.ico` on Windows, `.icns` or `.png`
 on macOS), and `--include` / `--exclude` to add or remove files from the
-compiled binary. These can also be configured in `ende.json`; see
-[Configuration](/runtime/desktop/configuration/).
+compiled binary. In `ende.json`, set icons with `desktop.app.icons` (see
+[Configuration](/runtime/desktop/configuration/#appicons)) and files with the
+`include` and `exclude` lists of the `compile` block, which `ende desktop` uses
+too (see [Compile config](/runtime/reference/ende_json/#compile-config)).
 
 ## Cross-compilation
 
@@ -106,9 +118,15 @@ passed on every build:
       "linux": "./dist/linux"
     },
     "release": { "baseUrl": "https://updates.example.com" },
-    "errorReporting": { "url": "https://errors.example.com/report" }
+    "errorReporting": { "url": "https://errors.example.com/report" },
+    "initialWindow": { "width": 1024, "height": 720 }
   }
 }
 ```
+
+The `output` and `icons` entries used are the ones for the OS of `--target`, or
+of the host without it. `initialWindow` sets the window the app starts with
+(Ende 2026.11.10+); see
+[`initialWindow`](/runtime/desktop/configuration/#initialwindow).
 
 For the full schema, see [Configuration](/runtime/desktop/configuration/).

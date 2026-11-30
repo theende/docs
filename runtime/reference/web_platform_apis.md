@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Web Platform APIs"
 description: "A guide to the Web Platform APIs available in Ende. Learn about fetch, events, workers, storage, and other web standard APIs, including implementation details and deviations from browser specifications."
 oldUrl:
@@ -101,6 +101,22 @@ Notes on fetching local files:
   determine things like the content type or content length.
 - Response bodies are streamed from the Rust side, so large files are available
   in chunks, and can be cancelled.
+
+### `.localhost` names
+
+Like browsers, Ende resolves every name under `localhost`, such as
+`app.localhost`, the way it resolves `localhost` itself, so it reaches the
+loopback address even where the system resolver would send the name to DNS
+(Ende 2026.11.10+). This applies to `fetch`, `WebSocket`, QUIC, and Ende's
+connect and listen APIs, including `Ende.connect`, `Ende.connectTls`,
+`Ende.listen`, `Ende.listenTls`, `Ende.listenDatagram` and sending UDP
+datagrams.
+
+`--allow-net` rules match the name you use, so `--allow-net=localhost` doesn't
+cover `app.localhost`. Allow the name itself (`--allow-net=app.localhost`) or
+`--allow-net=*.localhost`, which covers `localhost` and every name under it.
+`--deny-net` IP rules apply to the loopback address the name resolves to, so
+`--deny-net=127.0.0.1,[::1]` also blocks `app.localhost`.
 
 ## Structured Clone & Transferable Objects
 
@@ -387,13 +403,14 @@ self.close();
 
 ```shell
 $ ende run main.ts
-error: Uncaught PermissionDenied: read access to "./worker.ts", run again with the --allow-read flag
+error: Uncaught (in worker "") Requires read access to "/home/user/project/worker.ts", run again with the --allow-read flag
+error: Uncaught (in promise) Error: Unhandled error in child worker.
 
 $ ende run --allow-read main.ts
 hello world
 ```
 
-For workers using remote modules; `--allow-net` permission is required:
+For workers using remote modules; `--allow-import` permission is required:
 
 ```ts title="main.ts"
 new Worker("https://example.com/worker.ts", { type: "module" });
@@ -407,9 +424,10 @@ self.close();
 
 ```shell
 $ ende run main.ts
-error: Uncaught PermissionDenied: net access to "https://example.com/worker.ts", run again with the --allow-net flag
+error: Uncaught (in worker "") Requires import access to "example.com:443", run again with the --allow-import flag
+error: Uncaught (in promise) Error: Unhandled error in child worker.
 
-$ ende run --allow-net main.ts
+$ ende run --allow-import=example.com main.ts
 hello world
 ```
 
@@ -562,6 +580,24 @@ const worker = new Worker(import.meta.resolve("./worker.js"), {
   type: "module",
   ende: {
     permissions: "none"
+  }
+});
+```
+
+The worker's `import` permission also covers the `http:` and `https:` modules
+that its script imports statically (Ende 2026.11.06+). With `import: false`, a
+worker can't run a remote module it imports statically, even when the thread
+that created it has `--allow-import`. Ende still downloads that module with the
+creating thread's permissions; the check stops it from running.
+
+```ts
+// worker.js can't run its static imports from https: URLs
+const worker = new Worker(import.meta.resolve("./worker.js"), {
+  type: "module",
+  ende: {
+    permissions: {
+      import: false
+    }
   }
 });
 ```

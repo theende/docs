@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Comparison with other tools"
 description: "How ende desktop compares to Electron, Electrobun, Tauri, and Dioxus across language, engine, process model, app size, ecosystem, and what's built-in."
 ---
@@ -77,15 +77,20 @@ one place:
   or with a configured Developer ID identity), but notarization is still a
   separate `notarytool` step. See
   [Distribution](/runtime/desktop/distribution/#code-signing).
-- **Windows MSI** and **Linux `.deb` / `.rpm`** installer outputs.
 - **Auto-update on Windows.** Binary-diff
   [auto-update](/runtime/desktop/auto_update/) applies on macOS and Linux;
   Windows is not yet supported.
 - **iOS / Android** targets.
-- **Native clipboard and secure-storage APIs** (use the Web `Clipboard` API from
-  the webview side until they land). Native
-  [notifications](/runtime/desktop/notifications/) and
-  [system tray / dock](/runtime/desktop/tray_and_dock/) APIs _are_ available.
+- **A secure-storage API.** Native
+  [notifications](/runtime/desktop/notifications/),
+  [system tray / dock](/runtime/desktop/tray_and_dock/) and text clipboard APIs
+  _are_ available.
+- **Non-text clipboard formats.** Your Ende code gets the web Clipboard API's
+  text methods, `navigator.clipboard.readText()` and `writeText()`, on the
+  system clipboard. `read()` and `write()` (`ClipboardItem`, images and other
+  formats) aren't available, and neither is `navigator.clipboard` in workers.
+  On a backend without clipboard support, `readText()` resolves with an empty
+  string and `writeText()` does nothing.
 - **Runtime permissions for desktop apps** (a permission prompt on every
   filesystem / network access, i.e. Ende's permission system applied to desktop
   sandboxing).

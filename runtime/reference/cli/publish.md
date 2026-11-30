@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende publish"
 oldUrl: /runtime/manual/tools/publish/
 command: publish
@@ -54,6 +54,29 @@ in that member's `ende.json`:
 The member stays part of the workspace but is skipped by `ende publish`. See
 [Excluding a workspace member from publish](/runtime/fundamentals/workspaces/#excluding-a-workspace-member-from-publish)
 for the full discussion.
+
+## Specifiers in published files
+
+People who use your package don't have your import map, so `ende publish`
+rewrites the specifiers in the files it uploads. Bare and import-mapped
+specifiers become the relative paths or `jsr:` specifiers they resolve to. The
+files on disk don't change.
+
+The specifiers in the `@ts-types`, `@deno-types`, `@ende-types` and
+`@ts-self-types` pragmas are rewritten too (Ende 2026.11.10+). JSR and Deno
+don't know Ende's `@ende-types` alias, so `ende publish` also spells it
+`@ts-types`. For example, with `"imports": { "lib/": "./lib/" }` in
+`ende.json`:
+
+```ts title="mod.ts (on disk)"
+// @ende-types="lib/add.d.ts"
+import { add } from "lib/add.js";
+```
+
+```ts title="mod.ts (published)"
+// @ts-types="./lib/add.d.ts"
+import { add } from "./lib/add.js";
+```
 
 ## Examples
 

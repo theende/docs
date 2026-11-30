@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Unstable feature flags"
 oldUrl:
   - /runtime/tools/unstable_flags/
@@ -19,10 +19,10 @@ ende --help
 
 You can enable a feature flag when you run an Ende program from the command line
 by passing in the flag as an option to the CLI. Here's an example of running a
-program with the `--unstable-node-globals` flag enabled:
+program with the `--unstable-net` flag enabled:
 
 ```sh
-ende run --unstable-node-globals main.ts
+ende run --unstable-net main.ts
 ```
 
 ## Configuring flags in `ende.json`
@@ -227,19 +227,17 @@ const zonedDateTime = Temporal.Now.zonedDateTimeISO("America/New_York");
 console.log(`Time in New York: ${zonedDateTime}`);
 ```
 
-## `--unstable-tsgo`
+## `--unstable-tsc7`
 
-Type-checks with TypeScript's native compiler (written in Go), which is often
-around 10 times faster than the default JavaScript `tsc`. Ende integrates the
-native compiler with its own module resolution and types, so Ende code
-type-checks normally.
+Type-checks with TypeScript 7, the native TypeScript compiler, instead of the
+default TypeScript 6 checker (Ende 2026.11.10+). Every command that type-checks
+uses it; the language server stays on TypeScript 6.
 
 ```sh
-ende check --unstable-tsgo main.ts
+ende check --unstable-tsc7 main.ts
 ```
 
-It can also be enabled with the `ENDE_UNSTABLE_TSGO=1` environment variable or
-`"unstable": ["tsgo"]` in `ende.json`. This is a preview feature and is not yet
-feature-complete. See
-[TypeScript](/runtime/fundamentals/typescript/#faster-type-checking-with-the-native-compiler-tsgo)
+It can also be enabled with `"unstable": ["tsc7"]` in `ende.json`; it has no
+environment variable. See
+[Type checking with TypeScript 7](/runtime/fundamentals/typescript/#type-checking-with-typescript-7)
 for details.

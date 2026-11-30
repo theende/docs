@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-28
+last_modified: 2026-11-30
 title: Coming from Deno
 description: "Move a Deno project to Ende: what keeps working, what to rename, how to replace npm and Node imports, and which Deno features Ende removed."
 ---
@@ -45,6 +45,11 @@ Rename these at your own pace. When both names exist, the `ende` one wins.
 
 Renaming `Deno.` to `Ende.` in your code is optional. One exception:
 `Deno.version.deno` no longer exists, so read `Ende.version.ende` instead.
+
+Types pragmas need no change either: `// @deno-types` and `// @ts-types` keep
+working, and Ende adds `// @ende-types` as an alias of `@ts-types`
+(Ende 2026.11.10+). See
+[Providing types in the importer](/runtime/fundamentals/typescript/#providing-types-in-the-importer).
 
 See [Config files](/runtime/fundamentals/configuration/) and
 [Environment variables](/runtime/reference/env_variables/) for details.
@@ -108,6 +113,11 @@ ignored with a warning.
 | `deno jupyter`                               | No replacement                                                                        |
 | `deno pack`, `deno audit`, `approve-scripts` | Not needed without npm packages                                                       |
 | NAPI native addons                           | Use [FFI](/runtime/fundamentals/ffi/)                                                 |
+| `--unstable-tsgo`                            | Use `--unstable-tsc7` for TypeScript 7 (Ende 2026.11.10+)                             |
+
+`"unstable": ["tsgo"]` in `ende.json` is ignored as an unknown feature rather
+than a removed one: `ende run` and `ende test` warn that it isn't a valid
+unstable feature, and `ende check` doesn't mention it.
 
 For older APIs such as `Deno.run` and `deno vendor`, see
 [Removed and deprecated APIs](/runtime/reference/migrate_deprecations/). For

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "WebGPU rendering"
 description: "Draw to a native window with WebGPU on the raw backend: request an adapter, wrap the window as an UnsafeWindowSurface, configure a canvas context, and run a render loop."
 ---
@@ -32,8 +32,7 @@ WebGPU is behind an unstable flag, and the raw backend is selected in
 }
 ```
 
-Unlike `cef` and `webview`, `raw` cannot be passed with `--backend` on the
-command line — it is only selectable through the `desktop.backend` field. See
+You can also pass `--backend raw` on the command line. See
 [Backends](/runtime/desktop/backends/#raw).
 
 ## A minimal example
@@ -83,9 +82,10 @@ surface.present();
 Build and run it:
 
 ```sh
-ende desktop main.ts
-./main      # macOS / Linux
-.\main.exe  # Windows
+ende desktop --output MyApp main.ts
+open MyApp.app      # macOS
+./MyApp/MyApp       # Linux
+.\MyApp\MyApp.exe   # Windows
 ```
 
 `surface.present()` is what actually pushes the encoded frame to the display;

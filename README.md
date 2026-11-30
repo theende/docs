@@ -35,8 +35,8 @@ ende task test:examples                    # type-checks every example script
 ende task check                            # type-checks the site's own code
 ```
 
-The link checker reads the built site. Links into the API and Standard Library
-reference are reported as pending until that reference is generated again.
+The link checker reads the built site, including the API and Standard Library
+reference pages.
 
 ## Editing content
 
@@ -100,8 +100,20 @@ behavior that predates Ende's first release (2026.10.14).
 ## Reference docs
 
 The API reference (`/api/`) and the Standard Library reference
-(`/runtime/reference/std/`) aren't built at the moment. They will be generated
-with `ende doc`.
+(`/runtime/reference/std/`) are built from data committed under `_reference/`,
+so building those pages needs neither the network nor a particular Ende release.
+`_tools/gen_reference.ts` writes that data for the releases pinned in
+`_reference/sources.json`: the runtime's declarations come from
+`ende doc --builtin`, so the `ende` running it must be the pinned release, and
+each `@ende/*` package is documented from its published version on JSR. Both
+`gen:reference` and `check:reference` (which regenerates the data in memory to
+compare it) need the network and the pinned `ende` release.
+
+```console
+ende task gen:reference            # writes _reference/ from the pins
+ende task gen:reference --update   # pins the latest releases, then writes
+ende task check:reference          # fails when _reference/ is out of date
+```
 
 ## Versioning docs content
 

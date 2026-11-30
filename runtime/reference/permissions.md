@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-05
+last_modified: 2026-11-30
 title: "Permissions"
 description: "Reference for Ende's permission system: how the runtime sandbox works and how to grant or deny file system, network, environment, system, subprocess, FFI, and import access with the --allow and --deny flags."
 oldUrl:
@@ -186,6 +186,12 @@ explicit permissions, and sometimes is allowed by default:
   permissions of the thread that created the worker. A worker loaded from an
   `https:` URL instead requires [`--allow-import`](#importing-from-the-web);
   `data:` and `blob:` URLs need no permission.
+- The `http:` and `https:` modules that a worker's script imports statically
+  are checked against the worker's own `import` permission, which
+  [the `ende.permissions` option of `new Worker()`](/runtime/reference/web_platform_apis/#specifying-worker-permissions)
+  can narrow with `--unstable-worker-options` (Ende 2026.11.06+). A worker
+  created with `import: false` can't run a remote module it imports statically,
+  even when the thread that created it has `--allow-import`.
 
 When fetching modules from the network, or when transpiling code from TypeScript
 to JavaScript, Ende uses the file system as a cache. This means that file system

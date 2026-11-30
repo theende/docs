@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-06
+last_modified: 2026-11-30
 title: "Distribution"
 description: "Cross-compile a ende desktop app for macOS, Windows, and Linux from one machine, and produce per-platform output formats: .app, .dmg, .exe directory, AppImage."
 ---
@@ -51,48 +51,77 @@ MyApp.app/
   Contents/
     Info.plist
     MacOS/
-      MyApp                  # the launcher
+      laufey_webview         # the backend executable (the bundle's executable)
+      libruntime.dylib       # Ende runtime + your code
     Resources/
-      icon.icns
+      AppIcon.icns           # icon (optional)
     Frameworks/
       Chromium Embedded Framework.framework/    # CEF backend
       …
 ```
 
-Self-extracting mode is enabled by default: the embedded virtual filesystem
-(your code and static assets) extracts to disk on first run so code that reads
-files relative to CWD finds them.
+With the `cef` and `raw` backends, the executable is that backend's binary and
+the runtime library is named after it (`<executable>.dylib`).
+
+The bundle runs as it is, with nothing extracted on first launch. To ship a
+smaller, self-extracting bundle instead, see
+[Compressing the bundle](#compressing-the-bundle).
 
 ### Windows
 
-| Output      | Produced by                                           |
-| ----------- | ----------------------------------------------------- |
-| `MyApp/`    | Default; directory with a launcher and support files. |
-| `MyApp.msi` | Windows Installer package (per-machine install).      |
+| Output      | Produced by                                            |
+| ----------- | ------------------------------------------------------ |
+| `MyApp/`    | Default; directory with `MyApp.exe` and support files. |
+| `MyApp.msi` | Windows Installer package (per-machine install).       |
 
 The `MyApp/` directory contains:
 
 ```
 MyApp/
-  MyApp.bat               # launcher
-  endert.dll              # Ende runtime + your code
-  *.dll                   # rendering backend and CEF libraries
-  resources.pak, locales/ # CEF support files
-  AppIcon.ico             # icon (optional)
+  MyApp.exe               # the backend executable, renamed to the app name
+  MyApp.dll               # Ende runtime + your code
+  *.dll, …                # backend support files (CEF libraries with `cef`)
+  AppIcon.ico             # icon (optional; also embedded in MyApp.exe)
+  register-deep-links.bat # only with desktop.app.deepLinks
 ```
+
+`MyApp.exe` loads the `MyApp.dll` next to it, so double-clicking it starts the
+app; there is no separate launcher script. A
+[`--compress`](#compressing-the-bundle) build is different: its `MyApp/` folder
+holds the compressed payload and a `MyApp.bat` launcher that extracts and starts
+the app.
 
 Set a `.msi` output extension to build a Windows Installer package directly. It
 installs the app per-machine under `%ProgramFiles%\<AppName>\` and registers an
-uninstaller. The MSI is authored in pure Rust, so it cross-compiles from any
-host (only the target must be Windows). To package the directory another way,
-zip it or feed it into a third-party installer generator such as Inno Setup,
-NSIS, or WiX.
+uninstaller, with the app's icon in Apps & features. The MSI is authored in pure
+Rust, so it cross-compiles from any host (only the target must be Windows). To
+package the directory another way, zip it or feed it into a third-party
+installer generator such as Inno Setup, NSIS, or WiX.
+
+**Bump the `version` in `ende.json` for every MSI release.** Installing an MSI
+removes an installed older version of the app, and an MSI refuses to install
+over a newer one ("A newer version of … is already installed."). Versions are
+compared by the MSI's ProductVersion: the first three numeric fields of
+`version` (`1.0.0` without a `version`, or with one that isn't numeric). A
+prerelease or build suffix and a fourth field are dropped, so going from
+`1.2.0-beta.1` to `1.2.0-beta.2` isn't a new version. A rebuild with the same
+ProductVersion installs as a repair of the installed copy, and its changes
+aren't reliably applied. The fields can be at most 255, 255 and 65535, so a
+CalVer-style version such as `2026.8.26` fails the build. Which app an MSI
+replaces is decided by its upgrade code, derived from
+[`app.identifier`](/runtime/desktop/configuration/#appidentifier), or from
+`sh.ende.desktop.<app name lowercased>` without one.
+
+> [!NOTE] Ende 2026.11.10
+>
+> MSI packages upgrade an installed older version and refuse downgrades, and
+> show the app's icon in Apps & features.
 
 ### Linux
 
 | Output            | Produced by                                  |
 | ----------------- | -------------------------------------------- |
-| `my-app/`         | Default; app directory with launcher script. |
+| `my-app/`         | Default; app directory with `my-app` binary. |
 | `my-app.AppImage` | Single-file portable bundle.                 |
 | `my-app.deb`      | Debian/Ubuntu package.                       |
 | `my-app.rpm`      | Fedora/RHEL package.                         |
@@ -101,12 +130,19 @@ The app directory layout:
 
 ```
 my-app/
-  my-app                  # launcher shell script
-  libendert.so            # Ende runtime + your code
-  *.so                    # rendering backend and CEF libraries
-  resources.pak, locales/ # CEF support files
+  my-app                  # the backend executable, renamed to the app name
+  my-app.so               # Ende runtime + your code
+  *.so, …                 # backend support files (CEF libraries with `cef`)
   AppIcon.png             # icon (optional)
+  <identifier>.desktop    # desktop entry
 ```
+
+`my-app` loads the runtime library next to it, so running it starts the app;
+there is no separate launcher script. (A [`--compress`](#compressing-the-bundle)
+build replaces `my-app` with a shell script that extracts and starts the app.)
+The library is named after the app with
+everything from its last `.` removed, so an app named `myapp.v1.2.3` gets
+`myapp.v1.2.so`.
 
 `AppImage` is the most portable Linux format: one file, no install step, runs on
 any modern distro. `ende desktop` builds it directly: it packs the app directory
@@ -117,9 +153,10 @@ produce a Linux `.AppImage` while cross-compiling from macOS or Windows.
 
 Set a `.deb` or `.rpm` output extension to build a Linux package directly. Both
 install the app under `/usr/lib/<pkg>/`, symlink a launcher into `/usr/bin/`,
-and register a `.desktop` entry and icon. Like the `.AppImage`, they are
-assembled in pure Rust and cross-compile from any host (only the target must be
-Linux).
+and register a `.desktop` entry and icon. The `.desktop` entry also registers
+the app's [deep links](/runtime/desktop/configuration/#appdeeplinks) (Ende
+2026.11.10+). Like the `.AppImage`, they are assembled in pure Rust and
+cross-compile from any host (only the target must be Linux).
 
 ## Compressing the bundle
 
@@ -139,15 +176,33 @@ ende desktop --compress=zstd main.ts
 ```
 
 `xz` produces the smaller artifact; `zstd` trades some size for faster
-first-launch decompression.
+first-launch decompression, but needs the `zstd` tool on the user's machine.
+Compression is off unless you pass `--compress`.
+
+On macOS, the compressed app is a small launcher app. On first launch it
+extracts the real app to
+`~/Library/Application Support/<bundle id>/<hash>/` and opens it with
+LaunchServices, then exits. The extracted app runs as its own app, with one
+Dock icon and working [tray icons](/runtime/desktop/tray_and_dock/), and opening
+the launcher again brings it to the front. It doesn't get the launcher's
+environment, standard streams or exit status. On Windows and Linux, the launcher
+extracts to a per-user data folder and starts the real app from there.
+
+> [!NOTE] Ende 2026.11.10
+>
+> A compressed macOS app opens the extracted app through LaunchServices.
 
 ## Choosing the output path
 
-The output path can be set in three places, in priority order:
+The output path can be set in these places, in priority order:
 
 1. The `--output` CLI flag.
-2. The `desktop.output` field in `ende.json` (per-platform).
-3. The default: the project name, with the platform-appropriate extension.
+2. The `desktop.output` field in `ende.json` (per-platform). The entry for the
+   OS of `--target` is used, or the host's OS without it; `--all-targets` uses
+   each target's own entry.
+3. `desktop.app.name` in `ende.json`.
+4. The default: the entrypoint's file name, or its folder for `main.ts`,
+   `mod.ts`, `index.ts` and `cli.ts`, with the platform-appropriate extension.
 
 ```sh
 # Override per build:
@@ -170,12 +225,14 @@ ende desktop --output ./builds/MyApp-1.4.0.dmg main.ts
 
 Cross-compiling from one OS to another requires:
 
-- The right `endert` binary for the target. Downloaded automatically from
-  `github.com/theende/ende/releases`, matching your local Ende version.
-- The right backend archive for the target. Downloaded automatically, pinned to
-  your Ende version.
+- The Ende runtime library for the target. Downloaded automatically from
+  `https://dl.ende.sh/release/v<version>/`, matching your local Ende version.
+- The right backend archive for the target. Downloaded automatically from the
+  [laufey](https://github.com/littledivy/laufey) project's GitHub releases, at
+  the laufey version your Ende version is built with, and checked against the
+  SHA-256 sums pinned in Ende.
 
-Both downloads are SHA-256 verified and cached under `<ende_dir>/`.
+Both downloads are cached under `<ende_dir>/`.
 
 `ende desktop` also accepts `--engine v8|quickjs`, which selects the JavaScript
 engine inside the downloaded runtime library. V8 is the default; the
@@ -255,7 +312,7 @@ With a real identity, the bundle is signed with Hardened Runtime and a secure
 timestamp. **Notarization is still a separate step**. Submit the signed bundle
 with `xcrun notarytool submit` and staple the ticket.
 
-On Windows, sign the produced executables (the backend `.exe` and `endert.dll`
+On Windows, sign the produced executables (`MyApp.exe` and `MyApp.dll`
 in the output directory) externally for now, e.g.
 `signtool sign /f cert.pfx /tr <timestamp> <file>`.
 

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Publishing packages"
 description: "Publish Ende packages to JSR with ende publish."
 oldUrl:
@@ -74,5 +74,5 @@ OIDC.
 
 - [Dependency management](/runtime/packages/): the day-to-day workflow this page
   grew out of
-- [`ende publish`](/runtime/reference/cli/publish/) and `ende pack` references
+- The [`ende publish`](/runtime/reference/cli/publish/) reference
 - [JSR publishing docs](https://jsr.io/docs/publishing-packages)

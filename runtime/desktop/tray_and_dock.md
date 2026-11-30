@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Tray and dock"
 description: "Add icons to the OS status area and the macOS dock: tooltips, dark-mode variants, click events, and right-click context menus."
 ---
@@ -148,8 +148,9 @@ floating window anchored under it, then use `attachPanel()`:
 const tray = new Ende.Tray();
 tray.setIcon(await Ende.readFile("./icons/tray.png"));
 
+// `appOrigin()` returns the app's origin; see HTTP serving.
 const panel = tray.attachPanel({
-  url: `http://127.0.0.1:${port}/panel`,
+  url: new URL("/panel", appOrigin()).href,
   width: 360,
   height: 480
 });
@@ -159,7 +160,9 @@ panel.window.bind("doThing", async () => {/* … */});
 
 The returned [`Ende.TrayPanel`](/api/ende/~/Ende.TrayPanel/) toggles on tray
 click, is positioned under the icon, and hides when it loses focus. Pass a
-string as shorthand for `{ url }`. `TrayPanelOptions` also accepts `hideOnBlur`
+string as shorthand for `{ url }`. The URL must be absolute; see
+[Building URLs to your own pages](/runtime/desktop/serving/#building-urls-to-your-own-pages)
+for the `appOrigin()` helper. `TrayPanelOptions` also accepts `hideOnBlur`
 (default `true`) and a `position` callback to override placement (e.g. for a
 bottom-edge taskbar).
 

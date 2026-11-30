@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "TypeScript support"
 description: "TypeScript is a first-class language in Ende. Run .ts files directly with no build step, type-check with ende check, and reuse your tsconfig.json, with no extra toolchain."
 oldUrl:
@@ -112,35 +112,75 @@ it:
 ende test --no-check
 ```
 
-### Faster type checking with the native compiler (tsgo)
+### Type checking with TypeScript 7
 
-TypeScript's [native compiler](https://devblogs.microsoft.com/typescript/),
-written in Go and often around 10 times faster than the JavaScript `tsc`, is
-integrated into Ende behind an unstable flag. Unlike running the standalone
-`tsgo` binary, Ende's integration understands Ende's module resolution and
-types, so `jsr:` specifiers and the `Ende` global all resolve as usual.
+> [!NOTE] Ende 2026.11.10
+>
+> TypeScript 7 type checking is new in this release.
 
-Enable it for a single command with the `ENDE_UNSTABLE_TSGO` environment
-variable or the `--unstable-tsgo` flag:
+Ende ships
+[TypeScript 7](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/),
+the native TypeScript compiler written in Go, next to its default TypeScript 6
+checker. Ende points the non-relative specifiers in your code (`jsr:`, `https:`
+and import map entries) at the modules its own resolver found, so they and the
+`Ende` global type-check as usual. Relative imports between your local files are
+resolved by TypeScript 7 itself. Turn it on for one command with the
+`--unstable-tsc7` flag:
 
 ```sh
-ENDE_UNSTABLE_TSGO=1 ende check main.ts
-ende check --unstable-tsgo main.ts
+ende check --unstable-tsc7 main.ts
 ```
 
 Or turn it on for a whole project in `ende.json`:
 
 ```json title="ende.json"
 {
-  "unstable": ["tsgo"]
+  "unstable": ["tsc7"]
 }
 ```
 
+There is no environment variable for this flag.
+
+With TypeScript 7 turned on, every command that type-checks uses it:
+`ende check` (also with `--watch`, `--doc` and `--doc-only`), `ende run --check`,
+`ende test`, `ende bench`, `ende compile` and `ende publish`. The
+[language server](/runtime/getting_started/setup_your_environment/) stays on
+TypeScript 6, so your editor can show different results from `ende check`.
+
+The compiler (TypeScript 7.0.2) is built into `ende`. The first check that uses
+it extracts it into the `tsc` folder of Ende's cache directory
+([`ENDE_DIR`](/runtime/reference/env_variables/#special-environment-variables)).
+The `tsconfig.json` and module copies that Ende generates for it live in the
+cache's `tsc7_projects` folder, never in your project. To use another
+TypeScript 7 `tsc` instead, set `ENDE_TSC_BIN` to its path. Ende caches a
+passing check for each compiler separately, so a check that passed with
+TypeScript 6 still runs again with TypeScript 7.
+
+TypeScript 7 checks some code differently from TypeScript 6:
+
+- It removed `compilerOptions.baseUrl`. Ende prints a warning and leaves the
+  option out of what it passes to `tsc`, but still resolves `paths` and
+  `rootDirs` against it. Under TypeScript 6, `baseUrl` fails type checking
+  (TS5101).
+- It picks up a `.d.ts` file next to a `.js` file with the same name, so
+  `import { add } from "./add.js"` is typed from `add.d.ts`, for static and
+  dynamic imports alike. TypeScript 6 types it as `any` (see
+  [Providing declaration files](#providing-declaration-files)).
+- Importing a `.d.ts` file with a plain `import`, such as
+  `import { add } from "./add.d.ts"`, fails with TS2846 ("A declaration file
+  cannot be imported without 'import type'"). TypeScript 6 accepts it.
+- `esModuleInterop` is always on, so a default import of a module declared with
+  `export =` type-checks. TypeScript 6 reports TS1192 ("has no default export").
+- A call that matches no overload gets TS2769 with only the last overload's
+  error, underlined at the argument. TypeScript 6 lists each overload's error in
+  its TS2769 and underlines the function name.
+- With `isolatedDeclarations`, a function without a return type gets TS9013
+  instead of TS9007 and TS9031.
+- Errors can be listed in a different order.
+
 > [!CAUTION]
-> This is an unstable, preview feature. The native compiler is not yet
-> feature-complete, so some programs that type-check with the default compiler
-> may report different results. Don't rely on it for CI or release builds yet,
-> and please [report issues](https://github.com/theende/ende/issues).
+> This is an unstable feature. Please
+> [report issues](https://github.com/theende/ende/issues).
 
 ## Configuring TypeScript compiler options
 
@@ -254,9 +294,10 @@ everything it exports is `any`. To fix that, supply a `.d.ts` declaration file
 (unless the JavaScript is already annotated with JSDoc).
 
 One important difference from `tsc`: `tsc` automatically picks up a `.d.ts` file
-sitting next to a `.js` file with the same basename. **Ende does not.** You must
-say where the declaration file is, either in the JavaScript source or at the
-import site.
+sitting next to a `.js` file with the same basename. **Ende does not** (except
+for relative imports between local files under
+[TypeScript 7](#type-checking-with-typescript-7)). You must say where the
+declaration file is, either in the JavaScript source or at the import site.
 
 ### Providing types in the source
 
@@ -284,11 +325,27 @@ If you can't modify the JavaScript source, annotate the import with `@ts-types`:
 import { add } from "./add.js";
 ```
 
+`// @ende-types` is an alias of `@ts-types` (Ende 2026.11.10+), and Deno's
+`// @deno-types` still works too. All three work the same way in `ende check`,
+the language server and the other commands. If an import has more than one,
+the last one wins. `ende publish` spells `@ende-types` as `@ts-types` in the
+files it uploads, since JSR and Deno don't know the alias.
+
+```ts title="main.ts"
+// @ende-types="./add.d.ts"
+import { add } from "./add.js";
+```
+
 ### Typing dynamic imports
 
-The `@ts-types` directive only applies to static `import` statements, not to
-dynamic `import()`. To type a dynamic import of a module that ships without
-declarations, use a type assertion that points at its declaration file:
+To type a dynamic `import()` of a module that ships without declarations, put a
+`@ts-types` comment directly before `import`:
+
+```ts title="main.ts"
+const { add } = await /* @ts-types="./add.d.ts" */ import("./add.js");
+```
+
+Or use a type assertion that points at its declaration file:
 
 ```ts title="main.ts"
 const { add } = await import("./add.js") as typeof import("./add.d.ts");

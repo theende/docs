@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende upgrade"
 oldUrl: /runtime/manual/tools/upgrade/
 command: upgrade
@@ -52,6 +52,23 @@ ende upgrade --quiet
 
 This is useful for scripting environments or when you want cleaner output in CI
 pipelines.
+
+## Executables installed by a Debian package
+
+On Linux, `ende upgrade` refuses to replace an `ende` executable that a Debian
+package installed, because dpkg would keep reporting the old version
+(Ende 2026.11.10+). Upgrade it with your package manager instead (for example
+`sudo apt upgrade`), or pass `--output` to write the new version to another
+path.
+
+## Where the new binary is unpacked
+
+`ende upgrade` unpacks the new binary into a temporary `.ende-upgrade-*`
+directory next to the executable it replaces (or the `--output` path), and runs
+it there to check that it works before replacing anything (Ende 2026.11.10+).
+This works on systems whose temporary directory is mounted `noexec`. If that
+directory can't be created, `ende upgrade` uses the system temporary directory
+instead.
 
 ## Cached downloads
 

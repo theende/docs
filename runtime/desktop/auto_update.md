@@ -1,22 +1,25 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Auto-update"
 description: "Ship binary-diff updates to ende desktop apps with Ende.autoUpdate(): bsdiff patches, manifest polling, automatic rollback on failed launch."
 ---
 
 [`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/) polls a release server for
 new versions, downloads binary-diff patches, applies them to the runtime dylib,
-and stages the result for the next launch. If the next launch fails, the runtime
-rolls back to the previous version automatically. Updates ship as small `bsdiff`
+and stages the result for the next launch. If the new version fails to start,
+the runtime rolls back to the previous version automatically. Updates ship as small `bsdiff`
 patches instead of full binary downloads, with rollback baked into the launcher.
 
 > [!NOTE] Platform support
 >
-> Applying staged updates and rolling back on a failed launch currently run on
-> **macOS and Linux only**. On Windows, patches are still downloaded and staged,
-> but the launcher does not yet swap them in (a loaded DLL can't be replaced in
-> place), so updates do not take effect. Treat Windows auto-update as not yet
-> supported.
+> Auto-update works on **macOS and Linux only**. On Windows,
+> `Ende.autoUpdate()` logs that auto-update isn't supported on Windows yet and
+> does nothing else.
+
+> [!NOTE] Ende 2026.11.10
+>
+> On Windows, `Ende.autoUpdate()` says that auto-update isn't supported. Earlier
+> releases logged that `ende.json` had no version.
 
 ## Prerequisites
 
@@ -44,11 +47,18 @@ console.log(Ende.desktopVersion); // "1.4.0", or null if no version was set
 
 If [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/) is `null`,
 [`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/) is a no-op: the runtime
-warns once and returns. This is also what happens under `ende run`, since a
-non-compiled program has no baked-in version.
-[`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/) does not throw there, so you
-can leave the call in your code and run the same entry point with `ende run`
-during development.
+warns once and returns.
+
+`Ende.desktopVersion` and `Ende.autoUpdate()` exist only in apps built with
+`ende desktop`. Under `ende run` both are `undefined`, and calling
+`Ende.autoUpdate()` throws a `TypeError`. To run the same entry point with
+`ende run` during development, guard the call:
+
+```ts
+if (typeof Ende.autoUpdate === "function") {
+  Ende.autoUpdate({ interval: 60 * 60 * 1000 });
+}
+```
 
 ## Calling `autoUpdate()`
 
@@ -82,27 +92,35 @@ Ende.autoUpdate("https://releases.example.com/my-app");
 ## Manifest format
 
 The runtime fetches `<url>/latest.json` and parses it as JSON. Each patch entry
-is an object carrying the patch filename and its **SHA-256 hash**:
+is an object carrying the patch filename, the patch's **SHA-256 hash**, and the
+SHA-256 hash of the library the patch produces:
 
 ```json
 {
   "version": "1.5.0",
   "patches": {
-    "1.4.0": { "name": "patch-1.4.0-to-1.5.0.bin", "sha256": "<64-hex-chars>" },
-    "1.4.1": { "name": "patch-1.4.1-to-1.5.0.bin", "sha256": "<64-hex-chars>" },
-    "1.3.9": { "name": "patch-1.3.9-to-1.5.0.bin", "sha256": "<64-hex-chars>" }
+    "1.4.0": { "name": "patch-1.4.0-to-1.5.0.bin", "sha256": "<64-hex-chars>", "targetSha256": "<64-hex-chars>" },
+    "1.4.1": { "name": "patch-1.4.1-to-1.5.0.bin", "sha256": "<64-hex-chars>", "targetSha256": "<64-hex-chars>" }
   }
 }
 ```
 
-| Field     | Meaning                                                                                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version` | The latest available version. Compared with [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/).                                                           |
-| `patches` | Map of from-version → `{ name, sha256 }`. `name` is the patch filename relative to the manifest's URL; `sha256` is the lowercase hex SHA-256 of the patch bytes. |
+| Field     | Meaning                                                                                                                                                                                                                                                                                       |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version` | The latest available version. Compared with [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/).                                                                                                                                                                                        |
+| `patches` | Map of from-version → `{ name, sha256, targetSha256 }`. `name` is the patch filename relative to the manifest's URL; `sha256` is the lowercase hex SHA-256 of the patch bytes; `targetSha256` is the lowercase hex SHA-256 of the new version's runtime library, the file the patch produces. |
 
-The `sha256` is **required**: the runtime refuses to apply a patch whose bytes
-don't hash to the declared value, so a tampered or truncated download can never
-be applied.
+Both hashes are **required**. The runtime refuses a patch whose bytes don't hash
+to `sha256`, so a tampered or truncated download is never applied. It then
+applies the patch to the installed library and refuses the result unless it
+hashes to `targetSha256`, so a patch made from a different build is never
+staged. An entry without `targetSha256` is skipped with an error in the log, and
+nothing is downloaded.
+
+> [!NOTE] Ende 2026.11.10
+>
+> `targetSha256` is required. Apps built with this release ignore manifest
+> entries written without it.
 
 Old versions you no longer want to support can be omitted from `patches`. Users
 on those versions log a "no patch available for X" message and stay on their
@@ -143,42 +161,67 @@ Ende.autoUpdate({
 2. **Compare versions.** If `manifest.version === Ende.desktopVersion`, nothing
    to do.
 3. **Look up a patch.** `manifest.patches[Ende.desktopVersion]` →
-   `{ name, sha256 }`.
+   `{ name, sha256, targetSha256 }`.
 4. **Download the patch.** `GET <url>/<name>`. The whole patch is buffered into
    memory; for typical bsdiff outputs (a few MB) this is fine.
 5. **Verify and apply.** The runtime checks the downloaded bytes against the
    manifest's `sha256` and refuses to continue on a mismatch, then applies the
    binary diff to the app's runtime dylib using the
-   [`qbsdiff`](https://crates.io/crates/qbsdiff) crate. The patched bytes are
-   sanity-checked to look like a native binary before staging.
+   [`qbsdiff`](https://crates.io/crates/qbsdiff) crate. The patched bytes must
+   hash to `targetSha256`. A library that was rolled back before (see below)
+   isn't staged again, even though its patch has been downloaded.
 6. **Stage the result.** Write the patched dylib as `<dylib>.update` next to the
    original. The running dylib is left untouched.
 7. **Fire `onUpdateReady`.**
 
-The running dylib is untouched until the next launch. When the app restarts, the
-launcher swaps the staged update into place before anything else runs.
+The running dylib is untouched until the next launch. On the next launch, before
+any of the app's code runs, the runtime swaps the staged update into place and
+restarts the app into the new version right away, in the same launch:
+
+- On Linux, and for a loose binary on macOS, the process re-executes itself with
+  the same arguments and environment.
+- A macOS `.app` bundle is restarted through LaunchServices (`open`), after the
+  old process has exited. The new run gets the environment of a Finder or Dock
+  launch, not the old process's environment, standard streams or working
+  directory, and a shell that started the old process sees it exit with code 0.
 
 ## Rollback on failed launch
 
-The launcher resolves staged updates and rollback state at startup, before
-anything else runs, using three files next to the runtime dylib:
-`<dylib>.update` (a staged patch), `<dylib>.backup` (the previous dylib), and
-`<dylib>.update-ok` (a success sentinel).
+The runtime keeps its update state in files next to the runtime dylib:
+`<dylib>.update` (a staged update), `<dylib>.backup` (the previous dylib),
+`<dylib>.update-trial` (the new version's first launch has started),
+`<dylib>.update-ok` (the new version started successfully), and
+`<dylib>.update-rejected` (the hash of a library that was rolled back).
 
-- If `<dylib>.update` exists, the launcher copies the current dylib aside to
-  `<dylib>.backup` (leaving the original in place), swaps the staged update into
-  the dylib path, and starts the new version. Once it boots successfully, the
-  runtime calls an internal "confirm update" op that writes `<dylib>.update-ok`.
-- On a later launch, if `<dylib>.backup` and `<dylib>.update-ok` both exist, the
-  previous update is confirmed good and both files are cleaned up.
-- If `<dylib>.backup` exists but `<dylib>.update-ok` does not, the last update
-  started but never confirmed, meaning it crashed during startup. The launcher
-  restores `<dylib>.backup` over the dylib, rolling back. The next
+- If `<dylib>.update` exists, the runtime keeps the current dylib as
+  `<dylib>.backup`, swaps the staged update into place, and restarts into it.
+- The new version's first launch is its trial. It succeeds once the main module
+  has finished evaluating (top-level `await` included) and the event loop has
+  run once more, without an uncaught error or unhandled rejection in that time.
+  Exiting with code 0 before then also counts as success. On success the
+  runtime writes `<dylib>.update-ok`, and the next launch removes the backup.
+- If a launch finds a trial that never succeeded, the update failed to start:
+  the runtime restores `<dylib>.backup`, records the failed library's hash in
+  `<dylib>.update-rejected`, and restarts into the previous version. Its
   [`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/) call then fires
-  `onRollback` with the reason.
+  `onRollback` with the reason. The rejected library is never staged again,
+  even if the release server keeps offering it; the record is cleared once a
+  later update is confirmed.
+- A second copy of the app started while the trial launch is still running uses
+  the new version without confirming or rolling it back.
 
 This makes broken updates self-healing. Users do not need to know anything
-happened beyond seeing the same version they had before.
+happened beyond seeing the same version they had before. Only failures during
+startup are rolled back: an update that starts and crashes later in its trial
+launch stays installed. The rollback itself runs inside the new library's
+startup code, so an update whose library can't be loaded at all is never rolled
+back.
+
+> [!NOTE] Ende 2026.11.10
+>
+> The update is applied by a restart in the same launch, the trial ends once the
+> main module has run, and rolled-back updates aren't staged again. In earlier
+> releases a staged update took effect on the launch after the swap.
 
 ## Generating patches
 
@@ -189,33 +232,49 @@ the updater patches, which lives inside your built app. `qbsdiff` reads the
 ```sh
 bsdiff old-dylib new-dylib patch-1.4.0-to-1.5.0.bin
 shasum -a 256 patch-1.4.0-to-1.5.0.bin # the sha256 for the manifest entry
+shasum -a 256 new-dylib                # the targetSha256
 ```
 
-Then add the patch's `name` and `sha256` to `latest.json` and upload both the
-patch and the manifest to your release server.
+Then add the patch's `name`, `sha256` and `targetSha256` to `latest.json` and
+upload both the patch and the manifest to your release server.
 
-For shipping multiple architectures (macOS arm64, x86_64; Windows x86_64; Linux
-arm64, x86_64), generate patches per-architecture. Either serve the right
+For shipping multiple architectures (macOS arm64, Linux arm64 and x86_64),
+generate patches per-architecture. Either serve the right
 manifest based on user-agent, or include all patches under architecture-specific
 keys and pick on the client:
 
 ```jsonc
-// release/macos-arm64/latest.json
+// release/darwin-aarch64/latest.json
 {
   "version": "1.5.0",
   "patches": {
-    "1.4.0": { "name": "patch-1.4.0-to-1.5.0.bin", "sha256": "<64-hex-chars>" }
+    "1.4.0": { "name": "patch-1.4.0-to-1.5.0.bin", "sha256": "<64-hex-chars>", "targetSha256": "<64-hex-chars>" }
   }
 }
 ```
 
 ```ts
-const arch = Ende.build.os + "-" + Ende.build.arch;
+const arch = Ende.build.os + "-" + Ende.build.arch; // "darwin-aarch64"
 Ende.autoUpdate({
   url: "https://releases.example.com/" + arch,
   interval: 60 * 60 * 1000
 });
 ```
+
+## Where updates can apply
+
+Updates rewrite the app's own library file in place, so they only apply where
+the user running the app can write to its installed files: for example a `.app`
+bundle the user can write to (in `/Applications` too, if the user may change
+it) or an app directory the user unpacked. For a read-only or system-owned
+install, such as a `.deb` / `.rpm` package installed under `/usr`, the write
+fails, the failure is logged, and the update is skipped. Distribute updates for
+those through the system package manager instead.
+
+An AppImage is mounted read-only when it runs, so it can't update itself. An
+AppImage built with [`--compress`](/runtime/desktop/distribution/#compressing-the-bundle)
+runs the app it extracted to `$XDG_DATA_HOME` (usually `~/.local/share`), and
+that copy can update.
 
 ## Best practices
 

@@ -20,8 +20,10 @@ configured in the `_data.ts` file in that section's directory (for example
 `runtime/_data.ts`).
 
 CLI commands each get a reference page under `runtime/reference/cli/`. The API
-reference (`/api`) isn't built at the moment; it will be generated with
-`ende doc`.
+reference (`/api/`) and the Standard Library reference
+(`/runtime/reference/std/`) are built from data committed under `_reference/`,
+which `ende task gen:reference` writes for the releases pinned in
+`_reference/sources.json`. See [README.md](./README.md#reference-docs).
 
 ## Before you open a pull request
 

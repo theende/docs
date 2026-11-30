@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Notifications"
 description: "Show native OS notifications from ende desktop apps with the standard Web Notifications API: permission flow, options, and events."
 ---
@@ -52,9 +52,15 @@ const status = await navigator.permissions.query({ name: "notifications" });
 console.log(status.state); // "granted" | "denied" | "prompt"
 ```
 
-On a platform or backend with no permission concept (an unbundled macOS process,
-some Linux notification daemons), the query reports `"prompt"` and notifications
-are shown without an explicit grant.
+Where the platform or backend has no notification permission model, the query
+reports `"denied"` and `Notification.requestPermission()` rejects with a
+`TypeError`.
+
+The [`raw` backend](/runtime/desktop/backends/#raw) on macOS doesn't support
+notifications (Ende 2026.11.10+). There, `Notification.permission`,
+`requestPermission()` and the permissions query report `"denied"`, and
+`new Notification()` shows nothing and fires an `error` event on the
+notification.
 
 > [!NOTE] macOS requires a code-signed bundle
 >
@@ -124,7 +130,7 @@ n.onerror = () => console.warn("the OS rejected the notification");
 | ------- | ----------------------------------------------------- |
 | `show`  | The OS displayed the notification.                    |
 | `click` | The user clicked the notification body.               |
-| `close` | The user dismissed it, or it expired.                 |
+| `close` | It was dismissed, expired, or closed with `close()`.  |
 | `error` | The OS could not display it (e.g. permission denied). |
 
 ## Dismissing
@@ -137,5 +143,6 @@ const n = new Notification("Connecting…");
 n.close();
 ```
 
+`close()` fires the notification's `close` event (Ende 2026.11.10+).
 Notifications are otherwise fire-and-forget. The OS owns them once shown, and
 `close()` is a best-effort request.

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-05
+last_modified: 2026-11-30
 title: "Environment variables"
 description: "A guide to working with environment variables in Ende. Learn about Ende.env API, .env file support, CLI configuration, and special environment variables that control Ende's behavior."
 oldUrl:
@@ -42,6 +42,9 @@ from a different file, you can specify that file as a parameter to the flag.
 You can pass multiple `--env-file` flags (e.g.,
 `ende run --env-file=.env.one --env-file=.env.two --allow-env <script>`) to load
 variables from multiple files.
+
+A UTF-8 byte order mark (BOM) at the start of a `.env` file is ignored, so it
+doesn't become part of the first variable's name (Ende 2026.11.10+).
 
 > [!NOTE]
 > When multiple declarations for the same environment variable exist within a
@@ -137,7 +140,7 @@ The Ende runtime has these special environment variables.
 | ENDE_DIR               | Set the cache directory                                                                                                                                                                                                                                                                                                                                                                                      |
 | ENDE_INSTALL_ROOT      | Set the installation root for `ende install` and the [install scripts](/runtime/getting_started/installation/). Executables are placed in its `bin` subdirectory, unless the path already ends with `bin` (defaults to `$HOME/.ende`, i.e. executables go to `$HOME/.ende/bin`)                                                                                                                              |
 | ENDE_REPL_HISTORY      | Set REPL history file path History file is disabled when the value is empty <br/>(defaults to `$ENDE_DIR/ende_history.txt`)                                                                                                                                                                                                                                                                                  |
-| ENDE_UNSTABLE_TSGO     | Set to `1` to type-check with TypeScript's native (Go) compiler. Equivalent to the `--unstable-tsgo` flag. See [TypeScript](/runtime/fundamentals/typescript/#faster-type-checking-with-the-native-compiler-tsgo).                                                                                                                                                                                           |
+| ENDE_TSC_BIN           | Path to a TypeScript 7 `tsc` to use with [`--unstable-tsc7`](/runtime/fundamentals/typescript/#type-checking-with-typescript-7) instead of the one built into Ende. A relative path is resolved against the current directory (Ende 2026.11.10+).                                                                                                                                                            |
 | ENDE_NO_PROMPT         | Set to disable permission prompts on access<br/>(alternative to passing `--no-prompt` on invocation)                                                                                                                                                                                                                                                                                                         |
 | ENDE_NO_UPDATE_CHECK   | Set to disable checking if a newer Ende version is available                                                                                                                                                                                                                                                                                                                                                 |
 | ENDE_V8_FLAGS          | Set V8 command line options                                                                                                                                                                                                                                                                                                                                                                                  |
