@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Build CLI apps"
 description: "Build command-line tools with Ende: read arguments and stdin, prompt the user, set exit codes, compile to a single self-contained executable, and distribute your tool."
 ---
@@ -69,6 +69,15 @@ Got 2 characters
 ```
 
 Reading stdin requires no permission flags.
+
+To decide whether to color what you print, read
+[`Ende.noColor`](/api/ende/~/Ende.noColor/). It follows stdout: it is `true`
+when stdout isn't a terminal, when `TERM` is `dumb`, or when the user turned
+color off with `NO_COLOR`, `ENDE_NO_COLOR`, `--no-color` or `FORCE_COLOR=0`. Any
+`FORCE_COLOR` other than `0` makes it `false`, unless `--no-color` or
+`ENDE_NO_COLOR` is set (Ende NEXT_RELEASE+). `console.log` and `console.error` already
+follow the same rules for stdout and stderr. See
+[Colored output](/runtime/reference/env_variables/#colored-output).
 
 ## Prompt the user
 
@@ -147,6 +156,47 @@ $ echo $?
 There is no fixed meaning for nonzero codes beyond "failure", but a common
 convention is `1` for the errors your tool checks for and `2` for usage mistakes
 like missing arguments.
+
+Ende itself follows that convention. Your program's own code, from
+`Ende.exit()` or `Ende.exitCode`, passes through unchanged. Otherwise Ende exits
+with one of these (Ende NEXT_RELEASE+), listed in the
+[CLI reference](/runtime/reference/cli/#exit-codes):
+
+| Code  | Meaning                                                                  |
+| ----- | ------------------------------------------------------------------------ |
+| `0`   | Success                                                                  |
+| `1`   | A failure while running: an uncaught error, failed tests, or type errors |
+| `2`   | A usage error: an unknown command or flag, or a missing or bad value     |
+| `70`  | An unstable API was used without its `--unstable-*` flag                 |
+| `130` | Interrupted (Ctrl-C)                                                     |
+
+## Handle Ctrl-C
+
+When the user presses Ctrl-C, your program stops at once and exits with code
+`130`, as programs killed by SIGINT do. `unload` listeners don't run. If your
+tool has to clean up first, listen for the signal and call `Ende.exit()`, which
+runs `unload` listeners before it exits:
+
+```ts title="cleanup.ts"
+addEventListener("unload", () => {
+  Ende.removeSync("./tool.lock");
+});
+
+Ende.addSignalListener("SIGINT", () => Ende.exit(130));
+
+Ende.writeTextFileSync("./tool.lock", String(Ende.pid));
+await new Promise((resolve) => setTimeout(resolve, 60_000));
+```
+
+```sh
+ende run --allow-write cleanup.ts
+```
+
+Once you listen for SIGINT, Ctrl-C no longer stops the program by itself, so
+keep the listener that exits.
+
+Ende's own `ende cache`, `ende compile` and `ende install` handle Ctrl-C too:
+they print `Cancelled.` and exit with code `130` (Ende NEXT_RELEASE+).
 
 ## Compile to a single executable
 

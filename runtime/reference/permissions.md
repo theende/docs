@@ -26,9 +26,13 @@ Ende runtime. This is done by passing the `--allow-read`, `--allow-write`,
 
 During execution of a script, a user can also explicitly grant permission to
 specific files, directories, network addresses, environment variables, and
-subprocesses when prompted by the runtime. Prompts are not shown if
-stdout/stderr are not a TTY, or when the `--no-prompt` flag is passed to the
-`ende` command.
+subprocesses when prompted by the runtime. Prompts are shown only when stdin and
+stderr are both a TTY (stdout doesn't matter), and not when the `--no-prompt`
+flag is passed to the `ende` command or `ENDE_NO_PROMPT` is set; then the
+request is denied. At a prompt, Ctrl-D denies the request. With `TERM=dumb` the
+prompt is printed as plain lines that aren't redrawn (Ende NEXT_RELEASE+). See
+[Security](/runtime/fundamentals/security/#permissions) for what a prompt looks
+like.
 
 Users can also explicitly disallow access to specific resources by using the
 `--deny-read`, `--deny-write`, `--deny-net`, `--deny-env`, `--deny-run`,
@@ -569,6 +573,13 @@ By default Ende allows importing sources from following hosts:
 - `cdn.jsdelivr.net`
 - `raw.githubusercontent.com`
 - `gist.githubusercontent.com`
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `deno.land` is no longer on this list. Importing from it needs
+> `--allow-import` with `deno.land` in the list, like any other host. A list
+> replaces the default hosts (see below), so name the others you import from
+> too, for example `--allow-import=deno.land,jsr.io`.
 
 Imports are only allowed using HTTPS.
 

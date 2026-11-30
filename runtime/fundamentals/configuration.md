@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Config files"
 description: "How Ende projects are configured: the ende.json file, .jsonc support and discovery, and an overview of what you can configure. See the ende.json reference for every field."
 oldUrl:
@@ -43,7 +43,11 @@ own `ende.json`.
 
 Ende still reads `deno.json`, `deno.jsonc` and `deno.lock`, and `DENO_*`
 environment variables, as fallbacks for projects coming from Deno. They print a
-deprecation warning, and the `ende.*` names take precedence when both exist.
+deprecation warning, and the `ende.*` names take precedence when both exist. A
+`deno.json` or `deno.jsonc` in the same folder as an `ende.json` or `ende.jsonc`
+is never read. Ende says so, and the `DENO_*` variables that name folders, such
+as `DENO_DIR`, aren't read at all (Ende NEXT_RELEASE+). See
+[Coming from Deno](/runtime/getting_started/coming_from_deno/#folder-variables-arent-read).
 
 ## What you can configure
 

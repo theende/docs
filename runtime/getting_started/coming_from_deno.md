@@ -25,7 +25,7 @@ Your code and config keep working without changes:
 - `deno.json`, `deno.jsonc` and `deno.lock` are read when no `ende.*` file
   exists.
 - `DENO_*` environment variables are read when their `ENDE_*` counterpart isn't
-  set.
+  set, except the [folder variables](#folder-variables-arent-read).
 - `deno-lint-ignore` and `deno-fmt-ignore` comments are still honored.
 
 Each fallback prints a deprecation warning, so the warnings double as a to-do
@@ -43,6 +43,13 @@ Rename these at your own pace. When both names exist, the `ende` one wins.
 | `DENO_*`        | `ENDE_*`        |
 | `deno-*-ignore` | `ende-*-ignore` |
 
+A `deno.json` or `deno.jsonc` in the same folder as an `ende.json` or
+`ende.jsonc` is never read. Ende says so (Ende NEXT_RELEASE+):
+
+```console
+Warning /home/me/project/deno.json is ignored because ende.json is in the same folder. Remove it, or move its settings into ende.json.
+```
+
 Renaming `Deno.` to `Ende.` in your code is optional. One exception:
 `Deno.version.deno` no longer exists, so read `Ende.version.ende` instead.
 
@@ -53,6 +60,87 @@ working, and Ende adds `// @ende-types` as an alias of `@ts-types`
 
 See [Config files](/runtime/fundamentals/configuration/) and
 [Environment variables](/runtime/reference/env_variables/) for details.
+
+### Folder variables aren't read
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases read these variables as fallbacks too.
+
+Ende never reads the `DENO_*` variables that name a place to write:
+`DENO_DIR`, `DENO_INSTALL_ROOT`, `DENO_COVERAGE_DIR`, `DENO_REPL_HISTORY` and
+`DENO_AUDIT_PERMISSIONS`. They belong to Deno, which is often installed beside
+Ende, and a stray `DENO_DIR` mustn't move Ende's cache into Deno's. When one of
+them is set and its `ENDE_*` name isn't, Ende prints a note the first time it
+would read it:
+
+```console
+Warning DENO_DIR is set, but Ende doesn't read it. Set ENDE_DIR to move Ende's cache.
+```
+
+Set the `ENDE_*` name if you want the setting. Every other `DENO_*` variable
+still falls back, with a deprecation warning:
+
+```console
+Warning DENO_NO_PROMPT is deprecated. Use ENDE_NO_PROMPT instead.
+```
+
+## Env files set only your program's variables
+
+A Deno project's `.env` file may set Deno's own settings, such as `DENO_DIR`,
+`DENO_CERT` or `HTTPS_PROXY`. Ende loads the file with `--env-file` as Deno
+does, but skips variables like these with a warning, so they no longer take
+effect (Ende NEXT_RELEASE+). Set them in the shell instead. See
+[What an env file can't set](/runtime/reference/env_variables/#what-an-env-file-cant-set)
+for the full list.
+
+## localStorage is kept outside the cache
+
+Deno keeps `localStorage` data in its cache folder, `DENO_DIR`. Ende keeps it in
+its data folder, so [`ende clean`](/runtime/reference/cli/clean/) doesn't delete
+it (Ende NEXT_RELEASE+). Data a program saved under Deno isn't carried over. See
+[Web Storage](/runtime/reference/web_platform_apis/#web-storage) for the
+location.
+
+## Adjust scripts that call the CLI
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> These command-line changes are new in this release.
+
+A few command-line habits from Deno work differently in Ende:
+
+- **Script names need an extension or a path.** A bare word runs as a script
+  only if it has an extension, a `/` (or `\` on Windows) or a URL scheme. Any
+  other word is a command, so `ende myscript` for a file named `myscript` is an
+  unknown command. Run it with `ende ./myscript` or `ende run myscript`:
+
+  ```console
+  $ ende myscript
+  error: unknown command 'myscript'
+
+    tip: `./myscript` exists: run `ende ./myscript`
+  ```
+
+- **Usage errors exit with code 2.** An unknown command or flag, or a missing or
+  bad value, exits with `2` instead of `1`. Other failures still exit with `1`,
+  and Ctrl-C with `130`. See [Exit codes](/runtime/reference/cli/#exit-codes).
+- **Some short flags moved,** so each letter means one thing on every command:
+  `-n` now means `--dry-run` wherever a command has one, and
+  `install --name`, `task --filter`, `outdated --update`, `clean --except` and
+  `x --package` lost their short letters. The old letters still work for one
+  release, with a warning:
+
+  ```console
+  Warning `-f` for `--filter` is deprecated and will stop working in a later release; use `--filter`.
+  ```
+
+- **`--lock` needs `=` for a path.** Write `--lock=ende.lock`. A bare `--lock`
+  means the default lockfile, so in `ende check --lock main.ts` the `main.ts` is
+  the file to check.
+- **`ende audit` isn't `deno audit`.** It is an alias of
+  [`ende grants`](/runtime/reference/cli/grants/) that warns, and it goes away
+  in a later release.
 
 ## Replace npm and Node imports
 

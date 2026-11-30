@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Ende CLI Subcommands"
 oldUrl: "/runtime/reference/cli/all_commands"
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -28,8 +28,12 @@ below for more information on each subcommand.
   version in `ende.json`
 - [ende ci](/runtime/reference/cli/ci/) - install dependencies strictly from the
   lockfile
-- ende cache - _(Deprecated. Please use
-  [ende install](/runtime/reference/cli/install/))_
+- ende cache - download and compile what a file imports, without running it.
+  It has no page of its own;
+  [`ende install --entrypoint`](/runtime/reference/cli/install/) also caches
+  what a file imports
+- [ende grants](/runtime/reference/cli/grants/) - show which dependencies run
+  sandboxed and what each may do
 - [ende install](/runtime/reference/cli/install/) - install a dependency or a
   script
 - [ende link](/runtime/reference/cli/link/) - link a local JSR package into the
@@ -76,6 +80,97 @@ below for more information on each subcommand.
 - [ende upgrade](/runtime/reference/cli/upgrade/) - upgrade Ende to the latest
   version
 - [ende x](/runtime/reference/cli/x/) - run a JSR package or a script URL
+
+## Getting help
+
+`ende --help` lists the commands, the global options, the environment variables
+Ende reads and its exit codes (Ende NEXT_RELEASE+). `ende <command> --help` (or
+`ende help <command>`) shows a command's examples (Ende NEXT_RELEASE+), usage
+and options.
+
+Two help contexts show more (Ende NEXT_RELEASE+):
+
+- `--help=unstable` also lists the `--unstable-*` flags.
+- `--help=full` lists every flag, including ones the normal help leaves out.
+
+```sh
+ende run --help=unstable
+```
+
+Any other context is a usage error.
+
+## Running a file
+
+`ende <file>` is short for `ende run <file>`. A word counts as a file only if it
+has an extension, a `/` (or `\` on Windows), or a URL scheme. Any other word
+is a command, and an unknown one is an error (Ende NEXT_RELEASE+):
+
+```sh
+$ ende format
+error: unknown command 'format'
+
+  tip: a similar command exists: 'fmt'
+  tip: to run a file named 'format', use `ende ./format` or `ende run format`
+```
+
+See [`ende run`](/runtime/reference/cli/run/#running-a-file-without-an-extension)
+for running a file with no extension.
+
+## Exit codes
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Usage errors exit with code 2. They used to exit with code 1.
+
+| Code  | Meaning                                                                                         |
+| ----- | ----------------------------------------------------------------------------------------------- |
+| `0`   | Success.                                                                                        |
+| `1`   | A failure while running: an uncaught error, failed tests, lint or format problems, type errors. |
+| `2`   | A usage error: an unknown command or flag, or a missing or bad value.                           |
+| `70`  | An unstable API was used without its `--unstable-*` flag.                                       |
+| `130` | Interrupted (Ctrl-C).                                                                           |
+
+A program's own exit code (`Ende.exit(n)`) and a task's exit code pass through
+unchanged.
+
+## Color
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Ende no longer colors its output in pipes, and `--no-color` and
+> `ENDE_NO_COLOR` are new.
+
+Ende colors its own output (progress, errors, reports) only when both stdout and
+stderr are terminals, and `TERM` isn't `dumb`. So `ende test 2>log` prints no
+color on the terminal either. In a program, `console.log` and `console.error`
+decide for their own stream, and `Ende.noColor` follows stdout.
+
+These settings change that, strongest first:
+
+- `--no-color` or `ENDE_NO_COLOR` turns color off, even with `FORCE_COLOR` set.
+- `FORCE_COLOR` turns color on, even when the output isn't a terminal and even
+  with `NO_COLOR` or `TERM=dumb` set. `FORCE_COLOR=0` turns it off.
+- `NO_COLOR` turns color off.
+
+With `TERM=dumb`, Ende also sends no cursor movement codes, and asks its
+questions as plain lines.
+
+## Output for scripts
+
+Commands that print a report can print it in a form other programs can read
+(Ende NEXT_RELEASE+):
+
+- `--json` prints one JSON document on stdout, with a `version` field. It's on
+  [`check`](/runtime/reference/cli/check/),
+  [`grants`](/runtime/reference/cli/grants/),
+  [`list`](/runtime/reference/cli/list/),
+  [`outdated`](/runtime/reference/cli/outdated/),
+  [`task`](/runtime/reference/cli/task/) (the task list),
+  [`test`](/runtime/reference/cli/test/) and
+  [`why`](/runtime/reference/cli/why/), as well as on `info`, `lint`, `doc` and
+  `bench`, which had it before.
+- `--plain` prints one record per line, tab-separated, with no table and no
+  color. It's on `list`, `outdated`, `task` and `why`.
 
 ## Other
 

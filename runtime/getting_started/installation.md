@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: Installation
 description: "Install Ende on macOS, Linux and Windows with the install script or a manual download, then update or uninstall it."
 oldUrl:
@@ -107,6 +107,30 @@ Override it by setting the `ENDE_DIR` environment variable (see
 [Environment variables](/runtime/reference/env_variables/)). Run `ende info` to
 print the directory currently in use.
 
+### Config and data locations
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> The config and data folders are new in this release. Earlier releases kept
+> `localStorage` data in the cache directory. Ende moves it to the data folder
+> once, the next time it runs a program or `ende clean`.
+
+Ende keeps two more folders, which aren't caches. The config folder holds the
+[`auth_tokens` file](/runtime/packages/private_repositories/#the-tokens-file),
+and the data folder holds `localStorage` and
+[Cache API](/runtime/reference/web_platform_apis/#cache-api) data in
+`location_data`:
+
+| Platform | Config folder                            | Data folder                              |
+| -------- | ---------------------------------------- | ---------------------------------------- |
+| Linux    | `$HOME/.config/ende`                     | `$HOME/.local/share/ende`                |
+| macOS    | `$HOME/Library/Application Support/ende` | `$HOME/Library/Application Support/ende` |
+| Windows  | `%APPDATA%\ende`                         | `%APPDATA%\ende`                         |
+
+An absolute `XDG_CONFIG_HOME` or `XDG_DATA_HOME` moves them to `ende` inside
+it, on every platform. `ENDE_DIR` moves only the cache, and `ende clean` leaves
+these folders alone.
+
 ## Testing your installation
 
 To test your installation, run `ende --version`. If this prints the Ende version
@@ -145,36 +169,40 @@ ende upgrade 2026.10.14
 
 ## Uninstalling
 
-First clear the Ende cache directory (`$ENDE_DIR`):
-
-```shell
-ende clean
-```
-
-Then remove the Ende installation directory:
+Ende puts files in a few places and may add a line to your `PATH`. Remove them
+to uninstall it.
 
 <ende-tabs group-id="operating-systems">
 <ende-tab value="mac" label="macOS / Linux" default>
 
 ```shell
-rm -rf ~/.ende
+rm -rf ~/.ende                # the binary, and what `ende install -g` installed
+rm -rf ~/Library/Caches/ende  # the cache on a Mac (on Linux: ~/.cache/ende)
+# localStorage data and the auth_tokens file, on a Mac (on Linux:
+# ~/.local/share/ende and ~/.config/ende)
+rm -rf ~/"Library/Application Support/ende"
 ```
 
-Finally, remove the lines that add `~/.ende/bin` to your `PATH` from your shell
-profile.
+Then delete the `ENDE_INSTALL_ROOT` and `PATH` lines for Ende from your shell
+profile (for example `~/.zshrc` or `~/.bashrc`), if you added them.
 
 </ende-tab>
 <ende-tab value="windows" label="Windows">
 
 ```powershell
-Remove-Item -Recurse -Force "$env:USERPROFILE\.ende"
+Remove-Item -Recurse -Force "$HOME\.ende", "$env:LOCALAPPDATA\ende", "$env:APPDATA\ende"
 ```
 
-Then remove the Ende `bin` directory from your user `PATH` environment variable
-via System Settings.
+Then remove `%USERPROFILE%\.ende\bin` from your user `PATH` (Settings, System,
+About, Advanced system settings, Environment Variables).
 
 </ende-tab>
 </ende-tabs>
+
+If you set `ENDE_INSTALL_ROOT`, `ENDE_DIR`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` or
+`XDG_CONFIG_HOME`, the folders are those instead. Don't delete a shared folder:
+with a custom install root, remove only `bin/ende` and the shims
+`ende install -g` put in `bin`.
 
 ## Building from source
 

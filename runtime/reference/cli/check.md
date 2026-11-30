@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende check"
 oldUrl: /runtime/manual/tools/check/
 command: check
@@ -66,6 +66,43 @@ If you have a JavaScript project and want to type-check it without adding
 ```sh
 ende check --check-js main.js
 ```
+
+## Output for scripts
+
+`--json` prints every diagnostic of the type check as one JSON document on
+stdout, with a `version` field (Ende NEXT_RELEASE+). The progress lines and the
+final error still go to stderr, and the exit code is 1 when there are type
+errors, as without `--json`:
+
+```sh
+$ ende check --json main.ts
+{
+  "version": 1,
+  "diagnostics": [
+    {
+      "specifier": "file:///home/me/app/main.ts",
+      "code": 2322,
+      "category": "error",
+      "message": "Type 'string' is not assignable to type 'number'.",
+      "start": {
+        "line": 0,
+        "character": 6
+      },
+      "end": {
+        "line": 0,
+        "character": 11
+      }
+    }
+  ]
+}
+```
+
+- `specifier` is the file's URL, and `code` is the TypeScript error code.
+- `category` is `error`, `warning`, `suggestion` or `message`.
+- `start` and `end` count lines and characters from 0, so the example above is
+  line 1, column 7 in an editor.
+
+With no type errors, `diagnostics` is an empty array.
 
 ## Using in CI
 

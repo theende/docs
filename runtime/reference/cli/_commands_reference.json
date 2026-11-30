@@ -17,7 +17,7 @@
       "short": "h",
       "long": "help",
       "required": false,
-      "help": null,
+      "help": "Print help. --help=unstable also lists the --unstable-* flags; --help=full lists every flag",
       "help_heading": null,
       "usage": "-h, --help"
     },
@@ -47,6 +47,24 @@
       "help": "Suppress diagnostic output",
       "help_heading": null,
       "usage": "-q, --quiet"
+    },
+    {
+      "name": "no-color",
+      "short": null,
+      "long": "no-color",
+      "required": false,
+      "help": "Turn off colored output, even with FORCE_COLOR set (as ENDE_NO_COLOR does). NO_COLOR and FORCE_COLOR=0 also turn it off, but FORCE_COLOR wins over NO_COLOR",
+      "help_heading": null,
+      "usage": "--no-color"
+    },
+    {
+      "name": "http-timeout",
+      "short": null,
+      "long": "http-timeout",
+      "required": false,
+      "help": "How long to wait on a server when fetching modules and packages: to connect, and for each piece of data (not the whole download). 0 waits forever. Defaults to 30 seconds to connect and 60 for data (also set by ENDE_HTTP_TIMEOUT)",
+      "help_heading": null,
+      "usage": "--http-timeout"
     }
   ],
   "subcommands": [
@@ -186,7 +204,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -482,7 +500,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -651,7 +669,7 @@
           "name": "script_arg",
           "short": null,
           "long": null,
-          "required": false,
+          "required": true,
           "help": "Script arg",
           "help_heading": null,
           "usage": ""
@@ -805,7 +823,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -974,7 +992,7 @@
           "name": "code_arg",
           "short": null,
           "long": null,
-          "required": false,
+          "required": true,
           "help": "Code to evaluate",
           "help_heading": null,
           "usage": ""
@@ -1056,7 +1074,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -1361,7 +1379,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -1531,7 +1549,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -1549,7 +1567,7 @@
           "short": null,
           "long": "ext",
           "required": false,
-          "help": "Specify the file extension to lint when reading from stdin.For example, use `jsx` to lint JSX files or `tsx` for TSX files.This argument is necessary because stdin input does not automatically infer the file type.Example usage: `cat file.jsx | ende lint - --ext=jsx`.",
+          "help": "Specify the file extension to lint when reading from stdin. For example, use `jsx` to lint JSX files or `tsx` for TSX files. This argument is necessary because stdin input does not automatically infer the file type. Example usage: `cat file.jsx | ende lint - --ext=jsx`.",
           "help_heading": null,
           "usage": "--ext"
         },
@@ -1733,6 +1751,15 @@
           "usage": "--reporter"
         },
         {
+          "name": "json",
+          "short": null,
+          "long": "json",
+          "required": false,
+          "help": "Print the results as versioned JSON on stdout (the same as --reporter=json)",
+          "help_heading": null,
+          "usage": "--json"
+        },
+        {
           "name": "junit-path",
           "short": null,
           "long": "junit-path",
@@ -1890,7 +1917,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -2057,12 +2084,12 @@
       "args": [
         {
           "name": "dry-run",
-          "short": null,
+          "short": "n",
           "long": "dry-run",
           "required": false,
           "help": "Perform all checks without replacing old exe",
           "help_heading": null,
-          "usage": "--dry-run"
+          "usage": "-n, --dry-run"
         },
         {
           "name": "force",
@@ -2119,20 +2146,11 @@
           "usage": ""
         },
         {
-          "name": "pr-number-positional",
-          "short": null,
-          "long": null,
-          "required": false,
-          "help": null,
-          "help_heading": null,
-          "usage": ""
-        },
-        {
           "name": "pr",
           "short": null,
           "long": "pr",
           "required": false,
-          "help": null,
+          "help": "Install the build of a pull request, by its number (needs the GitHub CLI, `gh`)",
           "help_heading": null,
           "usage": "--pr"
         },
@@ -2150,7 +2168,7 @@
           "short": null,
           "long": "branch",
           "required": false,
-          "help": null,
+          "help": "Install the latest build of a branch (needs the GitHub CLI, `gh`)",
           "help_heading": null,
           "usage": "--branch"
         },
@@ -2248,7 +2266,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -2441,6 +2459,15 @@
           "usage": "--no-code-cache"
         },
         {
+          "name": "json",
+          "short": null,
+          "long": "json",
+          "required": false,
+          "help": "Print the diagnostics (errors, warnings and suggestions) as versioned JSON on stdout",
+          "help_heading": null,
+          "usage": "--json"
+        },
+        {
           "name": "watch",
           "short": null,
           "long": "watch",
@@ -2508,7 +2535,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -2723,7 +2750,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -2983,7 +3010,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -3108,7 +3135,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -3132,12 +3159,12 @@
         },
         {
           "name": "filter",
-          "short": "f",
+          "short": null,
           "long": "filter",
           "required": false,
           "help": "Filter members of the workspace by name, implies --recursive flag",
           "help_heading": null,
-          "usage": "-f, --filter"
+          "usage": "--filter"
         },
         {
           "name": "eval",
@@ -3167,11 +3194,29 @@
           "usage": "--no-prefix"
         },
         {
+          "name": "json",
+          "short": null,
+          "long": "json",
+          "required": false,
+          "help": "List the tasks as versioned JSON on stdout, instead of running one",
+          "help_heading": null,
+          "usage": "--json"
+        },
+        {
+          "name": "plain",
+          "short": null,
+          "long": "plain",
+          "required": false,
+          "help": "List one task per line, tab-separated, with no colour, instead of running one",
+          "help_heading": null,
+          "usage": "--plain"
+        },
+        {
           "name": "jobs",
           "short": "j",
           "long": "jobs",
           "required": false,
-          "help": "Maximum number of tasks to run concurrently.\nOverrides the ENDE_JOBS environment variable; defaults to the number of\navailable CPUs. Use 1 to force sequential execution. Only affects runs\nwhere multiple tasks can run concurrently (workspace runs, or a task with\nparallelizable dependencies)",
+          "help": "Maximum number of tasks to run concurrently. Overrides the ENDE_JOBS environment variable; defaults to the number of available CPUs. Use 1 to force sequential execution. Only affects runs where multiple tasks can run concurrently (workspace runs, or a task with parallelizable dependencies)",
           "help_heading": null,
           "usage": "-j, --jobs"
         },
@@ -3368,7 +3413,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -3727,7 +3772,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -4004,7 +4049,7 @@
           "short": null,
           "long": "json",
           "required": false,
-          "help": null,
+          "help": "Take code and send results as JSON messages over file descriptor 3, instead of showing a prompt, for programs that drive the REPL",
           "help_heading": null,
           "usage": "--json"
         },
@@ -4058,7 +4103,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -4243,12 +4288,12 @@
         },
         {
           "name": "name",
-          "short": "n",
+          "short": null,
           "long": "name",
           "required": false,
           "help": "Executable file name",
           "help_heading": null,
-          "usage": "-n, --name"
+          "usage": "--name"
         },
         {
           "name": "root",
@@ -4303,6 +4348,15 @@
           "help": "Install only updating the lockfile",
           "help_heading": null,
           "usage": "--lockfile-only"
+        },
+        {
+          "name": "yes",
+          "short": "y",
+          "long": "yes",
+          "required": false,
+          "help": "Approve changes to the extensions and isolate rules declared in ende.json (their source, manifest or grant) without asking. With --entrypoint, also the isolate entries the entrypoints import",
+          "help_heading": null,
+          "usage": "-y, --yes"
         },
         {
           "name": "save-exact",
@@ -4381,7 +4435,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -4623,7 +4677,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -4842,18 +4896,27 @@
           "short": null,
           "long": "token",
           "required": false,
-          "help": "The API token to use when publishing. If unset, interactive authentication is be used",
+          "help": "The API token to use when publishing; `-` reads it from stdin. Other processes on this machine can read a token given here, so prefer --token-file or ENDE_PUBLISH_TOKEN. If none is given, interactive authentication is used",
           "help_heading": null,
           "usage": "--token"
         },
         {
-          "name": "dry-run",
+          "name": "token-file",
           "short": null,
+          "long": "token-file",
+          "required": false,
+          "help": "Read the API token to use when publishing from this file",
+          "help_heading": null,
+          "usage": "--token-file"
+        },
+        {
+          "name": "dry-run",
+          "short": "n",
           "long": "dry-run",
           "required": false,
           "help": "Prepare the package for publishing performing all checks and validations without uploading",
           "help_heading": null,
-          "usage": "--dry-run"
+          "usage": "-n, --dry-run"
         },
         {
           "name": "allow-slow-types",
@@ -4950,7 +5013,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -5147,7 +5210,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -5308,7 +5371,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -5421,12 +5484,12 @@
         },
         {
           "name": "update",
-          "short": "u",
+          "short": null,
           "long": "update",
           "required": false,
           "help": "Update dependency versions",
           "help_heading": null,
-          "usage": "-u, --update"
+          "usage": "--update"
         },
         {
           "name": "latest",
@@ -5445,6 +5508,24 @@
           "help": "Interactively select which dependencies to update",
           "help_heading": null,
           "usage": "-i, --interactive"
+        },
+        {
+          "name": "json",
+          "short": null,
+          "long": "json",
+          "required": false,
+          "help": "Print the outdated dependencies as versioned JSON on stdout (the installed version is `resolved`)",
+          "help_heading": null,
+          "usage": "--json"
+        },
+        {
+          "name": "plain",
+          "short": null,
+          "long": "plain",
+          "required": false,
+          "help": "Print one dependency per line, tab-separated, with no table or colour",
+          "help_heading": null,
+          "usage": "--plain"
         },
         {
           "name": "lockfile-only",
@@ -5505,7 +5586,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -5693,7 +5774,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -5788,21 +5869,21 @@
         },
         {
           "name": "except",
-          "short": "e",
+          "short": null,
           "long": "except",
           "required": false,
           "help": "Retain cache data needed by the given files",
           "help_heading": null,
-          "usage": "-e, --except"
+          "usage": "--except"
         },
         {
           "name": "dry-run",
-          "short": null,
+          "short": "n",
           "long": "dry-run",
           "required": false,
           "help": "Show what would be removed without performing any actions",
           "help_heading": null,
-          "usage": "--dry-run"
+          "usage": "-n, --dry-run"
         },
         {
           "name": "vendor",
@@ -5847,6 +5928,24 @@
           "help": "Include all workspace members",
           "help_heading": null,
           "usage": "-r, --recursive"
+        },
+        {
+          "name": "json",
+          "short": null,
+          "long": "json",
+          "required": false,
+          "help": "Print the dependencies as versioned JSON on stdout",
+          "help_heading": null,
+          "usage": "--json"
+        },
+        {
+          "name": "plain",
+          "short": null,
+          "long": "plain",
+          "required": false,
+          "help": "Print one package per line, with no table or colour: package, required version, resolved version, alias and its path from the direct dependency, tab-separated (`-` when there's none)",
+          "help_heading": null,
+          "usage": "--plain"
         }
       ],
       "subcommands": []
@@ -6014,6 +6113,24 @@
           "usage": ""
         },
         {
+          "name": "json",
+          "short": null,
+          "long": "json",
+          "required": false,
+          "help": "Print the dependency paths as versioned JSON on stdout",
+          "help_heading": null,
+          "usage": "--json"
+        },
+        {
+          "name": "plain",
+          "short": null,
+          "long": "plain",
+          "required": false,
+          "help": "Print one dependency path per line, with no colour: the package (`jsr:<name>@<version>`), a tab, then the path to it from a direct dependency",
+          "help_heading": null,
+          "usage": "--plain"
+        },
+        {
           "name": "env-file",
           "short": null,
           "long": "env-file",
@@ -6053,54 +6170,27 @@
       "subcommands": []
     },
     {
-      "name": "transpile",
-      "about": "Transpile TypeScript/JSX/TSX files to JavaScript",
-      "usage": "Usage: transpile",
+      "name": "grants",
+      "about": "Show which dependencies run sandboxed and what each may do\n\nThe approval shown for each rule is judged with the permission flags you pass to this command, so pass the same ones as `ende run`.",
+      "usage": "Usage: grants",
       "args": [
         {
-          "name": "file",
+          "name": "files",
           "short": null,
           "long": null,
           "required": true,
-          "help": null,
+          "help": "The entry modules whose module graph to report on",
           "help_heading": null,
           "usage": ""
         },
         {
-          "name": "output",
-          "short": "o",
-          "long": "output",
-          "required": false,
-          "help": "Output file path (for single file transpilation)",
-          "help_heading": null,
-          "usage": "-o, --output"
-        },
-        {
-          "name": "outdir",
+          "name": "json",
           "short": null,
-          "long": "outdir",
+          "long": "json",
           "required": false,
-          "help": "Output directory for transpiled files",
+          "help": "Output the report in JSON format",
           "help_heading": null,
-          "usage": "--outdir"
-        },
-        {
-          "name": "source-map",
-          "short": null,
-          "long": "source-map",
-          "required": false,
-          "help": "Source map mode: none, inline, or separate",
-          "help_heading": null,
-          "usage": "--source-map"
-        },
-        {
-          "name": "declaration",
-          "short": null,
-          "long": "declaration",
-          "required": false,
-          "help": "Generate .d.ts declaration files (requires type-checking via tsc)",
-          "help_heading": null,
-          "usage": "--declaration"
+          "usage": "--json"
         },
         {
           "name": "no-check",
@@ -6143,7 +6233,186 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help_heading": null,
+          "usage": "-c, --config"
+        },
+        {
+          "name": "no-config",
+          "short": null,
+          "long": "no-config",
+          "required": false,
+          "help": "Disable automatic loading of the configuration file",
+          "help_heading": null,
+          "usage": "--no-config"
+        },
+        {
+          "name": "reload",
+          "short": "r",
+          "long": "reload",
+          "required": false,
+          "help": "Reload source code cache (recompile TypeScript). With no value, reloads everything. Pass a comma-separated list of specifiers to reload only those modules; jsr:@ende/http/file-server,jsr:@ende/assert/equals reloads specific modules.",
+          "help_heading": null,
+          "usage": "-r, --reload"
+        },
+        {
+          "name": "lock",
+          "short": null,
+          "long": "lock",
+          "required": false,
+          "help": "Check the specified lock file. (If value is not provided, defaults to \"./ende.lock\")",
+          "help_heading": null,
+          "usage": "--lock"
+        },
+        {
+          "name": "no-lock",
+          "short": null,
+          "long": "no-lock",
+          "required": false,
+          "help": "Disable auto discovery of the lock file",
+          "help_heading": null,
+          "usage": "--no-lock"
+        },
+        {
+          "name": "frozen-lockfile",
+          "short": null,
+          "long": "frozen-lockfile",
+          "required": false,
+          "help": "Error out if lockfile is out of date",
+          "help_heading": null,
+          "usage": "--frozen-lockfile"
+        },
+        {
+          "name": "cert",
+          "short": null,
+          "long": "cert",
+          "required": false,
+          "help": "Load certificate authority from PEM encoded file",
+          "help_heading": null,
+          "usage": "--cert"
+        },
+        {
+          "name": "unsafely-ignore-certificate-errors",
+          "short": null,
+          "long": "unsafely-ignore-certificate-errors",
+          "required": false,
+          "help": "DANGER: Disables verification of TLS certificates",
+          "help_heading": null,
+          "usage": "--unsafely-ignore-certificate-errors"
+        },
+        {
+          "name": "min-dep-age",
+          "short": null,
+          "long": "min-dep-age",
+          "required": false,
+          "help": "(Unstable) The age in minutes, ISO-8601 duration or RFC3339 absolute timestamp (e.g. '120' for two hours, 'P2D' for two days, '2025-09-16' for cutoff date, '2025-09-16T12:00:00+00:00' for cutoff time, '0' to disable)",
+          "help_heading": null,
+          "usage": "--min-dep-age"
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "name": "transpile",
+      "about": "Transpile TypeScript/JSX/TSX files to JavaScript",
+      "usage": "Usage: transpile",
+      "args": [
+        {
+          "name": "file",
+          "short": null,
+          "long": null,
+          "required": true,
+          "help": null,
+          "help_heading": null,
+          "usage": ""
+        },
+        {
+          "name": "output",
+          "short": "o",
+          "long": "output",
+          "required": false,
+          "help": "Output file path (for single file transpilation)",
+          "help_heading": null,
+          "usage": "-o, --output"
+        },
+        {
+          "name": "outdir",
+          "short": null,
+          "long": "outdir",
+          "required": false,
+          "help": "Output directory for transpiled files",
+          "help_heading": null,
+          "usage": "--outdir"
+        },
+        {
+          "name": "source-map",
+          "short": null,
+          "long": "source-map",
+          "required": false,
+          "help": "Source map mode",
+          "help_heading": null,
+          "usage": "--source-map"
+        },
+        {
+          "name": "declaration",
+          "short": null,
+          "long": "declaration",
+          "required": false,
+          "help": "Generate .d.ts declaration files (requires type-checking via tsc)",
+          "help_heading": null,
+          "usage": "--declaration"
+        },
+        {
+          "name": "check",
+          "short": null,
+          "long": "check",
+          "required": false,
+          "help": "Type-check before writing any output. This subcommand does not type-check by default (--declaration does); pass --check=all to also type-check remote modules.",
+          "help_heading": null,
+          "usage": "--check"
+        },
+        {
+          "name": "no-check",
+          "short": null,
+          "long": "no-check",
+          "required": false,
+          "help": "Skip type-checking. If the value of \"remote\" is supplied, diagnostic errors from remote modules will be ignored",
+          "help_heading": null,
+          "usage": "--no-check"
+        },
+        {
+          "name": "import-map",
+          "short": null,
+          "long": "import-map",
+          "required": false,
+          "help": "Load import map file from local file or remote URL\n  Docs: https://docs.ende.sh/runtime/manual/basics/import_maps",
+          "help_heading": null,
+          "usage": "--import-map"
+        },
+        {
+          "name": "no-remote",
+          "short": null,
+          "long": "no-remote",
+          "required": false,
+          "help": "Do not resolve remote modules",
+          "help_heading": null,
+          "usage": "--no-remote"
+        },
+        {
+          "name": "vendor",
+          "short": null,
+          "long": "vendor",
+          "required": false,
+          "help": "Toggles local vendor folder usage for remote modules",
+          "help_heading": null,
+          "usage": "--vendor"
+        },
+        {
+          "name": "config",
+          "short": "c",
+          "long": "config",
+          "required": false,
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -6256,12 +6525,12 @@
         },
         {
           "name": "dry-run",
-          "short": null,
+          "short": "n",
           "long": "dry-run",
           "required": false,
           "help": "Print the planned changes without writing any files",
           "help_heading": null,
-          "usage": "--dry-run"
+          "usage": "-n, --dry-run"
         },
         {
           "name": "start",
@@ -6383,7 +6652,7 @@
           "short": "o",
           "long": "output",
           "required": false,
-          "help": "Output path (e.g. MyApp.app, MyApp.dmg, MyApp.AppImage, MyApp.deb, MyApp.rpm, MyApp.msi)",
+          "help": "Output path (e.g. MyApp.app, MyApp.dmg, MyApp.AppImage, MyApp.deb, MyApp.rpm, MyApp.msi). An .msi upgrades an installed copy only if its ende.json `version` is higher, so bump it for every MSI release: a rebuild of the same version installs as a repair",
           "help_heading": null,
           "usage": "-o, --output"
         },
@@ -6518,7 +6787,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },
@@ -6687,7 +6956,7 @@
           "name": "script_arg",
           "short": null,
           "long": null,
-          "required": false,
+          "required": true,
           "help": "Script arg",
           "help_heading": null,
           "usage": ""
@@ -6703,12 +6972,12 @@
         },
         {
           "name": "package",
-          "short": "p",
+          "short": null,
           "long": "package",
           "required": false,
           "help": "Package to install (use when the binary name differs from the package name)",
           "help_heading": null,
-          "usage": "-p, --package"
+          "usage": "--package"
         },
         {
           "name": "install-alias",
@@ -6778,7 +7047,7 @@
           "short": "c",
           "long": "config",
           "required": false,
-          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and\n  automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
+          "help": "Configure different aspects of ende including TypeScript, linting, and code formatting.\n  Typically the configuration file will be called `ende.json` or `ende.jsonc` and automatically detected; in that case this flag is not necessary.\n  Docs: https://docs.ende.sh/go/config",
           "help_heading": null,
           "usage": "-c, --config"
         },

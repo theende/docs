@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende x"
 command: x
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -39,11 +39,62 @@ Run a JSR package:
 ende x jsr:@ende/http/file-server
 ```
 
+`ende x` is for packages and URLs. To run a local file, use
+[`ende run`](/runtime/reference/cli/run/). Passing `ende x` a file that exists,
+such as `./main.ts`, is a usage error, with exit code 2:
+
+```sh
+$ ende x ./main.ts
+error: Use 'ende run' to run a local file directly, 'ende x' is intended for running commands from packages.
+```
+
+When the export to run has a different name than the package, name the package
+with `--package`. `-p` still works for `--package` for now, with a warning, and
+will stop working in a later release (Ende NEXT_RELEASE+).
+
 ## How it works
 
 `ende x` downloads the package to the global cache (if not already cached),
 resolves the package's binary entry point, and executes it. The package is not
 added to your project's [`ende.json`](/runtime/fundamentals/configuration/).
+
+## Approving the install
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Without a terminal to ask on, `ende x` now refuses to install a package unless
+> `--yes` is given. It used to install it with only a warning.
+
+The first time `ende x` runs a JSR package, and again with `--reload`, it asks
+before installing it. A script URL is run without asking.
+
+```sh
+$ ende x jsr:@ende/http/file-server
+Install jsr:@ende/http/file-server? [Y/n]
+```
+
+Enter (or `y`) installs it and `n` refuses. Ctrl-C or `q` cancels, and `ende x`
+exits with code 130:
+
+```sh
+Cancelled. jsr:@ende/http/file-server was not installed.
+```
+
+`ende x` can ask only when stdin and stderr are both terminals. Otherwise, as
+in CI or a pipe, it refuses and exits with code 1:
+
+```sh
+error: Ende can't ask whether to install jsr:@ende/http/file-server (stdin and stderr aren't both a terminal). Pass --yes to install it.
+```
+
+`--no-prompt` and `ENDE_NO_PROMPT` turn the question off, so with either of
+them `ende x` refuses too.
+
+Pass `--yes` (`-y`) to install without asking:
+
+```sh
+ende x --yes jsr:@ende/http/file-server
+```
 
 ## Authoring a package that runs with `ende x`
 

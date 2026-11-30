@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende init"
 oldUrl: /runtime/manual/tools/init/
 command: init
@@ -12,52 +12,45 @@ description: "Scaffold a new Ende project with tests and configuration"
 
 ```sh
 ende init
-✅ Project initialized
+Project initialized
+
 Run these commands to get started
 
-  // Run the program
-  ende run main.ts
+  # Run the server
+  ende run --allow-net main.ts
 
-  // Run the program and watch for file changes
+  # Run the server and watch for file changes
   ende task dev
 
-  // Run the tests
+  # Run the tests
   ende test
-
-ende run main.ts
-Add 2 + 3 = 5
-
-ende test
-Check file:///dev/main_test.ts
-running 1 test from main_test.ts
-addTest ... ok (6ms)
-
-ok | 1 passed | 0 failed (29ms)
 ```
 
-The `init` subcommand will create two files (`main.ts` and `main_test.ts`).
-These files provide a basic example of how to write an Ende program and how to
-write tests for it. The `main.ts` file exports a `add` function that adds two
-numbers together and the `main_test.ts` file contains a test for this function.
+The `init` subcommand creates three files: `main.ts`, `main_test.ts` and
+`ende.json`. They show how to write an Ende program and how to test it. The
+`main.ts` file is a small web server: its exported `handler` function answers
+`/` with an HTML page and `/api` with JSON, and `main_test.ts` tests that
+function. The `dev` task in `ende.json` runs the server and restarts it when a
+file changes.
 
 You can also specify an argument to `ende init` to initialize a project in a
 specific directory:
 
 ```sh
 ende init my_ende_project
-✅ Project initialized
+Project initialized
 
 Run these commands to get started
 
   cd my_ende_project
 
-  // Run the program
-  ende run main.ts
+  # Run the server
+  ende run --allow-net main.ts
 
-  // Run the program and watch for file changes
+  # Run the server and watch for file changes
   ende task dev
 
-  // Run the tests
+  # Run the tests
   ende test
 ```
 
@@ -68,7 +61,7 @@ published on [JSR](https://jsr.io/).
 
 ```sh
 ende init --lib
-✅ Project initialized
+Project initialized
 
 Run these commands to get started
 
@@ -91,8 +84,9 @@ Inside `ende.json` you'll see that the entries for `name`, `exports` and
   "version": "0.1.0",
   "exports": "./mod.ts",
   "tasks": {
-    "dev": "ende test --watch mod.ts"
+    "dev": "ende test --watch"
   },
+  "license": "MIT",
   "imports": {
     "@ende/assert": "jsr:@ende/assert@^2026.10.15"
   }
@@ -106,7 +100,7 @@ Running `ende init --serve` bootstraps a web server that works with
 
 ```sh
 ende init --serve
-✅ Project initialized
+Project initialized
 
 Run these commands to get started
 
@@ -117,7 +111,7 @@ Run these commands to get started
   ende task dev
 
   # Run the tests
-  ende -R test
+  ende test -R
 ```
 
 Your [`ende.json`](/runtime/fundamentals/configuration/) file will look like
@@ -152,7 +146,7 @@ log.
 
 ```sh
 ende init --empty
-✅ Project initialized
+Project initialized
 
 Run these commands to get started
 
@@ -191,7 +185,7 @@ as "name", "version" and an "exports" fields.
 
 ```sh
 ende init my_ende_project --lib
-✅ Project initialized
+Project initialized
 ```
 
 The resulting `ende.json` will be as follows:
@@ -202,7 +196,7 @@ The resulting `ende.json` will be as follows:
   "version": "0.1.0",
   "exports": "./mod.ts",
   "tasks": {
-    "dev": "ende test --watch mod.ts"
+    "dev": "ende test --watch"
   },
   "license": "MIT",
   "imports": {

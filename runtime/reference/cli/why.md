@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende why"
 command: why
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -57,7 +57,8 @@ one package is clearly attributable to that package.
 | Exit code | Meaning                                                                                |
 | --------- | -------------------------------------------------------------------------------------- |
 | `0`       | The package was found in the resolved tree — at least one dependency path was printed. |
-| Non-zero  | The package is not in the resolved tree, or the argument is malformed.                 |
+| `1`       | The package is not in the resolved tree.                                               |
+| `2`       | A usage error: no package was given, or it has an `npm:` prefix (Ende NEXT_RELEASE+).  |
 
 The non-zero exit is the easy way to gate CI on a package _not_ being pulled in.
 For example, to assert that `@acme/legacy` never enters your tree:
@@ -66,6 +67,30 @@ For example, to assert that `@acme/legacy` never enters your tree:
 # fails the build if @acme/legacy is reachable
 ! ende why @acme/legacy
 ```
+
+## Output for scripts
+
+`--plain` prints one dependency path per line, with no color: the package
+(`jsr:<name>@<version>`), a tab, then the path to it from a direct dependency
+(Ende NEXT_RELEASE+):
+
+```sh
+$ ende why --plain @std/encoding
+jsr:@std/encoding@1.0.10	jsr:@oak/oak@17.2.0 > jsr:@oak/commons@1.0.1 > jsr:@std/encoding@1.0.10
+jsr:@std/encoding@1.0.10	jsr:@oak/oak@17.2.0 > jsr:@std/http@1.1.0 > jsr:@std/encoding@1.0.10
+jsr:@std/encoding@1.0.10	jsr:@oak/oak@17.2.0 > jsr:@oak/commons@1.0.1 > jsr:@std/http@1.1.0 > jsr:@std/encoding@1.0.10
+```
+
+`--json` prints the same paths as one JSON document with a `version` field
+(Ende NEXT_RELEASE+). Each entry of `packages` is a version of the package you
+asked about, with its `kind`, `name` and `resolved` version, and:
+
+- `specifiers`: when it's a direct dependency, the specifiers that resolve to
+  it, as the lockfile records them (`jsr:@oak/oak@17`); otherwise empty;
+- `paths`: each path to it, with the `specifier` of the direct dependency it
+  starts from and the `packages` along it, each with `kind`, `name` and
+  `resolved`;
+- `truncated`: `true` when Ende stopped looking after 15 paths for that version.
 
 ## Common pitfalls
 

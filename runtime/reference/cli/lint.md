@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende lint"
 oldUrl:
   - /runtime/tools/linter/
@@ -38,6 +38,20 @@ Automatically re-lint files when they change:
 ```sh
 ende lint --watch
 ```
+
+## Linting stdin
+
+Pass `-` to lint code piped through stdin. `--ext` says what kind of code it is,
+since there's no file name to tell (the default is TypeScript):
+
+```sh
+cat main.jsx | ende lint - --ext=jsx
+```
+
+When stdin and stderr are both terminals, `ende lint -` first prints
+`Reading from stdin (Ctrl-D to finish)` to stderr (on Windows,
+`Ctrl-Z, then Enter, to finish`), so it doesn't look stuck while it waits for
+input (Ende NEXT_RELEASE+). `-q` hides the line.
 
 ## Using in CI
 

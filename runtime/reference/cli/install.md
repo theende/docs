@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende install"
 oldUrl:
   - /runtime/manual/tools/script_installer/
@@ -66,17 +66,21 @@ Example:
 
 ```sh
 ende install --global --allow-net --allow-read jsr:@ende/http/file-server
-Download jsr:@ende/http/file-server...
-
-✅ Successfully installed file-server.
+Successfully installed file-server
 /Users/ende/.ende/bin/file-server
 ```
 
-To change the executable name, use `-n`/`--name`:
+To change the executable name, use `--name`:
 
 ```sh
-ende install -g -N -R -n serve jsr:@ende/http/file-server
+ende install -g -N -R --name serve jsr:@ende/http/file-server
 ```
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `--name` no longer has the short form `-n`, which other commands use for
+> `--dry-run`. `-n` still works here for now, with a warning, and will stop
+> working in a later release.
 
 The executable name is inferred by default:
 
@@ -140,7 +144,7 @@ example installation command to your repository:
 ```sh
 # Install using ende install
 
-ende install -n awesome_cli https://example.com/awesome/cli.ts
+ende install -g --name awesome_cli https://example.com/awesome/cli.ts
 ```
 
 ### ende install --global --compile [PACKAGE_OR_URL]
@@ -150,7 +154,7 @@ self-contained binary. The resulting executable can be distributed and run
 without requiring Ende to be installed on the target system.
 
 ```sh
-ende install --global --compile -A -n satz jsr:@ende/satz/cli
+ende install --global --compile -A --name satz jsr:@ende/satz/cli
 ```
 
 This combines the behavior of [`ende compile`](/runtime/reference/cli/compile/)
@@ -182,7 +186,8 @@ Removed express
 ```sh
 ende uninstall -g file-server
 deleted /Users/ende/.ende/bin/file-server
-✅ Successfully uninstalled file-server
+deleted /Users/ende/.ende/bin/.file-server
+Successfully uninstalled file-server
 ```
 
 See [`ende uninstall` page for more details](/runtime/reference/cli/uninstall/).

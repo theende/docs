@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende run"
 oldUrl: /runtime/manual/tools/run/
 command: run
@@ -21,6 +21,30 @@ The `run` subcommand is optional — you can also just use `ende <file>`:
 ```sh
 ende main.ts
 ```
+
+### Running a file without an extension
+
+In `ende <file>`, a word counts as a file only if it has an extension, a `/` (or
+`\` on Windows), or a URL scheme (Ende NEXT_RELEASE+). Any other word is read
+as a command, so a file named `build` with no extension isn't run:
+
+```sh
+$ ende build
+error: unknown command 'build'
+
+  tip: `./build` exists: run `ende ./build`
+```
+
+That's a usage error, with exit code 2. Run such a file with any of these:
+
+```sh
+ende ./build
+ende run build
+ende -- build
+```
+
+After `--`, the next word is always a file, even when a command has the same
+name: `ende -- fmt` runs a file named `fmt`.
 
 By default, Ende runs programs in a sandbox without access to disk, network or
 ability to spawn subprocesses. This is because the Ende runtime is
@@ -79,6 +103,11 @@ You can pipe code from stdin and run it immediately:
 ```sh
 echo "console.log('hello')" | ende run -
 ```
+
+When stdin and stderr are both terminals, `ende run -` first prints
+`Reading from stdin (Ctrl-D to finish)` to stderr (on Windows,
+`Ctrl-Z, then Enter, to finish`), so it doesn't look stuck while it waits for
+you to type the program (Ende NEXT_RELEASE+). `-q` hides the line.
 
 ## Terminate run
 

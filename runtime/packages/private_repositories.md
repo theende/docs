@@ -1,7 +1,7 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Private repositories"
-description: "Load remote modules from private repositories with ENDE_AUTH_TOKENS: bearer tokens, basic auth, and a GitHub walkthrough."
+description: "Load remote modules from private repositories with ENDE_AUTH_TOKENS or the tokens file: bearer tokens, basic auth, and a GitHub walkthrough."
 oldUrl:
   - /runtime/manual/advanced/private_repositories/
   - /runtime/reference/private_repositories/
@@ -50,6 +50,97 @@ remote server to recognize that the request is an authorized request tied to a
 specific authenticated user, and provide access to the appropriate resources and
 modules on the server.
 
+Ende doesn't send a token over plain `http`, which would show it to anyone on
+the network, except to `localhost` and loopback addresses such as `127.0.0.1`.
+For any other host it fetches without the token and warns once
+(Ende NEXT_RELEASE+):
+
+```console
+Warning An auth token is set for example.com, but it isn't sent over plain http; use https.
+```
+
+Child processes inherit `ENDE_AUTH_TOKENS` like any other environment variable,
+so every program Ende starts, such as `git` or a subprocess of your program, gets
+your tokens too. To keep them out of the environment, use the tokens file.
+
+## The tokens file
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> The tokens file is new in this release.
+
+Ende also reads tokens from a file named `auth_tokens` in its config folder:
+
+| Platform | Path                                             |
+| -------- | ------------------------------------------------ |
+| macOS    | `~/Library/Application Support/ende/auth_tokens` |
+| Linux    | `~/.config/ende/auth_tokens`                     |
+| Windows  | `%APPDATA%\ende\auth_tokens`                     |
+
+An absolute `XDG_CONFIG_HOME` moves it to `$XDG_CONFIG_HOME/ende/auth_tokens`
+on every platform. `ENDE_DIR` doesn't move it.
+
+The file takes one token per line, in the same `{token}@{hostname[:port]}` or
+`{username}:{password}@{hostname[:port]}` format as the variable. Blank lines
+and lines that start with `#` are skipped:
+
+```text title="auth_tokens"
+# GitHub, read-only
+a1b2c3d4e5f6@raw.githubusercontent.com
+username:password@example.com:8080
+```
+
+On macOS and Linux, create it readable by you alone. On Linux, for example:
+
+```sh
+mkdir -p ~/.config/ende
+touch ~/.config/ende/auth_tokens
+chmod 600 ~/.config/ende/auth_tokens
+```
+
+Ende uses the file only if it is a regular file (a symlink to one is fine),
+owned by you, that only you have any access to. Otherwise it
+prints an error, ignores the file and goes on with `ENDE_AUTH_TOKENS` alone:
+
+```console
+error: /home/me/.config/ende/auth_tokens can be read or changed by other users, so its tokens are not used. Make it private with `chmod 600 "/home/me/.config/ende/auth_tokens"`.
+```
+
+On Windows there is no such check: `%APPDATA%` is protected by the permissions
+of your user profile. It is part of the roaming profile, so on a domain with
+roaming profiles the file is copied to the profile server too.
+
+Ende reads the file into its own process and never puts the tokens in the
+environment, so programs Ende starts that aren't `ende`, such as `git` or a
+subprocess of your program, don't see them. Any `ende` you start, for example
+from `ende task`, reads the file itself and uses the tokens. Nor does the file
+hide the tokens from your own program: a script that may read the config folder
+can read the file.
+
+When more than one token names the same host, the first match wins, in this
+order:
+
+1. `ENDE_AUTH_TOKENS` from the environment Ende started with (your shell, or
+   the process that started Ende);
+2. the tokens file;
+3. tokens an [env file](/runtime/reference/env_variables/#env-file) gives
+   under `ENDE_AUTH_TOKENS` or `DENO_AUTH_TOKENS`, so a project can't override
+   your own tokens.
+
+Tokens are merged host by host, so a token for a host that only the env file
+names is still used.
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Env-file tokens are no longer set as `ENDE_AUTH_TOKENS` or
+> `DENO_AUTH_TOKENS`.
+
+Ende doesn't set an env file's tokens under either of those names, so your
+program and the tools Ende runs don't see them there. It keeps them in an
+internal variable, `ENDE_INTERNAL_ENV_FILE_AUTH_TOKENS`, which child processes
+inherit like any other variable. A child `ende`, and a binary built with
+`ende compile --env-file`, rank them last too.
+
 ## GitHub
 
 To access private repositories on GitHub, you would need to issue yourself a
@@ -90,4 +181,6 @@ personal access token settings.
 In addition, `ende run -L debug` should print out a debug message about the
 number of tokens that are parsed out of the environment variable. It will print
 an error message if it feels any of the tokens are malformed. It won't print any
-details about the tokens for security purposes.
+details about the tokens for security purposes. The count includes the tokens
+file, and an error about a malformed token in the file names its line
+(Ende NEXT_RELEASE+).

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende outdated"
 command: outdated
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -39,6 +39,45 @@ version, so it can't be updated without changing its range.
 
 If you would prefer to only show packages that have new compatible versions you
 can pass the `--compatible` flag.
+
+### Output for scripts
+
+`--json` and `--plain` print the same list in a form other programs can read
+(Ende NEXT_RELEASE+). Neither can be combined with `--update`.
+
+`--json` prints one JSON document on stdout, with a `version` field:
+
+```sh
+$ ende outdated --json
+{
+  "version": 1,
+  "packages": [
+    {
+      "kind": "jsr",
+      "name": "@endetest/add",
+      "resolved": "0.2.0",
+      "update": "0.2.1",
+      "latest": "1.0.0"
+    }
+  ],
+  "skipped": []
+}
+```
+
+- `resolved` is the version in use (the table's "Current" column), `update` the
+  newest version its range allows, and `latest` the newest version. A version
+  that isn't known is `null`.
+- `skipped` lists the packages whose registry data couldn't be fetched, each
+  with its `kind` and `name`. Ende also prints a warning about them to stderr.
+
+`--plain` prints one package per line, with four tab-separated fields: the
+package, the version in use, the newest version its range allows, and the
+newest version. A version that isn't known is `-`:
+
+```sh
+$ ende outdated --plain
+jsr:@endetest/add	0.2.0	0.2.1	1.0.0
+```
 
 ## Updating dependencies
 

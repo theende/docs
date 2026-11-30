@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Continuous integration"
 description: "Guide to setting up continuous integration (CI) pipelines for Ende projects. Learn how to configure GitHub Actions workflows, run tests and linting in CI, handle cross-platform builds, and optimize pipeline performance with caching."
 oldUrl: /runtime/manual/advanced/continuous_integration
@@ -164,3 +164,33 @@ At first, when this workflow runs the cache is still empty and commands like
 the cache directory is saved and any subsequent runs restore it instead of
 re-downloading. Updating a dependency changes `ende.lock`, which starts a new
 cache.
+
+`ENDE_DIR` holds only the cache. Ende's config and data folders, which hold the
+tokens file and `localStorage` data, stay where they are (see
+[Config and data locations](/runtime/getting_started/installation/#config-and-data-locations)).
+The cache directory also holds the `locks` folder that lets commands running at
+the same time take turns on `ende.json` and `ende.lock`. Restoring it with the
+cache is harmless (Ende NEXT_RELEASE+).
+
+If Ende can't create its locks there, for example in a cache directory shared
+between jobs and mounted read-only, it still writes `ende.lock`, without the
+lock and with a warning, while commands that change `ende.json`, such as
+`ende add`, stop with an error. Point `ENDE_DIR` at a folder the job can write
+to. See
+[Running several commands at once](/runtime/packages/#running-several-commands-at-once).
+
+### Network timeouts and output
+
+Ende waits up to 30 seconds to connect and 60 seconds for each piece of data
+when it downloads modules and packages, then fails with an error that names the
+URL. On a slow or busy runner, raise both limits with `ENDE_HTTP_TIMEOUT`
+(Ende NEXT_RELEASE+):
+
+```yaml
+env:
+  ENDE_HTTP_TIMEOUT: 120
+```
+
+CI logs aren't terminals, so Ende shows no progress bars there, and doesn't
+print the `Created ende.lock` or `Downloaded N files` lines it prints on a
+terminal.

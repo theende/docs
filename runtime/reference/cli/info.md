@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende info"
 oldUrl:
   - /runtime/manual/tools/dependency_inspector/
@@ -123,11 +123,41 @@ ende info --json main.ts
 
 ## Cache location
 
-`ende info` can be used to display information about cache location:
+With no module, `ende info` shows where Ende keeps its caches and the data that
+`localStorage` and the Cache API store. On macOS, by default:
 
 ```sh
-ende info
-ENDE_DIR location: "/Users/ende/Library/Caches/ende"
-Remote modules cache: "/Users/ende/Library/Caches/ende/deps"
-TypeScript compiler cache: "/Users/ende/Library/Caches/ende/gen"
+$ ende info
+Ende version: 2026.11.10
+ENDE_DIR location: /Users/ende/Library/Caches/ende
+Remote modules cache: /Users/ende/Library/Caches/ende/remote
+Emitted modules cache: /Users/ende/Library/Caches/ende/gen
+Language server registries cache: /Users/ende/Library/Caches/ende/registries
+Origin storage: /Users/ende/Library/Application Support/ende/location_data
+Web cache storage: /Users/ende/Library/Application Support/ende/location_data/web_cache
 ```
+
+Origin storage is in Ende's data folder, not the cache folder, so
+[`ende clean`](/runtime/reference/cli/clean/) doesn't remove it
+(Ende NEXT_RELEASE+).
+
+With `--json`, the same information is a JSON document:
+
+```sh
+$ ende info --json
+{
+  "version": 1,
+  "endeVersion": "2026.11.10",
+  "endeDir": "/Users/ende/Library/Caches/ende",
+  "denoVersion": "2026.11.10",
+  "denoDir": "/Users/ende/Library/Caches/ende",
+  "modulesCache": "/Users/ende/Library/Caches/ende/remote",
+  "typescriptCache": "/Users/ende/Library/Caches/ende/gen",
+  "registryCache": "/Users/ende/Library/Caches/ende/registries",
+  "originStorage": "/Users/ende/Library/Application Support/ende/location_data",
+  "webCacheStorage": "/Users/ende/Library/Application Support/ende/location_data/web_cache"
+}
+```
+
+`endeVersion` and `endeDir` are new (Ende NEXT_RELEASE+). `denoVersion` and
+`denoDir` hold the same values, for tools written for Deno.

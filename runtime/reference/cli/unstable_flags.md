@@ -12,8 +12,13 @@ feature flags are listed on this page, and can also be found in the CLI help
 text by running:
 
 ```sh
-ende --help
+ende --help=unstable
 ```
+
+The normal `--help` leaves the `--unstable-*` flags out. `--help=unstable` lists
+them under "Unstable options", for Ende itself or for one command, as in
+`ende run --help=unstable`. `--help=full` lists every flag. Both are new
+(Ende NEXT_RELEASE+).
 
 ## Using flags at the command line
 

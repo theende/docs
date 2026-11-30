@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende test"
 oldUrl: /runtime/manual/tools/test/
 command: test
@@ -38,6 +38,14 @@ Skip type-checking:
 
 ```sh
 ende test --no-check
+```
+
+`ende test` can't read tests from stdin. `ende test -` is a usage error, with
+exit code 2 (Ende NEXT_RELEASE+):
+
+```sh
+$ ende test -
+error: ende test can't read tests from stdin ('-'). Save them to a file, such as main_test.ts, and pass its path.
 ```
 
 ## Filtering
@@ -165,12 +173,13 @@ built-in `t.assertSnapshot`, updating with `--update-snapshots` (`-u`). See
 
 ## Reporters
 
-Choose an output format with `--reporter`. Four reporters are built in:
+Choose an output format with `--reporter`. Five reporters are built in:
 
 - `pretty` (default): detailed, human-readable output
 - `dot`: one character per test, for a concise overview
 - `junit`: JUnit XML format, for CI systems
 - `tap`: [Test Anything Protocol](https://testanything.org/) output
+- `json`: one JSON document for the whole run (Ende NEXT_RELEASE+)
 
 ```sh
 ende test --reporter=dot
@@ -183,6 +192,66 @@ output in the terminal:
 ```sh
 ende test --junit-path=report.xml
 ```
+
+### JSON output
+
+`--json` is the same as `--reporter=json` (the two can't be combined). When the
+run ends, it prints one JSON document on stdout. What the tests themselves print
+goes to stderr, so stdout stays valid JSON:
+
+```sh
+$ ende test --json add_test.ts
+{
+  "version": 1,
+  "ok": false,
+  "interrupted": false,
+  "tests": [
+    {
+      "name": "adds",
+      "specifier": "file:///home/me/app/add_test.ts",
+      "line": 1,
+      "status": "passed",
+      "durationMs": 0,
+      "error": null,
+      "steps": []
+    },
+    {
+      "name": "fails",
+      "specifier": "file:///home/me/app/add_test.ts",
+      "line": 4,
+      "status": "failed",
+      "durationMs": 3,
+      "error": "Error: boom\n  throw new Error(\"boom\");\n        ^\n    at file:///home/me/app/add_test.ts:5:9",
+      "steps": []
+    }
+  ],
+  "uncaughtErrors": [],
+  "summary": {
+    "passed": 1,
+    "failed": 1,
+    "ignored": 0,
+    "cancelled": 0,
+    "pending": 0,
+    "filteredOut": 0,
+    "usedOnly": false,
+    "uncaughtErrors": 0,
+    "durationMs": 6
+  }
+}
+```
+
+- `version` is the version of this format, currently `1`.
+- A test's `status` is `passed`, `failed`, `ignored`, `cancelled` or `pending`.
+  A `pending` test didn't get to run, because the run was interrupted or
+  stopped by `--fail-fast`.
+- Tests left out by `--filter`, or by another test's `only`, aren't listed;
+  `summary.filteredOut` counts them.
+- Each entry in `steps` has `name`, `level`, `line`, `status`, `durationMs` and
+  `error`.
+- `ok` is `false` when a test failed or was cancelled, when there was an
+  uncaught error, when a test used `only`, or when the run was interrupted.
+
+The exit code is the same as with the other reporters.
 
 ## Randomize order
 

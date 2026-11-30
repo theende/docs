@@ -292,6 +292,25 @@ a unique storage location:
   directory where `ende` is started from. This means that multiple invocations
   of the REPL from the same path will share the persisted `localStorage` data.
 
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `localStorage` and Cache API data moved out of the cache directory in this
+> release.
+
+Ende keeps each origin's `localStorage` and
+[Cache API](#cache-api) data in `location_data` inside its data folder, not in
+the cache directory (see
+[Config and data locations](/runtime/getting_started/installation/#config-and-data-locations)).
+`ende info` prints the path as "Origin storage". Ende creates these folders
+readable by your user alone (mode `0700` on macOS and Linux), and
+[`ende clean`](/runtime/reference/cli/clean/) doesn't remove them.
+
+Earlier releases kept this data in `<ENDE_DIR>/location_data`. Ende moves it
+from there once, the next time it runs a program or `ende clean`. If the move
+fails, Ende keeps using the old folder and says so, at most once a day, with the
+`mv` command that moves it. Until the data is out of the cache directory,
+`ende clean` removes nothing.
+
 To set, get and remove items from `localStorage`, you can use the following:
 
 ```ts

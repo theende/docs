@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Dependency management"
 description: "Use Ende as your package manager for JSR: install, add, update and inspect dependencies, manage the lockfile, and override packages."
 oldUrl:
@@ -136,6 +136,56 @@ or configure the lockfile's behavior and path in
 [`ende.json`](/runtime/reference/ende_json/#lockfile). For why this matters and
 what to do when the lockfile fights you, see
 [Supply chain management](/runtime/packages/supply_chain/).
+
+On a terminal, Ende prints `Created ende.lock` when a command writes a new
+lockfile. Commands that don't run your code, such as `ende add`, `ende install`
+and `ende cache`, also leave a line like `Downloaded 4 files from jsr.io` once
+the progress bar clears. The count includes JSR's metadata files, not only
+modules. Neither line is printed when stderr isn't a terminal, so logs and
+scripts don't get them (Ende NEXT_RELEASE+).
+
+### Running several commands at once
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Commands take turns on `ende.json` and `ende.lock` from this release on.
+
+Commands that change `ende.json` (`ende add`, `ende install <package>`,
+`ende remove`, `ende link`, `ende unlink` and `ende outdated --update`) take
+turns. Each holds a lock for
+its workspace while it changes the config, kept in the `locks` folder of the
+cache directory (`<ENDE_DIR>/locks/`). One that has to wait says so:
+
+```console
+Waiting for another ende command to finish changing the dependencies of /home/me/project
+```
+
+Every command that writes `ende.lock` takes a short lock of its own, reads the
+file again and adds only its own changes to what is there now, so a long-running
+`ende run` can't write an old copy back over another command's changes. If two
+commands recorded different checksums for the same module, the write is
+refused, and the error asks you to run the command again.
+
+When Ende can't create its locks, for example because the cache directory is
+read-only, `ende.lock` is still written, without the lock and with a warning
+that ends in `Set ENDE_DIR to a folder you can write to.` The commands that
+change `ende.json` stop with an error instead.
+
+## Network timeouts
+
+Ende waits up to 30 seconds to connect to a server and up to 60 seconds for each
+piece of data when it downloads modules and packages. Then it fails with an
+error that names the URL:
+
+```console
+error: Import 'https://example.com/mod.ts' failed.
+    0: No response within 60s from https://example.com/mod.ts. Wait longer with --http-timeout=<seconds> or ENDE_HTTP_TIMEOUT (0 waits forever).
+```
+
+Set [`ENDE_HTTP_TIMEOUT`](/runtime/reference/env_variables/#special-environment-variables)
+or pass `--http-timeout` to change both limits, in seconds; `0` waits forever. A
+large download that keeps arriving is never cut off. The limits don't apply to
+`fetch()` in your program (Ende NEXT_RELEASE+).
 
 ## Overriding dependencies
 

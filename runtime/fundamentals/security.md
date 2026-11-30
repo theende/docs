@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Security and permissions"
 description: "A guide to Ende's security model: secure-by-default execution, the permission sandbox, evaluating and executing untrusted code, and the permission broker. See the Permissions reference for the flags."
 ---
@@ -66,11 +66,12 @@ environment, or run subprocesses unless you allow it. Permissions are not all or
 nothing. You grant them with `--allow-*` flags, and most can be scoped to
 specific resources, so a program gets exactly the access it needs and no more.
 
-Run a program with no flags and a sensitive operation is refused:
+Run a program with no flags and a sensitive operation is refused. On a terminal
+Ende asks first (see below); without one, the operation fails:
 
 ```sh
-ende run main.ts
-# error: Requires net access to "example.com", run again with the --allow-net flag
+ende run main.ts < /dev/null
+# error: Uncaught (in promise) NotCapable: Requires net access to "example.com:443", run again with the --allow-net flag
 ```
 
 Grant access scoped to just the host the program should reach:
@@ -98,13 +99,33 @@ try {
 }
 ```
 
-When stdout is a terminal and you have not passed a flag, Ende pauses and asks
-instead of failing, so you can grant access interactively as it is requested:
+When stdin and stderr are both terminals and you have not passed a flag, Ende
+pauses and asks instead of failing, so you can grant access interactively as it
+is requested:
 
 ```console
-⚠️  Ende requests net access to "example.com". Run again with --allow-net to bypass this prompt.
-   Allow? [y/n/A] (y = yes, allow; n = no, deny; A = allow all net permissions) >
+┏ Warning Ende requests net access to "example.com:443".
+┠─ Requested by `fetch()` API.
+┠─ To see a stack trace for this prompt, set the ENDE_TRACE_PERMISSIONS environmental variable.
+┠─ Learn more at: https://docs.ende.sh/go/--allow-net
+┠─ Run again with --allow-net to bypass this prompt.
+┗ Allow? [y/n/A] (y = yes, allow; n = no, deny; A = allow all net permissions) >
 ```
+
+Answer `y` to allow this request, `n` to deny it, or `A` to allow every request
+of this kind. Once you answer, the prompt is replaced by one line, such as
+`Denied net access to "example.com:443".` Ctrl-D, an empty answer, or an answer
+longer than one character (such as `yes`) denies the request without that line.
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> The prompt starts with the word `Warning` rather than an emoji. Ctrl-D now
+> prints the `Denied …` line too. With `TERM=dumb`, where the terminal can't
+> redraw the prompt, the prompt stays and the answer is printed below it.
+
+Stdout doesn't matter, so `ende run main.ts > out.txt` still prompts. When stdin
+or stderr isn't a terminal, or with `--no-prompt` or `ENDE_NO_PROMPT`, the
+request is denied without asking.
 
 `--deny-*` flags override their `--allow-*` counterparts, so you can grant a
 broad category and carve out the sensitive parts:

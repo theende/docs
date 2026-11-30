@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "ende task"
 oldUrl:
   - /runtime/tools/task_runner/
@@ -35,11 +35,65 @@ For example:
 }
 ```
 
+## Listing tasks
+
+`ende task` with no task name lists the tasks it can run:
+
+```sh
+$ ende task
+Available tasks:
+- build
+    echo building
+- test
+    // Run the tests
+    echo testing
+    depends on: build
+```
+
+For scripts, `--json` and `--plain` list them in a form other programs can read
+(Ende NEXT_RELEASE+). `--json` prints one JSON document with a `version` field:
+
+```sh
+$ ende task --json
+{
+  "version": 1,
+  "tasks": [
+    {
+      "name": "build",
+      "package": null,
+      "fromWorkspaceRoot": false,
+      "description": null,
+      "command": "echo building",
+      "dependencies": []
+    },
+    {
+      "name": "test",
+      "package": null,
+      "fromWorkspaceRoot": false,
+      "description": "Run the tests",
+      "command": "echo testing",
+      "dependencies": [
+        "build"
+      ]
+    }
+  ]
+}
+```
+
+`--plain` prints one task per line: its name, a tab, then its command:
+
+```sh
+$ ende task --plain
+build	echo building
+test	echo testing
+```
+
 ## Running a task only if it exists
 
-`ende task <name>` exits with a non-zero code when the named task is not
-defined. To make a task optional, pass `--if-present`. Ende then exits with code
-0 and prints nothing when the task is missing, which is useful for shared CI
+When the named task is not defined, `ende task <name>` lists the tasks that are
+and exits with code 2 (Ende NEXT_RELEASE+; it used to exit with code 1). To make
+a task optional, pass `--if-present`. Ende then exits with code 0 and prints
+nothing when the task is missing, which is useful for shared CI
 scripts that call a task only some packages define:
 
 ```sh
@@ -137,7 +191,10 @@ rejected, since there is nothing to exclude from.
 ## Loading environment variables from a file
 
 Pass `--env-file` to load variables from a dotenv file into the task's shell
-environment, so every command in the task body inherits them:
+environment, so every command in the task body inherits them. Names that
+[an env file can't set](/runtime/reference/env_variables/#what-an-env-file-cant-set),
+such as `ENDE_DIR`, are skipped with a warning, so the commands don't get them
+(Ende NEXT_RELEASE+):
 
 ```sh
 # Load .env
@@ -346,7 +403,10 @@ Listening on http://localhost:8000/
 Project bundled
 ```
 
-Tasks to run can be filtered based on the workspace members:
+Tasks to run can be filtered based on the workspace members with `--filter`.
+It has no short form: `-f` is `--force` elsewhere, so `-f` for `--filter` still
+works but prints a warning, and will stop working in a later release
+(Ende NEXT_RELEASE+).
 
 ```sh
 ende task --filter "client" dev
@@ -358,6 +418,24 @@ Project bundled
 Note that the filter matches against the workspace member names as specified in
 the `name` field of each member's
 [`ende.json`](/runtime/fundamentals/configuration/) file.
+
+## Stopping a task
+
+Ctrl-C passes the interrupt on to what the task runs, and `ende task` exits with
+the task's exit code, usually 130 for a program stopped by Ctrl-C.
+
+Some programs catch Ctrl-C and keep running. If the task is still running a
+second after the first Ctrl-C, `ende task` says what a second one does, and the
+second one kills what the task runs (Ende NEXT_RELEASE+):
+
+```sh
+$ ende task stubborn
+Task stubborn sh -c 'trap "" INT; sleep 30'
+^CWaiting for the task to stop. Press Ctrl-C again to kill it.
+^CKilling the task.
+```
+
+`ende task` then exits with code 137 (128 + SIGKILL) on Linux and macOS.
 
 ## Syntax
 

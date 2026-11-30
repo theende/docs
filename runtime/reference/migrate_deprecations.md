@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-11-30
 title: "Removed and deprecated APIs"
 description: "Replacements for the CLI commands and Ende namespace APIs that were removed or deprecated, such as ende vendor, Ende.Buffer and Ende.run."
 oldUrl:
@@ -25,6 +25,42 @@ option in `ende.json`:
 
 Remote dependencies are then downloaded into a local `vendor/` directory the
 next time they're used.
+
+## Moved short flags
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Each short flag now means one thing across commands.
+
+These short flags moved. Each still works for now, with a warning, and will
+stop working in a later release:
+
+| Command         | Old short flag | Use instead |
+| --------------- | -------------- | ----------- |
+| `ende install`  | `-n`           | `--name`    |
+| `ende task`     | `-f`           | `--filter`  |
+| `ende x`        | `-p`           | `--package` |
+| `ende outdated` | `-u`           | `--update`  |
+| `ende clean`    | `-e`           | `--except`  |
+
+The warning names the long flag to use:
+
+```sh
+$ ende install -g -n serve ./main.ts
+Warning `-n` for `--name` is deprecated and will stop working in a later release; use `--name`.
+```
+
+`-q` hides it. The letters now mean:
+
+- `-n` is `--dry-run`, on `ende upgrade`, `ende publish`, `ende clean` and
+  `ende bump-version`.
+- `-f` is `--force`, `-p` is `--print` (`ende eval`), `-u` is
+  `--update-snapshots` (`ende test`) and `-e` is `--entrypoint`
+  (`ende install`).
+- `-r` is `--recursive` on `ende task`, `ende list`, `ende outdated` and
+  `ende update`, and `--reload` everywhere else. On `ende outdated` and
+  `ende update`, `-r` already meant `--recursive`; `--reload` has no short form
+  there.
 
 ## API changes
 

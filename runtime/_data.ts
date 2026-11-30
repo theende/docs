@@ -323,6 +323,10 @@ export const sidebar = [
             href: "/runtime/reference/cli/fmt/"
           },
           {
+            title: "ende grants",
+            href: "/runtime/reference/cli/grants/"
+          },
+          {
             title: "ende info",
             href: "/runtime/reference/cli/info/"
           },
