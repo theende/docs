@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "ende task"
 oldUrl:
   - /runtime/tools/task_runner/
@@ -434,6 +434,17 @@ Task stubborn sh -c 'trap "" INT; sleep 30'
 ^CWaiting for the task to stop. Press Ctrl-C again to kill it.
 ^CKilling the task.
 ```
+
+The second Ctrl-C kills every process `ende task` started, and every process
+those started in turn, not only the ones the task shell started itself: a
+pipeline, a shell's `sleep`, a dev server's workers. On Linux and macOS, Ende
+stops each of them first so none can start new ones, then kills them. There, a
+process that detached into a session of its own, such as a daemon started with
+`setsid`, is left running, and so is everything it started. That includes the
+children of a pty wrapper such as `script` or node-pty, which run in a session
+of their own. A process whose parent had already exited is left running too. On
+Windows, Ende finds the processes from snapshots of the process list and kills
+them.
 
 `ende task` then exits with code 137 (128 + SIGKILL) on Linux and macOS.
 

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Extensions"
 description: "Run a plugin in a sandbox of its own: declare it in ende.json with the permissions it gets, import it with extension:, approve changes in ende.lock, and know what an extension can't do."
 ---
@@ -270,9 +270,10 @@ Recorded the approved changes to extension "@acme/greet" in ende.lock.
 
 The prompt needs stdin and stderr on a terminal. Without one, `ende install`
 prints the change and refuses; `ende install --yes` approves without asking. A
-frozen lockfile can't take the approval, so
-[`ende ci`](/runtime/reference/cli/ci/) never approves a change: commit the
-updated `ende.lock` instead.
+frozen lockfile can't take the approval.
+[`ende ci`](/runtime/reference/cli/ci/) never approves a change: its error names
+the `ende install` command to run locally, and you commit the updated
+`ende.lock`.
 
 > [!WARNING]
 >

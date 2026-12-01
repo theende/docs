@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Distribution"
 description: "Cross-compile a ende desktop app for macOS, Windows, and Linux from one machine, and produce per-platform output formats: .app, .dmg, .exe directory, AppImage."
 ---
@@ -226,7 +226,10 @@ ende desktop --output ./builds/MyApp-1.4.0.dmg main.ts
 Cross-compiling from one OS to another requires:
 
 - The Ende runtime library for the target. Downloaded automatically from
-  `https://dl.ende.sh/release/v<version>/`, matching your local Ende version.
+  `https://dl.ende.sh/release/v<version>/`, matching your local Ende version,
+  and checked against the SHA-256 sums embedded in Ende releases
+  (Ende NEXT_RELEASE+; see
+  [Runtime archive checks](/runtime/reference/cli/compile/#runtime-archive-checks)).
 - The right backend archive for the target. Downloaded automatically from the
   [laufey](https://github.com/littledivy/laufey) project's GitHub releases, at
   the laufey version your Ende version is built with, and checked against the
@@ -237,7 +240,10 @@ Both downloads are cached under `<ende_dir>/`.
 `ende desktop` also accepts `--engine v8|quickjs`, which selects the JavaScript
 engine inside the downloaded runtime library. V8 is the default; the
 experimental QuickJS build is smaller but does not receive the same security
-updates. See
+updates. Ende releases don't publish the QuickJS runtime library yet, so a
+release build of Ende refuses `--engine quickjs`, unless `ENDERT_DESKTOP_BIN`
+names a runtime library, which is then used as it is and `--engine` is ignored
+with a warning. See
 [choosing a JavaScript engine](/runtime/reference/cli/compile/#choosing-a-javascript-engine)
 for the full trade-offs.
 

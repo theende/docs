@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Configuration file (ende.json)"
 description: "Reference for every ende.json field: dependencies and import maps, tasks, lint and fmt, lockfile, TypeScript compiler options, unstable flags, include/exclude, exports, permissions, extensions, isolate, compile, desktop, and proxies."
 oldUrl:
@@ -885,10 +885,13 @@ suggests the package name. A folder without the trailing `/`, or a path without
 `./` (`vendor/x/`), is an error that suggests the right form. `npm:` and `http:`
 matchers are errors, and so is a folder that holds `ende.json` or is above it.
 A rule can't match an extension's source or overlap a local extension's folder.
+Two keys that name the same modules, such as `./vendor/a/` and `./vendor//a/`,
+are an error that names both.
 
 A module several rules match belongs to the most specific one: the deepest
 folder or the longest URL prefix, whatever order the rules are written in. A
-rule that matches no module of a run's graph gives a warning.
+rule that matches no module of a run's graph gives a warning, though a computed
+`import()`, which isn't in the graph, may still load a module it sandboxes.
 
 Each rule has these fields; any other field is an error:
 
@@ -912,9 +915,11 @@ to the root, with paths relative to it, to sandbox that package's code. An
 read for `isolate` at all. Ende refuses to run in a folder that has its own
 `"workspace"` key, or isn't a member, when the root declares `isolate` or
 `extensions` and lists the folder, lists a member inside it, or has a folder
-rule inside it. While any rule is declared, the lockfile can't be turned off
-(see [Lockfile](#lockfile)), and
-`ende compile` and `ende desktop` refuse to build the program.
+rule inside it. On macOS and Linux it also refuses in a member that is a link to
+a folder outside the workspace, entered with `cd`, since config files are found
+from the real folder. While any rule is declared, the lockfile can't be turned
+off (see [Lockfile](#lockfile)), and `ende compile` and `ende desktop` refuse to
+build the program.
 
 ## Compile config
 
@@ -1062,7 +1067,10 @@ is versioned and available at:
 Ende supports proxies for module downloads and the fetch API. Proxy
 configuration is read from
 [environment variables](https://docs.ende.sh/runtime/reference/env_variables/#special-environment-variables):
-HTTP_PROXY, HTTPS_PROXY and NO_PROXY.
+`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`, or their lowercase
+forms.
 
-If you are using Windows - if environment variables are not found Ende falls
-back to reading proxies from the registry.
+These proxies aren't used for requests to this machine: `localhost`, names under
+it and loopback addresses (Ende NEXT_RELEASE+). See
+[Proxies](/runtime/reference/env_variables/#proxies) in the environment
+variables reference.

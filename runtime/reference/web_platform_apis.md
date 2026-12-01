@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Web Platform APIs"
 description: "A guide to the Web Platform APIs available in Ende. Learn about fetch, events, workers, storage, and other web standard APIs, including implementation details and deviations from browser specifications."
 oldUrl:
@@ -117,6 +117,12 @@ cover `app.localhost`. Allow the name itself (`--allow-net=app.localhost`) or
 `--allow-net=*.localhost`, which covers `localhost` and every name under it.
 `--deny-net` IP rules apply to the loopback address the name resolves to, so
 `--deny-net=127.0.0.1,[::1]` also blocks `app.localhost`.
+
+These names count as this machine elsewhere too (Ende NEXT_RELEASE+):
+`HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` don't apply to them (see
+[Proxies](/runtime/reference/env_variables/#proxies)), and
+[auth tokens](/runtime/packages/private_repositories/) for them are sent over
+plain `http`, as for `localhost`.
 
 ## Structured Clone & Transferable Objects
 

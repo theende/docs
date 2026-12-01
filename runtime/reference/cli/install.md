@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "ende install"
 oldUrl:
   - /runtime/manual/tools/script_installer/
@@ -98,7 +98,8 @@ error: Extension changes need approval: run `ende install` where Ende can ask (s
 `ENDE_NO_PROMPT` turns the question off, so only `--yes` approves. A frozen
 lockfile (`--frozen`, or `"lock": { "frozen": true }`) can't take an approval,
 so the command fails; pass `--frozen=false` to approve.
-[`ende ci`](/runtime/reference/cli/ci/) never approves.
+[`ende ci`](/runtime/reference/cli/ci/) never approves: it names the
+`ende install` command to run locally instead.
 
 `isolate` rules are recorded per entry point. Plain `ende install` records
 none, and it and `ende install --entrypoint` warn about each rule still

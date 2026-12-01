@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "ende compile"
 oldUrl:
   - /runtime/manual/tools/compile/
@@ -135,13 +135,61 @@ fetches that platform's `endert`. Subsequent compiles reuse the cached binary
 and work offline.
 
 To use a custom or locally built runtime as the base, set the `ENDERT_BIN`
-environment variable to its path. Ende also picks up a `endert` binary placed
-next to the `ende` executable.
+environment variable to its path. A development build of Ende also picks up an
+`endert` binary placed next to the `ende` executable in a `target` folder; a
+release build never does (Ende NEXT_RELEASE+).
+
+### Runtime archive checks
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases trusted the downloaded archive, and the cached copy, on HTTPS
+> alone.
+
+Each Ende release embeds the SHA-256 sum of every runtime archive published for
+its version, and checks the archive against it before using it:
+
+- A downloaded archive that doesn't match is refused, and isn't cached. The
+  compile fails with an error that includes:
+
+  ```console
+  The runtime archive endert-x86_64-unknown-linux-gnu.zip downloaded from https://dl.ende.sh/release/v<version>/endert-x86_64-unknown-linux-gnu.zip does not match the SHA-256 sum embedded in ende, so it was not used or saved.
+    expected: <sha256>
+    actual:   <sha256>
+  ```
+
+- A cached archive that doesn't match is downloaded again, and the new download,
+  checked the same way, replaces it:
+
+  ```console
+  Warning The cached runtime archive <ENDE_DIR>/dl/release/v<version>/endert-x86_64-unknown-linux-gnu.zip does not match the SHA-256 sum embedded in ende, so it is downloaded again.
+    expected: <sha256>
+    actual:   <sha256>
+  ```
+
+- An archive Ende has no sum for is refused before anything is downloaded.
+  Releases publish only the V8 archives, so this includes `--engine quickjs`
+  (see [Choosing a JavaScript engine](#choosing-a-javascript-engine)). The
+  error includes:
+
+  ```console
+  No SHA-256 sum for the runtime archive endert-quickjs-x86_64-unknown-linux-gnu.zip is embedded in this ende, so it can't be checked. Ende releases publish the V8 runtime archives (not --engine quickjs) for x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-apple-darwin.
+  ```
+
+[`ende desktop`](/runtime/desktop/distribution/) checks its runtime library
+archive (`libendert-<target>.zip`) the same way. A runtime you name with
+`ENDERT_BIN` or `ENDERT_DESKTOP_BIN` is used as it is, without a check. A build
+of Ende that isn't a release, such as one you built yourself, has no sums to
+check against: it uses the archives as earlier releases did, and notes that at
+the debug log level (`-L debug`). [`ende upgrade`](/runtime/reference/cli/upgrade/)
+doesn't use these sums.
 
 ## Choosing a JavaScript engine
 
 > [!CAUTION]
-> `--engine quickjs` is experimental and subject to change.
+> `--engine quickjs` is experimental and subject to change. Ende releases don't
+> publish the QuickJS runtime archives yet, so a release build of Ende refuses
+> it (see [Runtime archive checks](#runtime-archive-checks)).
 
 Compiled binaries run on V8 by default. The `--engine` flag lets you build
 against QuickJS instead, which produces a smaller executable:
@@ -166,13 +214,14 @@ Trade-offs to weigh before shipping a QuickJS binary:
 - **Maturity.** The backend is experimental; behavior differences from V8 are
   possible, so test your program with the engine you intend to ship.
 
-Each engine has its own prebuilt runtime: with `--engine quickjs`, Ende
-downloads `endert-quickjs-<target>.zip` (or `libendert-quickjs-<target>.zip` for
-`ende desktop`) instead of the default `endert-<target>.zip`. Both variants are
-published for every [supported target](#supported-targets), so cross-compilation
-works the same way. If you override the base runtime with `ENDERT_BIN` (or a
-`endert` binary next to `ende`), that binary is used as-is: `--engine` is then
-ignored and Ende prints a warning.
+Each engine has its own prebuilt runtime: with `--engine quickjs`, Ende looks
+for `endert-quickjs-<target>.zip` (or `libendert-quickjs-<target>.zip` for
+`ende desktop`) instead of the default `endert-<target>.zip`. Ende releases
+don't publish the QuickJS archives yet, so a release build of Ende refuses
+`--engine quickjs` before downloading anything (see
+[Runtime archive checks](#runtime-archive-checks)). If you override the base runtime with `ENDERT_BIN` (or a development build's
+`endert` next to `ende`), that binary is used as-is: `--engine` is then ignored
+and Ende prints a warning.
 
 ## Icons
 

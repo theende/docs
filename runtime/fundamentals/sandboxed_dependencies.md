@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Per-package permissions"
 description: "Run a dependency in a sandbox of its own with only the permissions you grant it in ende.json: isolate rules, what crosses the boundary, approval in ende.lock, and the limits of the sandbox."
 ---
@@ -87,7 +87,18 @@ URL prefix, whatever their order. A rule that matches nothing in a run's module
 graph prints a warning:
 
 ```sh
-Warning isolate["./vendor/fast/"] matches no module in the graph, so it sandboxes nothing. Rules match resolved specifiers, after the import map.
+Warning isolate["./vendor/fast/"] matches no module in the graph, so it sandboxes nothing unless a computed import() loads one. Rules match resolved specifiers, after the import map.
+```
+
+A computed `import()`, whose specifier is only known when it runs, isn't in the
+graph. A module it loads still runs in the sandbox of the rule that matches it,
+so the warning doesn't mean the rule is unused.
+
+Two keys that name the same modules, such as `./vendor/a/` and `./vendor//a/`,
+are an error for every command that reads the rules, `ende ci` among them:
+
+```sh
+error: isolate["./vendor/a/"] and isolate["./vendor//a/"] are the same rule, spelled two ways. Keep one of them.
 ```
 
 A folder rule can't hold the app itself (the folder of `ende.json` or above),
@@ -134,9 +145,31 @@ error: file:///Users/me/app/ende.json declares "isolate" for code in file:///Use
 ```
 
 A project nested inside a member, which nothing lists, still runs on its own.
-One known gap: a member folder that is a symlink to a folder outside the
-workspace is found from its real path when you `cd` into it and run from there,
-so the root's rules don't apply. Run it from the root instead.
+
+A member can also be a symlink to a folder outside the workspace. Ende finds
+config files from a folder's real path, so after `cd` into the link it wouldn't
+see the root's `ende.json`. On macOS and Linux, Ende also checks the path you
+came in by, from the shell's `$PWD`, and refuses to run when the root's rules
+would cover the folder:
+
+```sh
+$ cd /Users/me/app/member
+$ ende run main.ts
+error: file:///Users/me/app/ende.json declares "isolate" for code in file:///Users/me/app/member/ (its rule isolate["./member/vendor/x/"] names a folder in it), but /Users/me/app/member is a link to /Users/me/shared/member, and Ende finds config files from the real folder, so they would not apply. Put the folder itself at /Users/me/app/member instead of a link to it (a link from /Users/me/shared/member to it keeps that path working). To run it on its own, without those rules, pass --config /Users/me/shared/member/ende.json.
+```
+
+Move the folder into the workspace, and link to it from its old place if other
+projects need that path. A shell or launcher that doesn't set `$PWD` to the
+folder leaves Ende unable to tell, and the member then runs on its own, without
+the root's rules.
+
+Rules apply to the project Ende finds, and `ende run` looks for `ende.json`
+starting from the folder of the file it runs. So `ende run ../tools/main.ts`,
+run from the app's root, uses the config in or above `../tools` (if there is
+one) and none of the app's rules, even for app modules the script imports. That
+is by design, not a way around the rules: they keep the app's dependencies in
+check, and whoever picks what to run can already pass `--no-config`. Give a
+script outside the app rules in its own `ende.json`, or keep it inside the app.
 
 ## Granting permissions
 
@@ -171,7 +204,10 @@ with the sandbox's permissions, so the rule needs `read` for it, even when the
 app runs with `-A`. Remote and `jsr:` modules load without it.
 
 The narrowing keeps working while the app runs. The app's deny flags apply to
-the sandbox, and an `Ende.permissions.revoke()` in the app reaches it too.
+the sandbox, and an `Ende.permissions.revoke()` in the app reaches it too. A
+revoke of one path removes only the app's grant entries that cover it, so under
+a blanket `--allow-read` it changes nothing for the app or the sandbox (see
+[Adjusting permissions at runtime](/runtime/fundamentals/security/#adjusting-permissions-at-runtime)).
 `-A` doesn't widen a sandbox, and nothing in a sandbox prompts:
 
 ```sh
@@ -432,9 +468,10 @@ A manifest that only narrows runs without a new approval. Without a terminal,
 `ende install` refuses unless given `--yes`.
 
 In CI, run [`ende ci`](/runtime/reference/cli/ci/), or freeze the lockfile with
-`"lock": { "frozen": true }` or `--frozen`. `ende ci` never approves anything,
-and it fails on a rule `ende.lock` has no record of. A frozen run can't record a
-rule either, and names the command that does:
+`"lock": { "frozen": true }` or `--frozen`. `ende ci` never approves anything:
+its refusal names the `ende install` command to run locally before you commit
+`ende.lock`. It also fails on a rule `ende.lock` has no record of. A frozen run
+can't record a rule either, and names the command that does:
 
 ```sh
 $ ende run --frozen --allow-read main.ts

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: Coming from Deno
 description: "Move a Deno project to Ende: what keeps working, what to rename, how to replace npm and Node imports, and which Deno features Ende removed."
 ---
@@ -212,6 +212,18 @@ that relied on them fails with `NotCapable` or a load error:
   `http:` or `https:` can redirect only to another `http:` or `https:` URL, also
   when the redirect comes from the cache. See
   [Importing from the Web](/runtime/reference/permissions/#importing-from-the-web).
+
+Ende is also stricter about where credentials and local traffic go:
+
+- **Auth tokens go only to the host they name.** Deno sends a token for
+  `example.com` to its subdomains too. Ende sends it to `example.com` alone, and
+  warns when a subdomain would have got it; add a `*.example.com` entry for the
+  subdomains. See
+  [Matching hosts](/runtime/packages/private_repositories/#matching-hosts).
+- **Proxies from the environment skip this machine.** `HTTP_PROXY`,
+  `HTTPS_PROXY` and `ALL_PROXY` don't apply to `localhost`, names under it or
+  loopback addresses, as in browsers. See
+  [Proxies](/runtime/reference/env_variables/#proxies).
 
 Ende also adds ways to run part of a program with its own permissions, which
 Deno doesn't have:

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "ende clean"
 command: clean
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -37,6 +37,22 @@ Removed /Users/ende/Library/Caches/ende (34 files, 473.25KB)
 If such data is still in the cache folder, because Ende couldn't move it or an
 older Ende wrote it again, `ende clean` removes nothing and says how to move it.
 [`ende info`](/runtime/reference/cli/info/#cache-location) shows both folders.
+
+`ende clean` also removes nothing when removing the cache folder would remove
+the data folder or the
+[auth tokens file](/runtime/packages/private_repositories/#the-tokens-file):
+when `ENDE_DIR` or `XDG_CACHE_HOME` names a folder that holds them, or
+`XDG_DATA_HOME` or `XDG_CONFIG_HOME` one inside the cache folder. It compares
+the paths as the file system resolves them, following symlinks (and, on
+Windows, ignoring case). It refuses only when there is data or a tokens file to
+lose, on a dry run too, and says what to change:
+
+```console
+error: The auth tokens file /home/me/.cache/ende/config/ende/auth_tokens is inside the cache folder /home/me/.cache/ende, so nothing was removed: `ende clean` would remove it too. Set ENDE_DIR or XDG_CACHE_HOME to a folder that doesn't hold it, or XDG_CONFIG_HOME to one outside the cache folder, then run `ende clean` again.
+```
+
+For the data folder, the message starts with "The localStorage data folder" and
+names `XDG_DATA_HOME`. On Windows, both messages also name `LOCALAPPDATA`.
 
 ## Dry run
 

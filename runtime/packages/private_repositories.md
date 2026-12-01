@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Private repositories"
 description: "Load remote modules from private repositories with ENDE_AUTH_TOKENS or the tokens file: bearer tokens, basic auth, and a GitHub walkthrough."
 oldUrl:
@@ -44,15 +44,16 @@ ENDE_AUTH_TOKENS=a1b2c3d4e5f6@ende.sh;f1e2d3c4b5a6@example.com:8080;username:pas
 ```
 
 When Ende goes to fetch a remote module, where the hostname matches the hostname
-of the remote module, Ende will set the `Authorization` header of the request to
-the value of `Bearer {token}` or `Basic {base64EncodedData}`. This allows the
-remote server to recognize that the request is an authorized request tied to a
-specific authenticated user, and provide access to the appropriate resources and
-modules on the server.
+of the remote module (see [Matching hosts](#matching-hosts)), Ende will set the
+`Authorization` header of the request to the value of `Bearer {token}` or
+`Basic {base64EncodedData}`. This allows the remote server to recognize that
+the request is an authorized request tied to a specific authenticated user, and
+provide access to the appropriate resources and modules on the server.
 
 Ende doesn't send a token over plain `http`, which would show it to anyone on
-the network, except to `localhost` and loopback addresses such as `127.0.0.1`.
-For any other host it fetches without the token and warns once
+the network, except to this machine: `localhost`, names under it such as
+`app.localhost`, and loopback addresses such as `127.0.0.1` and `[::1]`. For any
+other host it fetches without the token and warns once
 (Ende NEXT_RELEASE+):
 
 ```console
@@ -75,7 +76,7 @@ Ende also reads tokens from a file named `auth_tokens` in its config folder:
 | -------- | ------------------------------------------------ |
 | macOS    | `~/Library/Application Support/ende/auth_tokens` |
 | Linux    | `~/.config/ende/auth_tokens`                     |
-| Windows  | `%APPDATA%\ende\auth_tokens`                     |
+| Windows  | `%LOCALAPPDATA%\ende-config\auth_tokens`         |
 
 An absolute `XDG_CONFIG_HOME` moves it to `$XDG_CONFIG_HOME/ende/auth_tokens`
 on every platform. `ENDE_DIR` doesn't move it.
@@ -106,9 +107,9 @@ prints an error, ignores the file and goes on with `ENDE_AUTH_TOKENS` alone:
 error: /home/me/.config/ende/auth_tokens can be read or changed by other users, so its tokens are not used. Make it private with `chmod 600 "/home/me/.config/ende/auth_tokens"`.
 ```
 
-On Windows there is no such check: `%APPDATA%` is protected by the permissions
-of your user profile. It is part of the roaming profile, so on a domain with
-roaming profiles the file is copied to the profile server too.
+On Windows there is no such check: `%LOCALAPPDATA%` is protected by the
+permissions of your user profile. It isn't part of the roaming profile, so on a
+domain with roaming profiles the file isn't copied to the profile server.
 
 Ende reads the file into its own process and never puts the tokens in the
 environment, so programs Ende starts that aren't `ende`, such as `git` or a
@@ -140,6 +141,52 @@ program and the tools Ende runs don't see them there. It keeps them in an
 internal variable, `ENDE_INTERNAL_ENV_FILE_AUTH_TOKENS`, which child processes
 inherit like any other variable. A child `ende`, and a binary built with
 `ende compile --env-file`, rank them last too.
+
+## Matching hosts
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> A token now goes only to the host it names. Earlier releases also sent a token
+> for `example.com` to every subdomain of it, such as `api.example.com`.
+
+Each entry, in `ENDE_AUTH_TOKENS` or the tokens file, names the host its token
+is sent to:
+
+- A host matches only itself. A token for `example.com` isn't sent to
+  `api.example.com`, and a token for `api.example.com` isn't sent to
+  `example.com`. A leading dot is dropped, so `.example.com` is the same entry
+  as `example.com`.
+- `*.example.com` matches every subdomain of `example.com`, at any depth, such
+  as `api.example.com` and `a.b.example.com`, but not `example.com` itself. Add
+  an entry for `example.com` as well to cover both. `*` is only allowed at the
+  start, followed by a dot and a host name; any other entry with a `*` is
+  discarded as badly formed.
+- An entry without a port matches URLs that leave the port out (or give the
+  scheme's default port). An entry with a port matches only that port, and a
+  default port also matches URLs that leave it out: `example.com:443` matches
+  `https://example.com/`, but not `http://example.com/`.
+- An IP address matches only itself, with the same port rules. Write an IPv6
+  address in brackets, such as `[2001:db8::1]`. A `*.` entry never matches an
+  IP address, and `*.` followed by an IP address is discarded.
+- A host name with non-ASCII characters is compared in its ASCII form, so
+  `bücher.de` matches both `https://bücher.de/` and `https://xn--bcher-kva.de/`.
+- Host names match in any case.
+
+When more than one entry matches a URL, the first one wins: entries from
+`ENDE_AUTH_TOKENS`, then the tokens file, then env files, each in the order they
+are written. Put an entry for a specific host, such as `api.example.com`, before
+a `*.example.com` entry that would also match it.
+
+When no entry matches a subdomain of a host that has a token, Ende fetches it
+without one and warns, because earlier releases sent that host's token there:
+
+```console
+Warning An auth token is set for example.com, but it isn't sent to api.example.com: a token goes only to the host it names. To send it to subdomains too, add an entry for *.example.com.
+```
+
+Ende warns once for each pair of hosts per run of `ende`, and remembers nothing
+between runs. It doesn't warn for a plain `http` URL to another machine, where
+the token wouldn't be sent anyway.
 
 ## GitHub
 

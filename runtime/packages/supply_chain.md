@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Supply chain management"
 description: "Keep Ende dependencies deterministic and safe: lockfile discipline, minimum dependency age, intentional updates, and a recommended CI baseline."
 ---
@@ -109,17 +109,22 @@ When you decide to update:
 
 ## Troubleshooting a frozen lockfile
 
-You may encounter errors like:
+A frozen lockfile refuses any change. A new dependency, or a module the
+lockfile doesn't have, fails the command with the entries it would have added:
 
 ```text
-error: The lockfile is frozen. Cannot add new entry for "jsr:@scope/pkg@1.3.0".
+error: The lockfile is out of date.
+changes:
+ 4 | +    "jsr:@scope/pkg@1.3.0": "1.3.0",
+   | ...
+ 8 | +    "@scope/pkg@1.3.0": {
+ 9 | +      "integrity": "…"
+10 | +    },
+Run `ende install --frozen=false`, or rerun with `--frozen=false`, to update it.
 ```
 
-or:
-
-```text
-error: Module not found in frozen lockfile: https://example.com/dependency/mod.ts
-```
+A module loaded by a dynamic `import()` fails the same way, at the import, as
+`Uncaught (in promise) TypeError: The lockfile is out of date.`
 
 Common causes and fixes:
 
@@ -132,6 +137,9 @@ Common causes and fixes:
 | Using vendored deps but lockfile complains                 | Vendor dir out of sync with lockfile           | Re-run `ende install --entrypoint <entry>` (unfrozen) to sync both, then commit                                                                                                                                       |
 | `changed since ende.lock approved it`                      | An extension or `isolate` rule changed         | Review and approve with `ende install` (or the `ende install --entrypoint …` command the error names), then commit                                                                                                    |
 | `has no record of these isolate rules` (`ende ci`)         | A new `isolate` rule was never recorded        | Run `ende install --entrypoint <entry>` with an entry point that imports it, then commit `ende.lock`; remove rules nothing imports                                                                                    |
+| `ende.lock doesn't exist, and a frozen lockfile`           | No lockfile yet, and the lockfile is frozen    | Run the command once with `--frozen=false` (for `ende ci`, run `ende install`, or `ende install --frozen=false` if `ende.json` sets `lock.frozen`), then commit `ende.lock`                                           |
+| ``ende.lock doesn't exist, and `ende ci` requires one``    | No `ende.json`, so Ende keeps no lockfile      | Add an `ende.json`, run `ende install`, and commit what it writes                                                                                                                                                     |
+| `` `ende ci` never writes it ``                            | An extension or `isolate` rule changed         | Run the `ende install` command the error names locally, then commit `ende.lock`                                                                                                                                       |
 
 ## Safe regeneration checklist
 

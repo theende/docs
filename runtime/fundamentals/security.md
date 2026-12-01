@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Security and permissions"
 description: "A guide to Ende's security model: secure-by-default execution, the permission sandbox, evaluating and executing untrusted code, and the permission broker. See the Permissions reference for the flags."
 ---
@@ -219,6 +219,15 @@ await Ende.permissions.revoke({ name: "read" });
 Dropping permissions you no longer need after startup is a simple way to shrink
 the attack surface available to the rest of your code, including your
 dependencies.
+
+Revoking one path, as in `Ende.permissions.revoke({ name: "read", path })`, only
+removes granted entries that cover that path. Under a blanket `--allow-read`
+there is no such entry, so nothing changes and the returned state is still
+`"granted"`. Under a list grant such as `--allow-read=./data`, revoking
+`./data/cache` removes the whole `./data` entry, which is wider than the path
+you named. Check the state the call returns. To give up a path for good, run
+with `--deny-read=<path>`, or revoke the whole permission (`{ name: "read" }`)
+and request again only what you still need.
 
 A revoke also reaches dependencies sandboxed with
 [`isolate`](/runtime/fundamentals/sandboxed_dependencies/), even ones already

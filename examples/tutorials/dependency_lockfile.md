@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-01
 title: "Lock dependencies with ende.lock"
 description: "Use ende.lock for reproducible installs: what the lockfile records, reviewing lockfile diffs, frozen lockfiles for CI with --frozen-lockfile and ende ci, and regenerating or relocating the lockfile."
 url: /examples/dependency_lockfile_tutorial/
@@ -92,16 +92,20 @@ the changes it wanted to make:
 
 ```sh
 $ ende add jsr:@ende/path
-error: The lockfile is out of date. Run `ende install --frozen=false`, or rerun with `--frozen=false` to update it.
+error: The lockfile is out of date.
 changes:
 13 | -      "jsr:@ende/fmt@^2026.10.15"
 13 | +      "jsr:@ende/fmt@^2026.10.15",
 14 | +      "jsr:@ende/path@^2026.10.15"
+Run `ende install --frozen=false`, or rerun with `--frozen=false`, to update it.
 ```
 
+If `ende.lock` doesn't exist yet, a frozen command says so instead, and tells
+you to rerun it with `--frozen=false` to create it (Ende NEXT_RELEASE+).
+
 [`ende ci`](/runtime/reference/cli/ci/) wraps the recommended CI flow: it
-installs strictly from the lockfile, and errors if the lockfile is missing or
-out of date.
+installs strictly from the lockfile, and errors if the lockfile is out of date,
+or missing when there is anything to record.
 
 ## Updating and regenerating
 

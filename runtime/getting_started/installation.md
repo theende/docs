@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: Installation
 description: "Install Ende on macOS, Linux and Windows with the install script or a manual download, then update or uninstall it."
 oldUrl:
@@ -125,11 +125,15 @@ and the data folder holds `localStorage` and
 | -------- | ---------------------------------------- | ---------------------------------------- |
 | Linux    | `$HOME/.config/ende`                     | `$HOME/.local/share/ende`                |
 | macOS    | `$HOME/Library/Application Support/ende` | `$HOME/Library/Application Support/ende` |
-| Windows  | `%APPDATA%\ende`                         | `%APPDATA%\ende`                         |
+| Windows  | `%LOCALAPPDATA%\ende-config`             | `%LOCALAPPDATA%\ende-data`               |
 
-An absolute `XDG_CONFIG_HOME` or `XDG_DATA_HOME` moves them to `ende` inside
-it, on every platform. `ENDE_DIR` moves only the cache, and `ende clean` leaves
-these folders alone.
+On Windows they sit beside the cache folder, not in it, and outside the roaming
+profile. An absolute `XDG_CONFIG_HOME` or `XDG_DATA_HOME` moves them to `ende`
+inside it, on every platform. `ENDE_DIR` moves only the cache, and `ende clean`
+leaves these folders alone. If you point the cache folder at one that holds
+them, or one of them into the cache folder, `ende clean` removes nothing and
+says what to change (see
+[`ende clean`](/runtime/reference/cli/clean/#what-it-keeps)).
 
 ## Testing your installation
 
@@ -190,7 +194,7 @@ profile (for example `~/.zshrc` or `~/.bashrc`), if you added them.
 <ende-tab value="windows" label="Windows">
 
 ```powershell
-Remove-Item -Recurse -Force "$HOME\.ende", "$env:LOCALAPPDATA\ende", "$env:APPDATA\ende"
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$HOME\.ende", "$env:LOCALAPPDATA\ende", "$env:LOCALAPPDATA\ende-config", "$env:LOCALAPPDATA\ende-data"
 ```
 
 Then remove `%USERPROFILE%\.ende\bin` from your user `PATH` (Settings, System,

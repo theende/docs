@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Build CLI apps"
 description: "Build command-line tools with Ende: read arguments and stdin, prompt the user, set exit codes, compile to a single self-contained executable, and distribute your tool."
 ---
@@ -216,7 +216,8 @@ ende compile --output greet greet.ts
 ```
 
 If binary size matters more than raw execution speed, you can build against the
-experimental QuickJS engine instead of V8 with `--engine quickjs`. See
+experimental QuickJS engine instead of V8 with `--engine quickjs`, once Ende
+releases publish its runtime. See
 [choosing a JavaScript engine](/runtime/reference/cli/compile/#choosing-a-javascript-engine)
 for the trade-offs.
 

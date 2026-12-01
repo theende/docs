@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "ende ci"
 command: ci
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -21,8 +21,8 @@ ende ci
 stricter error handling and clearer failure modes:
 
 1. **Requires a lockfile.** If `ende.lock` is missing or unreadable, `ende ci`
-   errors out instead of generating one. This guarantees that two runs of the
-   same commit install the same versions.
+   never generates one: it fails as soon as there is anything to record. This
+   guarantees that two runs of the same commit install the same versions.
 2. **Locks resolution.** If `ende.json` has been edited without re-running
    `ende install` to refresh the lockfile, the command fails. This catches "I
    bumped a version but forgot to commit the lockfile" mistakes before they
@@ -35,8 +35,9 @@ If either check fails, the install does not proceed.
 `ende ci` never approves a change to an
 [extension](/runtime/fundamentals/extensions/) or an
 [`isolate` rule](/runtime/fundamentals/sandboxed_dependencies/) (Ende
-NEXT_RELEASE+). Its lockfile is frozen, so it can't record an approval, and it
-doesn't take `--yes`. A change it finds is printed, then refused:
+NEXT_RELEASE+). It never writes the lockfile, so it can't record an approval,
+and it doesn't take `--yes`. A change it finds is printed, then refused with the
+command to run locally:
 
 ```sh
 $ ende ci
@@ -45,8 +46,12 @@ isolate["./vendor/tool/"] changed:
     - {"env":["MODE"],"run":["git"]}
     + {"env":["MODE"]}
   (never more than the app)
-error: Isolate rule changes need approval, which writes ende.lock, but the lockfile is frozen (--frozen, or lock.frozen in ende.json). Run `ende install --frozen=false` where Ende can ask (stdin and stderr on a terminal), or `ende install --frozen=false --yes` to approve them. No changes were approved.
+error: Isolate rule changes need approval, which writes ende.lock, and `ende ci` never writes it. Run `ende install --entrypoint <entry>` locally to review and approve them, then commit ende.lock. No changes were approved.
 ```
+
+For an extension, or a rule removed from `ende.json`, the command is
+`ende install`. When `ende.json` sets `"lock": { "frozen": true }`, it comes with
+`--frozen=false`.
 
 A new extension that `ende.lock` doesn't record yet fails with
 `The lockfile is out of date`, like any other missing entry. A declared
@@ -105,9 +110,37 @@ jobs:
 
 ## Common failure modes
 
-When `ende.lock` is missing, or doesn't match `ende.json`, `ende ci` fails with
+When `ende.lock` doesn't match `ende.json`, `ende ci` fails with
 `The lockfile is out of date` and prints the changes a fresh install would make.
 Run `ende install` locally and commit the resulting `ende.lock`.
+
+When `ende.lock` is missing, `ende ci` fails as soon as there is anything to
+record, and says the lockfile is missing rather than out of date (Ende
+NEXT_RELEASE+):
+
+```sh
+$ ende ci
+error: ende.lock doesn't exist, and a frozen lockfile (`ende ci`, --frozen, or lock.frozen in ende.json) requires one. Rerun this command with --frozen=false to create it (for `ende ci`, run `ende install`), then commit it.
+```
+
+If `ende.json` sets `lock.frozen`, plain `ende install` is frozen too, so the
+error says to run `ende install --frozen=false` instead.
+
+Ende keeps a lockfile only beside an `ende.json`, and `ende ci` fails without
+one too (Ende NEXT_RELEASE+):
+
+```sh
+$ ende ci
+error: ende.lock doesn't exist, and `ende ci` requires one, which Ende keeps only beside an ende.json. Add an ende.json, run `ende install`, and commit what it writes.
+```
+
+`"lock": false` in `ende.json` turns the lockfile off, which `ende ci` refuses
+(Ende NEXT_RELEASE+):
+
+```sh
+$ ende ci
+error: "lock": false in /Users/me/app/ende.json turns the lockfile off, and `ende ci` requires one. Remove it, run `ende install`, and commit what it writes.
+```
 
 ## See also
 
