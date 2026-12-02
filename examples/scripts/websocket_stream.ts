@@ -43,7 +43,7 @@ console.log((await reader.read()).value); // echo: world
 
 // Closing takes an optional code and reason, and the closed promise
 // resolves with the code and reason the connection closed with.
-wss.close({ code: 1000, reason: "done" });
+wss.close({ closeCode: 1000, reason: "done" });
 console.log(await wss.closed); // { closeCode: 1000, reason: "done" }
 
 await server.shutdown();
