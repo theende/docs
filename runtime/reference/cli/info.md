@@ -139,7 +139,7 @@ Web cache storage: /Users/ende/Library/Application Support/ende/location_data/we
 
 Origin storage is in Ende's data folder, not the cache folder, so
 [`ende clean`](/runtime/reference/cli/clean/) doesn't remove it
-(Ende NEXT_RELEASE+).
+(Ende 2026.12.01+).
 
 With `--json`, the same information is a JSON document:
 
@@ -159,5 +159,5 @@ $ ende info --json
 }
 ```
 
-`endeVersion` and `endeDir` are new (Ende NEXT_RELEASE+). `denoVersion` and
+`endeVersion` and `endeDir` are new (Ende 2026.12.01+). `denoVersion` and
 `denoDir` hold the same values, for tools written for Deno.

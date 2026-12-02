@@ -40,7 +40,7 @@ the key principles of Ende's security model:
 - **Code that needs different permissions runs in its own worker**: To give part
   of a program different permissions, Ende runs it on a separate thread with its
   own permission set, and calls into it through a proxy (async unless the rule
-  sets `sync`) (Ende NEXT_RELEASE+). A dependency named in
+  sets `sync`) (Ende 2026.12.01+). A dependency named in
   [`isolate`](/runtime/fundamentals/sandboxed_dependencies/) in `ende.json` gets
   at most what the app has, and less if its rule says so. An
   [extension](/runtime/fundamentals/extensions/) gets exactly what its
@@ -50,7 +50,7 @@ the key principles of Ende's security model:
   in an Ende runtime can not escalate its privileges without the user agreeing
   explicitly to an escalation via interactive prompt or a invocation time flag.
   An extension's grant in `ende.json` is such an agreement
-  (Ende NEXT_RELEASE+): it is pinned in the lockfile, and a changed grant is
+  (Ende 2026.12.01+): it is pinned in the lockfile, and a changed grant is
   refused until `ende install` approves it. Two things skip that check:
   `--no-lock` runs the changed grant with a warning, and after `ende.lock` is
   deleted the next run records the grant again with a notice.
@@ -65,7 +65,7 @@ the key principles of Ende's security model:
   through the permission system, and `import()` calls with non-literal
   specifiers (e.g. `import(someVariable)`) are checked against `--allow-read` /
   `--allow-import` at runtime. Extensions and sandboxed dependencies are
-  exceptions (Ende NEXT_RELEASE+): an extension's static graph may read local
+  exceptions (Ende 2026.12.01+): an extension's static graph may read local
   files only from its own folder, and a sandboxed dependency needs its own read
   permission for local files outside its folder. See
   [the Permissions reference](/runtime/reference/permissions/#file-system-access).
@@ -135,7 +135,7 @@ of this kind. Once you answer, the prompt is replaced by one line, such as
 `Denied net access to "example.com:443".` Ctrl-D, an empty answer, or an answer
 longer than one character (such as `yes`) denies the request without that line.
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > The prompt starts with the word `Warning` rather than an emoji. Ctrl-D now
 > prints the `Denied …` line too. With `TERM=dumb`, where the terminal can't
@@ -152,7 +152,7 @@ extreme, `-A` (`--allow-all`) grants everything and turns the sandbox off
 entirely, giving the same access as running code in Node, so reach for it
 sparingly.
 
-`-A` covers only the app's own code (Ende NEXT_RELEASE+). Sandboxed
+`-A` covers only the app's own code (Ende 2026.12.01+). Sandboxed
 dependencies and extensions keep the permissions `ende.json` gives them, and
 when extensions are declared, the app still can't write the config file, the
 lockfile, the vendor folder or a local extension's folder. That holds only
@@ -231,7 +231,7 @@ and request again only what you still need.
 
 A revoke also reaches dependencies sandboxed with
 [`isolate`](/runtime/fundamentals/sandboxed_dependencies/), even ones already
-running, because a sandbox never has more than the app (Ende NEXT_RELEASE+).
+running, because a sandbox never has more than the app (Ende 2026.12.01+).
 After `Ende.permissions.revoke({ name: "read" })`, a sandbox granted `read`
 fails too:
 
@@ -268,11 +268,11 @@ using all of these when executing arbitrary untrusted code:
 - Give an untrusted dependency only the permissions it needs by naming it in
   [`isolate`](/runtime/fundamentals/sandboxed_dependencies/) in `ende.json`.
   It runs in its own worker with what its rule grants, never more than the app,
-  and its grant is pinned in the lockfile (Ende NEXT_RELEASE+). As for the app,
+  and its grant is pinned in the lockfile (Ende 2026.12.01+). As for the app,
   granting it `run` or `ffi` lets it [bypass the sandbox](#permissions-that-bypass-the-sandbox).
 - Load plugins as [extensions](/runtime/fundamentals/extensions/), each in its
   own worker with the permissions you grant it in `ende.json`, and with its
-  code and grant pinned in the lockfile (Ende NEXT_RELEASE+). Granting it `run`,
+  code and grant pinned in the lockfile (Ende 2026.12.01+). Granting it `run`,
   `ffi` or unscoped `write` lets it
   [bypass the sandbox](#permissions-that-bypass-the-sandbox).
 - Isolate the untrusted part in a
@@ -315,7 +315,7 @@ When a permission broker is active:
   decision for each request.
 - In a sandboxed dependency or an extension, the broker can only narrow: a
   `"deny"` applies, but an `"allow"` falls back to that code's own permissions,
-  so a broker can't widen them (Ende NEXT_RELEASE+).
+  so a broker can't widen them (Ende 2026.12.01+).
 
 If anything goes wrong during brokering (for example: Ende cannot connect to the
 socket/pipe, messages are malformed, arrive out of order, IDs do not match, or

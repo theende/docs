@@ -51,7 +51,7 @@ cat main.jsx | ende lint - --ext=jsx
 When stdin and stderr are both terminals, `ende lint -` first prints
 `Reading from stdin (Ctrl-D to finish)` to stderr (on Windows,
 `Ctrl-Z, then Enter, to finish`), so it doesn't look stuck while it waits for
-input (Ende NEXT_RELEASE+). `-q` hides the line.
+input (Ende 2026.12.01+). `-q` hides the line.
 
 ## Using in CI
 

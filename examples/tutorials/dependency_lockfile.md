@@ -101,7 +101,7 @@ Run `ende install --frozen=false`, or rerun with `--frozen=false`, to update it.
 ```
 
 If `ende.lock` doesn't exist yet, a frozen command says so instead, and tells
-you to rerun it with `--frozen=false` to create it (Ende NEXT_RELEASE+).
+you to rerun it with `--frozen=false` to create it (Ende 2026.12.01+).
 
 [`ende ci`](/runtime/reference/cli/ci/) wraps the recommended CI flow: it
 installs strictly from the lockfile, and errors if the lockfile is out of date,

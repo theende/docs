@@ -51,7 +51,7 @@ Available tasks:
 ```
 
 For scripts, `--json` and `--plain` list them in a form other programs can read
-(Ende NEXT_RELEASE+). `--json` prints one JSON document with a `version` field:
+(Ende 2026.12.01+). `--json` prints one JSON document with a `version` field:
 
 ```sh
 $ ende task --json
@@ -91,7 +91,7 @@ test	echo testing
 ## Running a task only if it exists
 
 When the named task is not defined, `ende task <name>` lists the tasks that are
-and exits with code 2 (Ende NEXT_RELEASE+; it used to exit with code 1). To make
+and exits with code 2 (Ende 2026.12.01+; it used to exit with code 1). To make
 a task optional, pass `--if-present`. Ende then exits with code 0 and prints
 nothing when the task is missing, which is useful for shared CI
 scripts that call a task only some packages define:
@@ -194,7 +194,7 @@ Pass `--env-file` to load variables from a dotenv file into the task's shell
 environment, so every command in the task body inherits them. Names that
 [an env file can't set](/runtime/reference/env_variables/#what-an-env-file-cant-set),
 such as `ENDE_DIR`, are skipped with a warning, so the commands don't get them
-(Ende NEXT_RELEASE+):
+(Ende 2026.12.01+):
 
 ```sh
 # Load .env
@@ -406,7 +406,7 @@ Project bundled
 Tasks to run can be filtered based on the workspace members with `--filter`.
 It has no short form: `-f` is `--force` elsewhere, so `-f` for `--filter` still
 works but prints a warning, and will stop working in a later release
-(Ende NEXT_RELEASE+).
+(Ende 2026.12.01+).
 
 ```sh
 ende task --filter "client" dev
@@ -426,7 +426,7 @@ the task's exit code, usually 130 for a program stopped by Ctrl-C.
 
 Some programs catch Ctrl-C and keep running. If the task is still running a
 second after the first Ctrl-C, `ende task` says what a second one does, and the
-second one kills what the task runs (Ende NEXT_RELEASE+):
+second one kills what the task runs (Ende 2026.12.01+):
 
 ```sh
 $ ende task stubborn

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Permissions"
 description: "Reference for Ende's permission system: how the runtime sandbox works and how to grant or deny file system, network, environment, system, subprocess, FFI, and import access with the --allow and --deny flags."
 oldUrl:
@@ -30,7 +30,7 @@ subprocesses when prompted by the runtime. Prompts are shown only when stdin and
 stderr are both a TTY (stdout doesn't matter), and not when the `--no-prompt`
 flag is passed to the `ende` command or `ENDE_NO_PROMPT` is set; then the
 request is denied. At a prompt, Ctrl-D denies the request. With `TERM=dumb` the
-prompt is printed as plain lines that aren't redrawn (Ende NEXT_RELEASE+). See
+prompt is printed as plain lines that aren't redrawn (Ende 2026.12.01+). See
 [Security](/runtime/fundamentals/security/#permissions) for what a prompt looks
 like.
 
@@ -52,7 +52,7 @@ ende run --allow-all script.ts
 ```
 
 `-A` applies to your app's own code. It doesn't widen code that runs with its
-own permissions (Ende NEXT_RELEASE+):
+own permissions (Ende 2026.12.01+):
 
 - A dependency sandboxed with
   [`isolate`](/runtime/fundamentals/sandboxed_dependencies/) in `ende.json`
@@ -193,7 +193,7 @@ inside it denies the operation. With `--allow-write --deny-write=data/d/secret`,
 `NotCapable: Requires write access to "data/d"`, while renaming a file elsewhere
 in `data/d` still works. `Ende.rename` also needs read access to the old path.
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > `Ende.rename` used to check only the old path itself, so renaming a directory
 > could move a denied path out from under its rule. Upstream Deno still does.
@@ -237,7 +237,7 @@ explicit permissions, and sometimes is allowed by default:
   created with `import: false` can't run a remote module it imports statically,
   even when the thread that created it has `--allow-import`.
 - An [extension](/runtime/fundamentals/extensions/)'s static graph is loaded
-  with its own limits, not the app's (Ende NEXT_RELEASE+). A local extension's
+  with its own limits, not the app's (Ende 2026.12.01+). A local extension's
   imports may read only its own folder, with symlinks resolved, and a remote or
   `jsr:` extension's imports can't read local files. Importing a file outside
   that folder fails to load, even under `-A`:
@@ -245,7 +245,7 @@ explicit permissions, and sometimes is allowed by default:
 - A dependency sandboxed with
   [`isolate`](/runtime/fundamentals/sandboxed_dependencies/) loads local files
   outside its own folder, code or data, with its own read permission
-  (Ende NEXT_RELEASE+). A sandbox granted `"permissions": []` that imports one
+  (Ende 2026.12.01+). A sandbox granted `"permissions": []` that imports one
   of the app's modules fails:
   `./vendor/pkg/: Requires read access to ".../util.ts"; grant it in ende.json under isolate["./vendor/pkg/"].permissions.read`.
   Remote modules in its graph load as usual.
@@ -263,7 +263,7 @@ on the symlink's location, not the target it points to. This means if you have
 points to a file outside `/app`.
 
 Deny rules are matched both ways: as written, and with symlinks resolved on both
-the rule and the path being accessed (Ende NEXT_RELEASE+). Given a symlink
+the rule and the path being accessed (Ende 2026.12.01+). Given a symlink
 `link` that points to `real`, `--deny-read=link` also denies reading
 `real/secret.txt`, and `--deny-read=real` also denies reading
 `link/secret.txt`. The same holds for `--deny-write` and for deny rules in
@@ -300,7 +300,7 @@ because symlinks can point to arbitrary locations.
 
 ### Roots
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > `Ende.openRoot` is new and unstable. It needs
 > [`--unstable-fs`](/runtime/reference/cli/unstable_flags/#--unstable-fs) or
@@ -715,7 +715,7 @@ By default Ende allows importing sources from following hosts:
 - `raw.githubusercontent.com`
 - `gist.githubusercontent.com`
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > `deno.land` is no longer on this list. Importing from it needs
 > `--allow-import` with `deno.land` in the list, like any other host. A list
@@ -730,7 +730,7 @@ so can any host under `--allow-import` with no list or `-A`. With
 A remote module can redirect only to another `http:` or `https:` URL. A redirect
 to any other scheme, such as `file:`, is refused when the module is fetched, and
 again when a redirect stored in the cache is followed on a later run
-(Ende NEXT_RELEASE+):
+(Ende 2026.12.01+):
 
 ```console
 error: Failed reading location header for 'https://example.com/mod.ts' to 'file:///home/me/secret.json': a remote module can only redirect to an http: or https: URL
@@ -739,7 +739,7 @@ error: Failed reading location header for 'https://example.com/mod.ts' to 'file:
 A redirect from the cache fails the same way, starting with
 `Failed resolving redirect from '…' to '…'`.
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Earlier releases followed such a redirect once it was in the cache, for
 > example with `--cached-only`, and loaded the local file without read

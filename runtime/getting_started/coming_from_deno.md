@@ -44,7 +44,7 @@ Rename these at your own pace. When both names exist, the `ende` one wins.
 | `deno-*-ignore` | `ende-*-ignore` |
 
 A `deno.json` or `deno.jsonc` in the same folder as an `ende.json` or
-`ende.jsonc` is never read. Ende says so (Ende NEXT_RELEASE+):
+`ende.jsonc` is never read. Ende says so (Ende 2026.12.01+):
 
 ```console
 Warning /home/me/project/deno.json is ignored because ende.json is in the same folder. Remove it, or move its settings into ende.json.
@@ -63,7 +63,7 @@ See [Config files](/runtime/fundamentals/configuration/) and
 
 ### Folder variables aren't read
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Earlier releases read these variables as fallbacks too.
 
@@ -90,7 +90,7 @@ Warning DENO_NO_PROMPT is deprecated. Use ENDE_NO_PROMPT instead.
 A Deno project's `.env` file may set Deno's own settings, such as `DENO_DIR`,
 `DENO_CERT` or `HTTPS_PROXY`. Ende loads the file with `--env-file` as Deno
 does, but skips variables like these with a warning, so they no longer take
-effect (Ende NEXT_RELEASE+). Set them in the shell instead. See
+effect (Ende 2026.12.01+). Set them in the shell instead. See
 [What an env file can't set](/runtime/reference/env_variables/#what-an-env-file-cant-set)
 for the full list.
 
@@ -98,13 +98,13 @@ for the full list.
 
 Deno keeps `localStorage` data in its cache folder, `DENO_DIR`. Ende keeps it in
 its data folder, so [`ende clean`](/runtime/reference/cli/clean/) doesn't delete
-it (Ende NEXT_RELEASE+). Data a program saved under Deno isn't carried over. See
+it (Ende 2026.12.01+). Data a program saved under Deno isn't carried over. See
 [Web Storage](/runtime/reference/web_platform_apis/#web-storage) for the
 location.
 
 ## Adjust scripts that call the CLI
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > These command-line changes are new in this release.
 
@@ -189,7 +189,7 @@ even if your imports seem to work. Browse the packages in the
 
 ## Intentional differences
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > These differences are new in this release.
 

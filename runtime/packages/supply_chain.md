@@ -151,7 +151,7 @@ pruning). When you do:
 > `ende.lock` also holds the approvals for your
 > [extensions](/runtime/fundamentals/extensions/) and
 > [`isolate` rules](/runtime/fundamentals/sandboxed_dependencies/) (Ende
-> NEXT_RELEASE+). Deleting it drops every approval: the next run records each
+> 2026.12.01+). Deleting it drops every approval: the next run records each
 > one again as it is now, with only a `Recorded …` line. Check that what those
 > lines say each extension and sandbox will run with is what you expect.
 

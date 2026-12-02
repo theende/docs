@@ -137,11 +137,11 @@ and work offline.
 To use a custom or locally built runtime as the base, set the `ENDERT_BIN`
 environment variable to its path. A development build of Ende also picks up an
 `endert` binary placed next to the `ende` executable in a `target` folder; a
-release build never does (Ende NEXT_RELEASE+).
+release build never does (Ende 2026.12.01+).
 
 ### Runtime archive checks
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Earlier releases trusted the downloaded archive, and the cached copy, on HTTPS
 > alone.
@@ -342,7 +342,7 @@ A compiled executable can't start the workers that
 [extensions](/runtime/fundamentals/extensions/) and
 [`isolate` rules](/runtime/fundamentals/sandboxed_dependencies/) run in, so
 `ende compile` refuses a program that uses them, rather than run their code
-with the program's permissions (Ende NEXT_RELEASE+). A program that imports an
+with the program's permissions (Ende 2026.12.01+). A program that imports an
 extension:
 
 ```sh

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "TypeScript support"
 description: "TypeScript is a first-class language in Ende. Run .ts files directly with no build step, type-check with ende check, and reuse your tsconfig.json, with no extra toolchain."
 oldUrl:
@@ -161,7 +161,8 @@ TypeScript 7 checks some code differently from TypeScript 6:
 - It removed `compilerOptions.baseUrl`. Ende prints a warning and leaves the
   option out of what it passes to `tsc`, but still resolves `paths` and
   `rootDirs` against it. Under TypeScript 6, `baseUrl` fails type checking
-  (TS5101).
+  (TS5101) unless `compilerOptions.ignoreDeprecations` is `"6.0"` (Ende
+  2026.12.01+).
 - It picks up a `.d.ts` file next to a `.js` file with the same name, so
   `import { add } from "./add.js"` is typed from `add.d.ts`, for static and
   dynamic imports alike. TypeScript 6 types it as `any` (see

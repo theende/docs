@@ -41,7 +41,7 @@ ende test --no-check
 ```
 
 `ende test` can't read tests from stdin. `ende test -` is a usage error, with
-exit code 2 (Ende NEXT_RELEASE+):
+exit code 2 (Ende 2026.12.01+):
 
 ```sh
 $ ende test -
@@ -179,7 +179,7 @@ Choose an output format with `--reporter`. Five reporters are built in:
 - `dot`: one character per test, for a concise overview
 - `junit`: JUnit XML format, for CI systems
 - `tap`: [Test Anything Protocol](https://testanything.org/) output
-- `json`: one JSON document for the whole run (Ende NEXT_RELEASE+)
+- `json`: one JSON document for the whole run (Ende 2026.12.01+)
 
 ```sh
 ende test --reporter=dot

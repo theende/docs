@@ -34,8 +34,8 @@ positional `filters` narrow the output by package name and support wildcards and
 | ------------------- | --------------------------------------------------------------------------- |
 | `--depth <N>`       | Render the resolved dependency tree N levels deep (read from the lockfile). |
 | `--recursive`, `-r` | Include the dependencies of every workspace member.                         |
-| `--json`            | Print the dependencies as JSON on stdout (Ende NEXT_RELEASE+).              |
-| `--plain`           | Print one package per line, with no table or color (Ende NEXT_RELEASE+).    |
+| `--json`            | Print the dependencies as JSON on stdout (Ende 2026.12.01+).                |
+| `--plain`           | Print one package per line, with no table or color (Ende 2026.12.01+).      |
 
 ## Examples
 

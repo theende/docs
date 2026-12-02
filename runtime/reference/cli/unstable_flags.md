@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "Unstable feature flags"
 oldUrl:
   - /runtime/tools/unstable_flags/
@@ -18,7 +18,7 @@ ende --help=unstable
 The normal `--help` leaves the `--unstable-*` flags out. `--help=unstable` lists
 them under "Unstable options", for Ende itself or for one command, as in
 `ende run --help=unstable`. `--help=full` lists every flag. Both are new
-(Ende NEXT_RELEASE+).
+(Ende 2026.12.01+).
 
 ## Using flags at the command line
 
@@ -172,7 +172,7 @@ Enable unstable net APIs. These APIs include:
 
 ## `--unstable-fs`
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > `Ende.openRoot` is new in this release.
 

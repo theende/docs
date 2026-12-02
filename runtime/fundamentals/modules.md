@@ -345,7 +345,7 @@ error: Import map entries can't point at extensions: "x" resolves to "extension:
 
 ## Importing extensions
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > The `extension:` scheme is new in this release.
 

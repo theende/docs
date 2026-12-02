@@ -118,7 +118,7 @@ cover `app.localhost`. Allow the name itself (`--allow-net=app.localhost`) or
 `--deny-net` IP rules apply to the loopback address the name resolves to, so
 `--deny-net=127.0.0.1,[::1]` also blocks `app.localhost`.
 
-These names count as this machine elsewhere too (Ende NEXT_RELEASE+):
+These names count as this machine elsewhere too (Ende 2026.12.01+):
 `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` don't apply to them (see
 [Proxies](/runtime/reference/env_variables/#proxies)), and
 [auth tokens](/runtime/packages/private_repositories/) for them are sent over
@@ -298,7 +298,7 @@ a unique storage location:
   directory where `ende` is started from. This means that multiple invocations
   of the REPL from the same path will share the persisted `localStorage` data.
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > `localStorage` and Cache API data moved out of the cache directory in this
 > release.

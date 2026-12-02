@@ -54,7 +54,7 @@ Ende doesn't send a token over plain `http`, which would show it to anyone on
 the network, except to this machine: `localhost`, names under it such as
 `app.localhost`, and loopback addresses such as `127.0.0.1` and `[::1]`. For any
 other host it fetches without the token and warns once
-(Ende NEXT_RELEASE+):
+(Ende 2026.12.01+):
 
 ```console
 Warning An auth token is set for example.com, but it isn't sent over plain http; use https.
@@ -66,7 +66,7 @@ your tokens too. To keep them out of the environment, use the tokens file.
 
 ## The tokens file
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > The tokens file is new in this release.
 
@@ -131,7 +131,7 @@ order:
 Tokens are merged host by host, so a token for a host that only the env file
 names is still used.
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Env-file tokens are no longer set as `ENDE_AUTH_TOKENS` or
 > `DENO_AUTH_TOKENS`.
@@ -144,7 +144,7 @@ inherit like any other variable. A child `ende`, and a binary built with
 
 ## Matching hosts
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > A token now goes only to the host it names. Earlier releases also sent a token
 > for `example.com` to every subdomain of it, such as `api.example.com`.
@@ -230,4 +230,4 @@ number of tokens that are parsed out of the environment variable. It will print
 an error message if it feels any of the tokens are malformed. It won't print any
 details about the tokens for security purposes. The count includes the tokens
 file, and an error about a malformed token in the file names its line
-(Ende NEXT_RELEASE+).
+(Ende 2026.12.01+).

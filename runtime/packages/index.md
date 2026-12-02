@@ -125,7 +125,7 @@ Ende automatically maintains a `ende.lock` file recording the exact version and
 integrity hash of every dependency, and verifies it on subsequent runs. It also
 records what each [extension](/runtime/fundamentals/extensions/) and
 [`isolate` rule](/runtime/fundamentals/sandboxed_dependencies/) was approved to
-run with (Ende NEXT_RELEASE+), so deleting it drops those approvals. Commit
+run with (Ende 2026.12.01+), so deleting it drops those approvals. Commit
 it. In CI and production, install strictly from the lockfile with
 [`ende ci`](/runtime/reference/cli/ci/), which errors if `ende.lock` is missing
 or out of date instead of silently resolving new versions:
@@ -145,11 +145,11 @@ lockfile. Commands that don't run your code, such as `ende add`, `ende install`
 and `ende cache`, also leave a line like `Downloaded 4 files from jsr.io` once
 the progress bar clears. The count includes JSR's metadata files, not only
 modules. Neither line is printed when stderr isn't a terminal, so logs and
-scripts don't get them (Ende NEXT_RELEASE+).
+scripts don't get them (Ende 2026.12.01+).
 
 ### Running several commands at once
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Commands take turns on `ende.json` and `ende.lock` from this release on.
 
@@ -188,7 +188,7 @@ error: Import 'https://example.com/mod.ts' failed.
 Set [`ENDE_HTTP_TIMEOUT`](/runtime/reference/env_variables/#special-environment-variables)
 or pass `--http-timeout` to change both limits, in seconds; `0` waits forever. A
 large download that keeps arriving is never cut off. The limits don't apply to
-`fetch()` in your program (Ende NEXT_RELEASE+).
+`fetch()` in your program (Ende 2026.12.01+).
 
 ## Overriding dependencies
 

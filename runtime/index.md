@@ -34,7 +34,7 @@ This page takes you from nothing to a running, tested project in a few minutes.
   [extensions](/runtime/fundamentals/extensions/), or name dependencies you
   don't fully trust in [`isolate`](/runtime/fundamentals/sandboxed_dependencies/).
   Each runs in its own worker with only the permissions you grant it in
-  `ende.json` (Ende NEXT_RELEASE+).
+  `ende.json` (Ende 2026.12.01+).
 - **A full toolchain, no plumbing.** Built-in
   [formatter](/runtime/lint_and_format/), [linter](/runtime/lint_and_format/),
   [test runner](/runtime/test/), benchmarking, and

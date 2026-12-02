@@ -58,7 +58,7 @@ Download jsr:@ende/path
 
 ### Approving extensions and isolate rules
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Approvals and `--yes` (`-y`) are new in this release.
 
@@ -160,7 +160,7 @@ To change the executable name, use `--name`:
 ende install -g -N -R --name serve jsr:@ende/http/file-server
 ```
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > `--name` no longer has the short form `-n`, which other commands use for
 > `--dry-run`. `-n` still works here for now, with a warning, and will stop

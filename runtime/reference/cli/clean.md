@@ -19,7 +19,7 @@ ende clean
 
 ## What it keeps
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > `localStorage` data and the Cache API's data used to live in the cache folder,
 > so `ende clean` deleted them. They now live in Ende's data folder, and Ende
@@ -57,7 +57,7 @@ names `XDG_DATA_HOME`. On Windows, both messages also name `LOCALAPPDATA`.
 ## Dry run
 
 Preview what would be deleted without actually removing anything (`-n` is short
-for `--dry-run`, Ende NEXT_RELEASE+):
+for `--dry-run`, Ende 2026.12.01+):
 
 ```sh
 ende clean --dry-run

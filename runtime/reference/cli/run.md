@@ -25,7 +25,7 @@ ende main.ts
 ### Running a file without an extension
 
 In `ende <file>`, a word counts as a file only if it has an extension, a `/` (or
-`\` on Windows), or a URL scheme (Ende NEXT_RELEASE+). Any other word is read
+`\` on Windows), or a URL scheme (Ende 2026.12.01+). Any other word is read
 as a command, so a file named `build` with no extension isn't run:
 
 ```sh
@@ -107,7 +107,7 @@ echo "console.log('hello')" | ende run -
 When stdin and stderr are both terminals, `ende run -` first prints
 `Reading from stdin (Ctrl-D to finish)` to stderr (on Windows,
 `Ctrl-Z, then Enter, to finish`), so it doesn't look stuck while it waits for
-you to type the program (Ende NEXT_RELEASE+). `-q` hides the line.
+you to type the program (Ende 2026.12.01+). `-q` hides the line.
 
 ## Terminate run
 

@@ -84,11 +84,11 @@ below for more information on each subcommand.
 ## Getting help
 
 `ende --help` lists the commands, the global options, the environment variables
-Ende reads and its exit codes (Ende NEXT_RELEASE+). `ende <command> --help` (or
-`ende help <command>`) shows a command's examples (Ende NEXT_RELEASE+), usage
+Ende reads and its exit codes (Ende 2026.12.01+). `ende <command> --help` (or
+`ende help <command>`) shows a command's examples (Ende 2026.12.01+), usage
 and options.
 
-Two help contexts show more (Ende NEXT_RELEASE+):
+Two help contexts show more (Ende 2026.12.01+):
 
 - `--help=unstable` also lists the `--unstable-*` flags.
 - `--help=full` lists every flag, including ones the normal help leaves out.
@@ -103,7 +103,7 @@ Any other context is a usage error.
 
 `ende <file>` is short for `ende run <file>`. A word counts as a file only if it
 has an extension, a `/` (or `\` on Windows), or a URL scheme. Any other word
-is a command, and an unknown one is an error (Ende NEXT_RELEASE+):
+is a command, and an unknown one is an error (Ende 2026.12.01+):
 
 ```sh
 $ ende format
@@ -118,7 +118,7 @@ for running a file with no extension.
 
 ## Exit codes
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Usage errors exit with code 2. They used to exit with code 1.
 
@@ -135,7 +135,7 @@ unchanged.
 
 ## Color
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Ende no longer colors its output in pipes, and `--no-color` and
 > `ENDE_NO_COLOR` are new.
@@ -158,7 +158,7 @@ questions as plain lines.
 ## Output for scripts
 
 Commands that print a report can print it in a form other programs can read
-(Ende NEXT_RELEASE+):
+(Ende 2026.12.01+):
 
 - `--json` prints one JSON document on stdout, with a `version` field. It's on
   [`check`](/runtime/reference/cli/check/),

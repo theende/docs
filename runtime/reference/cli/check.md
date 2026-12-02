@@ -70,7 +70,7 @@ ende check --check-js main.js
 ## Output for scripts
 
 `--json` prints every diagnostic of the type check as one JSON document on
-stdout, with a `version` field (Ende NEXT_RELEASE+). The progress lines and the
+stdout, with a `version` field (Ende 2026.12.01+). The progress lines and the
 final error still go to stderr, and the exit code is 1 when there are type
 errors, as without `--json`:
 

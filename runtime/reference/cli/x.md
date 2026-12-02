@@ -50,7 +50,7 @@ error: Use 'ende run' to run a local file directly, 'ende x' is intended for run
 
 When the export to run has a different name than the package, name the package
 with `--package`. `-p` still works for `--package` for now, with a warning, and
-will stop working in a later release (Ende NEXT_RELEASE+).
+will stop working in a later release (Ende 2026.12.01+).
 
 ## How it works
 
@@ -60,7 +60,7 @@ added to your project's [`ende.json`](/runtime/fundamentals/configuration/).
 
 ## Approving the install
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Without a terminal to ask on, `ende x` now refuses to install a package unless
 > `--yes` is given. It used to install it with only a warning.

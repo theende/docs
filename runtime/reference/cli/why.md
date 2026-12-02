@@ -58,7 +58,7 @@ one package is clearly attributable to that package.
 | --------- | -------------------------------------------------------------------------------------- |
 | `0`       | The package was found in the resolved tree — at least one dependency path was printed. |
 | `1`       | The package is not in the resolved tree.                                               |
-| `2`       | A usage error: no package was given, or it has an `npm:` prefix (Ende NEXT_RELEASE+).  |
+| `2`       | A usage error: no package was given, or it has an `npm:` prefix (Ende 2026.12.01+).    |
 
 The non-zero exit is the easy way to gate CI on a package _not_ being pulled in.
 For example, to assert that `@acme/legacy` never enters your tree:
@@ -72,7 +72,7 @@ For example, to assert that `@acme/legacy` never enters your tree:
 
 `--plain` prints one dependency path per line, with no color: the package
 (`jsr:<name>@<version>`), a tab, then the path to it from a direct dependency
-(Ende NEXT_RELEASE+):
+(Ende 2026.12.01+):
 
 ```sh
 $ ende why --plain @std/encoding
@@ -82,7 +82,7 @@ jsr:@std/encoding@1.0.10	jsr:@oak/oak@17.2.0 > jsr:@oak/commons@1.0.1 > jsr:@std
 ```
 
 `--json` prints the same paths as one JSON document with a `version` field
-(Ende NEXT_RELEASE+). Each entry of `packages` is a version of the package you
+(Ende 2026.12.01+). Each entry of `packages` is a version of the package you
 asked about, with its `kind`, `name` and `resolved` version, and:
 
 - `specifiers`: when it's a direct dependency, the specifiers that resolve to

@@ -46,7 +46,7 @@ environment variables, as fallbacks for projects coming from Deno. They print a
 deprecation warning, and the `ende.*` names take precedence when both exist. A
 `deno.json` or `deno.jsonc` in the same folder as an `ende.json` or `ende.jsonc`
 is never read. Ende says so, and the `DENO_*` variables that name folders, such
-as `DENO_DIR`, aren't read at all (Ende NEXT_RELEASE+). See
+as `DENO_DIR`, aren't read at all (Ende 2026.12.01+). See
 [Coming from Deno](/runtime/getting_started/coming_from_deno/#folder-variables-arent-read).
 
 ## What you can configure
@@ -68,7 +68,7 @@ including:
 - [Permissions](/runtime/reference/ende_json/#permissions)
 - [Extensions](/runtime/reference/ende_json/#extensions) and
   [`isolate` rules](/runtime/reference/ende_json/#isolate), which run code in a
-  sandbox of its own (Ende NEXT_RELEASE+)
+  sandbox of its own (Ende 2026.12.01+)
 - [Compile options](/runtime/reference/ende_json/#compile-config)
 - [Minimum dependency age](/runtime/reference/ende_json/#minimum-dependency-age)
 

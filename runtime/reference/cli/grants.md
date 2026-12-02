@@ -7,7 +7,7 @@ openGraphTitle: "ende grants"
 description: "Show which dependencies run sandboxed and what each may do"
 ---
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > `ende grants` is new in this release.
 

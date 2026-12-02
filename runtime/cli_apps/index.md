@@ -75,7 +75,7 @@ To decide whether to color what you print, read
 when stdout isn't a terminal, when `TERM` is `dumb`, or when the user turned
 color off with `NO_COLOR`, `ENDE_NO_COLOR`, `--no-color` or `FORCE_COLOR=0`. Any
 `FORCE_COLOR` other than `0` makes it `false`, unless `--no-color` or
-`ENDE_NO_COLOR` is set (Ende NEXT_RELEASE+). `console.log` and `console.error` already
+`ENDE_NO_COLOR` is set (Ende 2026.12.01+). `console.log` and `console.error` already
 follow the same rules for stdout and stderr. See
 [Colored output](/runtime/reference/env_variables/#colored-output).
 
@@ -159,7 +159,7 @@ like missing arguments.
 
 Ende itself follows that convention. Your program's own code, from
 `Ende.exit()` or `Ende.exitCode`, passes through unchanged. Otherwise Ende exits
-with one of these (Ende NEXT_RELEASE+), listed in the
+with one of these (Ende 2026.12.01+), listed in the
 [CLI reference](/runtime/reference/cli/#exit-codes):
 
 | Code  | Meaning                                                                  |
@@ -196,7 +196,7 @@ Once you listen for SIGINT, Ctrl-C no longer stops the program by itself, so
 keep the listener that exits.
 
 Ende's own `ende cache`, `ende compile` and `ende install` handle Ctrl-C too:
-they print `Cancelled.` and exit with code `130` (Ende NEXT_RELEASE+).
+they print `Cancelled.` and exit with code `130` (Ende 2026.12.01+).
 
 ## Compile to a single executable
 

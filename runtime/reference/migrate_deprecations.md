@@ -28,7 +28,7 @@ next time they're used.
 
 ## Moved short flags
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Each short flag now means one thing across commands.
 

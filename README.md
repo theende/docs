@@ -56,7 +56,7 @@ marker is the callout's title, followed by a `>` line:
 > Use `ende check` instead.
 ```
 
-A code block's file name goes in its fence: `` ```json title="ende.json" ``.
+A code block's file name goes in its fence: ` ```json title="ende.json" `.
 
 Left navigation for the different doc sections are configured in the `_data.ts`
 files in their respective content directories.

@@ -4,7 +4,7 @@ title: "Extensions"
 description: "Run a plugin in a sandbox of its own: declare it in ende.json with the permissions it gets, import it with extension:, approve changes in ende.lock, and know what an extension can't do."
 ---
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Extensions are new in this release.
 

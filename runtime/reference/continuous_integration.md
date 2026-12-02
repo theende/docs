@@ -170,7 +170,7 @@ tokens file and `localStorage` data, stay where they are (see
 [Config and data locations](/runtime/getting_started/installation/#config-and-data-locations)).
 The cache directory also holds the `locks` folder that lets commands running at
 the same time take turns on `ende.json` and `ende.lock`. Restoring it with the
-cache is harmless (Ende NEXT_RELEASE+).
+cache is harmless (Ende 2026.12.01+).
 
 If Ende can't create its locks there, for example in a cache directory shared
 between jobs and mounted read-only, it still writes `ende.lock`, without the
@@ -184,7 +184,7 @@ to. See
 Ende waits up to 30 seconds to connect and 60 seconds for each piece of data
 when it downloads modules and packages, then fails with an error that names the
 URL. On a slow or busy runner, raise both limits with `ENDE_HTTP_TIMEOUT`
-(Ende NEXT_RELEASE+):
+(Ende 2026.12.01+):
 
 ```yaml
 env:

@@ -228,7 +228,7 @@ Cross-compiling from one OS to another requires:
 - The Ende runtime library for the target. Downloaded automatically from
   `https://dl.ende.sh/release/v<version>/`, matching your local Ende version,
   and checked against the SHA-256 sums embedded in Ende releases
-  (Ende NEXT_RELEASE+; see
+  (Ende 2026.12.01+; see
   [Runtime archive checks](/runtime/reference/cli/compile/#runtime-archive-checks)).
 - The right backend archive for the target. Downloaded automatically from the
   [laufey](https://github.com/littledivy/laufey) project's GitHub releases, at

@@ -109,7 +109,7 @@ print the directory currently in use.
 
 ### Config and data locations
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > The config and data folders are new in this release. Earlier releases kept
 > `localStorage` data in the cache directory. Ende moves it to the data folder

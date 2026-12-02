@@ -43,7 +43,7 @@ can pass the `--compatible` flag.
 ### Output for scripts
 
 `--json` and `--plain` print the same list in a form other programs can read
-(Ende NEXT_RELEASE+). Neither can be combined with `--update`.
+(Ende 2026.12.01+). Neither can be combined with `--update`.
 
 `--json` prints one JSON document on stdout, with a `version` field:
 

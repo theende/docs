@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-01
 title: "ende publish"
 oldUrl: /runtime/manual/tools/publish/
 command: publish
@@ -83,7 +83,7 @@ import { add } from "./lib/add.js";
 Run in a terminal with no token, `ende publish` authenticates interactively.
 On GitHub Actions it can publish without a token, using OIDC, when
 the job has the `id-token: write` permission. Anywhere else, such as another CI
-system, give it a token (Ende NEXT_RELEASE+):
+system, give it a token (Ende 2026.12.01+):
 
 - `--token-file <PATH>` reads the token from a file. On Linux and macOS, Ende
   warns when other users can read that file; make it private with
@@ -116,7 +116,7 @@ The `JSR_URL` environment variable points `ende publish` at another registry.
 `ende publish` then prints a `Registry:` line that names it. It refuses to
 publish to a registry whose URL isn't `https`, so a token is never sent in the
 clear. Plain `http` is allowed only for this machine (`localhost` or a loopback
-address). A dry run sends nothing, so it isn't refused (Ende NEXT_RELEASE+).
+address). A dry run sends nothing, so it isn't refused (Ende 2026.12.01+).
 
 ```sh
 $ JSR_URL=http://example.com/ ENDE_PUBLISH_TOKEN=... ende publish
@@ -152,7 +152,7 @@ ende publish --check=all
 ```
 
 Perform a dry run to simulate publishing (`-n` is short for `--dry-run`,
-Ende NEXT_RELEASE+).
+Ende 2026.12.01+).
 
 ```sh
 ende publish --dry-run

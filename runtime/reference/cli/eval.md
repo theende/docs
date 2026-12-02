@@ -19,7 +19,7 @@ ende eval --deny-write=./data "Ende.writeTextFileSync('data/out.txt', 'x')"
 # error: Uncaught (in promise) NotCapable: Requires write access to "data/out.txt", run again with the --allow-write flag
 ```
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Earlier releases accepted `--deny-read`, `--deny-write` and the other
 > `--deny-*` flags on `ende eval` but ignored them.

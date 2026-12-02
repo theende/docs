@@ -4,7 +4,7 @@ title: "Per-package permissions"
 description: "Run a dependency in a sandbox of its own with only the permissions you grant it in ende.json: isolate rules, what crosses the boundary, approval in ende.lock, and the limits of the sandbox."
 ---
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > Per-package permissions (the `isolate` key) are new in this release.
 

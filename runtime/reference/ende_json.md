@@ -316,7 +316,7 @@ Ende uses lockfile by default, you can disable it with following configuration:
 [Extensions](#extensions) and [`isolate`](#isolate) rules need the lockfile,
 which records what each one was approved to run with. While either is declared,
 `"lock": false` is an error; `--no-lock` on the command line runs them unpinned,
-with a warning (Ende NEXT_RELEASE+).
+with a warning (Ende 2026.12.01+).
 
 ### Merge conflicts
 
@@ -775,12 +775,12 @@ If you're ok with this risk, then this feature will be useful for you.
 While [extensions](#extensions) are declared, the app can't write its root
 `ende.json`, its lockfile or its vendor folder, even with `--allow-write` or
 `-A`, and no extension or sandbox may write a config file or lockfile anywhere
-(Ende NEXT_RELEASE+). A subprocess started with `--allow-run` isn't bound by
+(Ende 2026.12.01+). A subprocess started with `--allow-run` isn't bound by
 this.
 
 ## Extensions
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > The `extensions` field is new in this release.
 
@@ -850,7 +850,7 @@ turned off (see [Lockfile](#lockfile)).
 
 ## Isolate
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.01
 >
 > The `isolate` field is new in this release.
 
@@ -1071,6 +1071,6 @@ configuration is read from
 forms.
 
 These proxies aren't used for requests to this machine: `localhost`, names under
-it and loopback addresses (Ende NEXT_RELEASE+). See
+it and loopback addresses (Ende 2026.12.01+). See
 [Proxies](/runtime/reference/env_variables/#proxies) in the environment
 variables reference.

@@ -35,7 +35,7 @@ If either check fails, the install does not proceed.
 `ende ci` never approves a change to an
 [extension](/runtime/fundamentals/extensions/) or an
 [`isolate` rule](/runtime/fundamentals/sandboxed_dependencies/) (Ende
-NEXT_RELEASE+). It never writes the lockfile, so it can't record an approval,
+2026.12.01+). It never writes the lockfile, so it can't record an approval,
 and it doesn't take `--yes`. A change it finds is printed, then refused with the
 command to run locally:
 
@@ -116,7 +116,7 @@ Run `ende install` locally and commit the resulting `ende.lock`.
 
 When `ende.lock` is missing, `ende ci` fails as soon as there is anything to
 record, and says the lockfile is missing rather than out of date (Ende
-NEXT_RELEASE+):
+2026.12.01+):
 
 ```sh
 $ ende ci
@@ -127,7 +127,7 @@ If `ende.json` sets `lock.frozen`, plain `ende install` is frozen too, so the
 error says to run `ende install --frozen=false` instead.
 
 Ende keeps a lockfile only beside an `ende.json`, and `ende ci` fails without
-one too (Ende NEXT_RELEASE+):
+one too (Ende 2026.12.01+):
 
 ```sh
 $ ende ci
@@ -135,7 +135,7 @@ error: ende.lock doesn't exist, and `ende ci` requires one, which Ende keeps onl
 ```
 
 `"lock": false` in `ende.json` turns the lockfile off, which `ende ci` refuses
-(Ende NEXT_RELEASE+):
+(Ende 2026.12.01+):
 
 ```sh
 $ ende ci
