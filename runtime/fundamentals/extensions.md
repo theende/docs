@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-02
 title: "Extensions"
 description: "Run a plugin in a sandbox of its own: declare it in ende.json with the permissions it gets, import it with extension:, approve changes in ende.lock, and know what an extension can't do."
 ---
@@ -235,6 +235,21 @@ permission flags don't apply to an extension, and neither does a
 [permission broker](/runtime/fundamentals/security/#permission-broker) can deny
 an extension's request, but it can't allow more than the extension's own
 permissions.
+
+A `write` grant has limits too. Outside its own folder, an extension never
+creates or writes a file whose name Ende could load as code (a `.ts`, `.js`,
+`.json`, `.wasm` or native library name), and never makes a file executable: a
+later run could load that file with the app's permissions. Store data under
+another name, such as `notes.jsonl` rather than `notes.json`:
+
+```sh
+$ ende run main.ts
+error: Uncaught (in promise) NotCapable: @demo/notes: Requires write access to "./data/notes.json", which is a file Ende could load as code (by its extension), and no sandbox or extension may write code outside its own folder: it could run with the app's permissions on a later run
+```
+
+Config files and lockfiles are refused the same way. See
+[What a sandbox can't write](/runtime/fundamentals/sandboxed_dependencies/#what-a-sandbox-cant-write)
+for the full list, which applies to extensions too.
 
 ## Approving changes
 
