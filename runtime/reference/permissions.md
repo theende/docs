@@ -190,13 +190,32 @@ Renaming or removing a directory moves or deletes everything inside it, so both
 need write access to the whole directory. A `--deny-write` rule for any path
 inside it denies the operation. With `--allow-write --deny-write=data/d/secret`,
 `Ende.rename("data/d", "data/d2")` throws
-`NotCapable: Requires write access to "data/d"`, while renaming a file elsewhere
-in `data/d` still works. `Ende.rename` also needs read access to the old path.
+`NotCapable: Requires write access to "data/d" and everything inside it, but a path inside it is denied`,
+while renaming a file elsewhere in `data/d` still works.
+
+A rename also needs read access to everything inside the old path (Ende
+NEXT_RELEASE+), or it would move denied files to a path you can read. A
+`--deny-read` or `--ignore-read` rule for any path inside a directory denies
+renaming it. With `--allow-read --allow-write --deny-read=data/d/secret`, the
+same call throws
+`NotCapable: Requires read access to "data/d" and everything inside it, but a path inside it is denied`.
+
+`Ende.copyFile` copies only files. A source that isn't a regular file, such as a
+directory, throws a `TypeError` on every platform (Ende NEXT_RELEASE+).
 
 > [!NOTE] Ende 2026.12.01
 >
 > `Ende.rename` used to check only the old path itself, so renaming a directory
 > could move a denied path out from under its rule. Upstream Deno still does.
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases checked read access only for the old path itself, so
+> renaming a directory with read and write access to it moved the
+> `--deny-read` paths inside it somewhere readable. On macOS, `Ende.copyFile`
+> could copy a whole directory, denied files included. The refusal for a
+> `--deny-write` path inside the directory also ended in "run again with the
+> --allow-write flag", although the flag was usually set already.
 
 Some APIs in Ende are implemented using file system operations under the hood,
 even though they do not provide direct read/write access to specific files.
@@ -395,7 +414,8 @@ A root never gives the code that opened it more access than it already has:
   write access:
   `NotCapable: Ende.Root.writeFile() needs a root opened with { write: true }; pass it to Ende.openRoot()`.
 - Renaming a directory under a root needs write access to everything inside it,
-  as with [`Ende.rename`](#file-system-access).
+  and read access too (Ende NEXT_RELEASE+), as with
+  [`Ende.rename`](#file-system-access).
 
 A name that would resolve outside the root throws `Ende.errors.PathEscape`, a
 separate error from `NotCapable`:

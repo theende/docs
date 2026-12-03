@@ -203,7 +203,10 @@ that relied on them fails with `NotCapable` or a load error:
   [Symbolic links](/runtime/reference/permissions/#symbolic-links).
 - **Renaming a directory needs write access to all of it.** `Ende.rename` on a
   directory is denied when a `--deny-write` rule covers anything inside it, as
-  a recursive `Ende.remove` already was. See
+  a recursive `Ende.remove` already was. It needs read access to all of it too
+  (Ende NEXT_RELEASE+), so a `--deny-read` or `--ignore-read` rule inside it
+  also denies the rename. `Ende.copyFile` refuses a directory with a
+  `TypeError`. See
   [File system access](/runtime/reference/permissions/#file-system-access).
 - **`ende eval` honors deny flags.** It still allows everything by default, but
   `--deny-read`, `--deny-write` and the other `--deny-*` flags now apply. See
