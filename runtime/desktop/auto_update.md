@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-03
 title: "Auto-update"
 description: "Ship binary-diff updates to ende desktop apps with Ende.autoUpdate(): bsdiff patches, manifest polling, automatic rollback on failed launch."
 ---
@@ -23,7 +23,7 @@ patches instead of full binary downloads, with rollback baked into the launcher.
 
 ## Prerequisites
 
-Two pieces of configuration are required:
+Two pieces of configuration are required, and a third is strongly recommended:
 
 1. A `version` in your `ende.json`:
    ```jsonc
@@ -37,8 +37,16 @@ Two pieces of configuration are required:
      }
    }
    ```
+3. A `desktop.release.publicKey` in your `ende.json` (Ende NEXT_RELEASE+), the
+   key your update manifests are signed with. See
+   [Signed manifests](#signed-manifests).
 
-Both are baked into the compiled binary. The version is exposed at runtime as
+All three are baked into the compiled binary. When `publicKey` is set, `version`
+must be ChronVer (`YYYY.MM.DD[.N]`) or semver, and `ende desktop` fails the
+build otherwise. When `baseUrl` is set without `publicKey`, `ende desktop` warns
+that the app will install unsigned updates (Ende NEXT_RELEASE+).
+
+The version is exposed at runtime as
 [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/):
 
 ```ts
@@ -81,13 +89,13 @@ Or pass a URL string for a single one-shot check on startup:
 Ende.autoUpdate("https://releases.example.com/my-app");
 ```
 
-| Option          | Type                        | Notes                                                                                                         |
-| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `url`           | `string`                    | Required if no `desktop.release.baseUrl` is set in `ende.json`.                                               |
-| `interval`      | `number` (milliseconds)     | Poll interval. If omitted, only a single check is performed.                                                  |
-| `onUpdateReady` | `(version: string) => void` | Called once a patch is applied and staged for next launch.                                                    |
-| `onRollback`    | `(reason: string) => void`  | Called shortly after this call if the previous launch failed.                                                 |
-| `publicKey`     | `string`                    | Base64 Ed25519 public key. When set, the manifest must be signed (see [Signed manifests](#signed-manifests)). |
+| Option          | Type                        | Notes                                                                                                                                          |
+| --------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `url`           | `string`                    | Required if no `desktop.release.baseUrl` is set in `ende.json`. With a key built in, any URL other than `baseUrl` throws (Ende NEXT_RELEASE+). |
+| `interval`      | `number` (milliseconds)     | Poll interval. If omitted, only a single check is performed.                                                                                   |
+| `onUpdateReady` | `(version: string) => void` | Called once a patch is applied and staged for next launch.                                                                                     |
+| `onRollback`    | `(reason: string) => void`  | Called shortly after this call if the previous launch failed.                                                                                  |
+| `publicKey`     | `string`                    | Deprecated (Ende NEXT_RELEASE+): set `desktop.release.publicKey` instead. See [Signed manifests](#signed-manifests).                           |
 
 ## Manifest format
 
@@ -131,9 +139,23 @@ endpoint.
 
 ### Signed manifests
 
-For tamper protection beyond TLS, sign the manifest with an Ed25519 key and pass
-the public key to [`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/). When a
-`publicKey` is configured, the manifest must be an envelope:
+For tamper protection beyond TLS, sign the manifest with an Ed25519 key and set
+the public key as `desktop.release.publicKey` in `ende.json`: standard padded
+base64 of the 32-byte key, next to `baseUrl`, which it requires.
+
+```jsonc
+{
+  "version": "2026.12.02",
+  "desktop": {
+    "release": {
+      "baseUrl": "https://releases.example.com/my-app",
+      "publicKey": "<base64-encoded 32-byte Ed25519 public key>"
+    }
+  }
+}
+```
+
+The key is built into the app. The manifest must then be an envelope:
 
 ```json
 {
@@ -143,30 +165,69 @@ the public key to [`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/). When a
 ```
 
 The runtime verifies `signature` over the exact bytes of the `signed` string
-using your `publicKey`, then parses `signed` as the trusted manifest. To avoid
-depending on a canonical-JSON implementation, the real manifest is embedded
-verbatim as the `signed` string and only its contents are trusted.
+with the built-in key, then reads the patch hashes from `signed` as the trusted
+manifest. To avoid depending on a canonical-JSON implementation, the real
+manifest is embedded verbatim as the `signed` string and only its contents are
+trusted. An unsigned manifest, or one whose signature doesn't verify, is
+rejected.
+
+With a key built in, an update is staged only if its manifest is signed with
+that key and offers a newer version than the running app (see
+[Versions](#versions)), whatever the app's code passes to
+[`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/). The signature is checked in
+the runtime's Rust code, not in JavaScript, so code in the app can't skip it.
+`Ende.autoUpdate()` also refuses a `url` or `publicKey` different from the ones
+in `ende.json`: it throws. Passing the same key only logs a deprecation warning,
+so call it without one:
 
 ```ts
-Ende.autoUpdate({
-  url: "https://releases.example.com/my-app",
-  publicKey: "<base64-encoded 32-byte Ed25519 public key>"
-});
+Ende.autoUpdate({ interval: 60 * 60 * 1000 });
 ```
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `desktop.release.publicKey` is new, and the `publicKey` option of
+> `Ende.autoUpdate()` is deprecated. Without a key in `ende.json`, the option
+> works as before: when it's set, the manifest must be signed with it. It only
+> protects against a tampered manifest, though, not against code in the app
+> that calls `autoUpdate` with its own URL and key.
+
+### Versions
+
+The runtime compares the manifest's `version` with the running app's. Both are
+ordered when both are ChronVer (`YYYY.MM.DD[.N]`, by date) or both are semver
+(by precedence):
+
+- A manifest for the same version does nothing.
+- A manifest for an older version is refused, so a replayed old manifest can't
+  downgrade the app (Ende NEXT_RELEASE+).
+- With a key built in, a manifest whose version the app can't order against its
+  own is refused too: one in the other scheme, or in neither. Without a key, an
+  update the app can't order is applied as before.
+
+A version is ChronVer only with a two-digit month and day: `2026.12.1` isn't
+ChronVer and is read as semver. Keep one spelling for every release of an app.
+If a release switches spellings, apps built with a key can't order its versions
+against theirs and refuse every update from it, so those users are stranded.
 
 ## Update flow
 
 1. **Fetch manifest.** `GET <url>/latest.json`. On a non-2xx response, the check
-   silently returns and waits for the next interval.
+   silently returns and waits for the next interval. Redirects are refused, and
+   the runtime fetches with its own internal `fetch`, not the global one, which
+   the app's code can replace (Ende NEXT_RELEASE+).
 2. **Compare versions.** If `manifest.version === Ende.desktopVersion`, nothing
-   to do.
+   to do. Older versions are refused (see [Versions](#versions)).
 3. **Look up a patch.** `manifest.patches[Ende.desktopVersion]` →
    `{ name, sha256, targetSha256 }`.
 4. **Download the patch.** `GET <url>/<name>`. The whole patch is buffered into
    memory; for typical bsdiff outputs (a few MB) this is fine.
-5. **Verify and apply.** The runtime checks the downloaded bytes against the
-   manifest's `sha256` and refuses to continue on a mismatch, then applies the
-   binary diff to the app's runtime dylib using the
+5. **Verify and apply.** When updates must be signed, the runtime verifies the
+   manifest's signature in Rust, after the download and before anything is
+   staged, and takes the patch hashes from the verified manifest (Ende
+   NEXT_RELEASE+). It checks the downloaded bytes against the manifest's
+   `sha256` and refuses to continue on a mismatch, then applies the binary diff
+   to the app's runtime dylib using the
    [`qbsdiff`](https://crates.io/crates/qbsdiff) crate. The patched bytes must
    hash to `targetSha256`. A library that was rolled back before (see below)
    isn't staged again, even though its patch has been downloaded.
@@ -261,6 +322,10 @@ Ende.autoUpdate({
 });
 ```
 
+With a key built in, the URL can't be chosen at runtime: build each
+architecture with its own `desktop.release.baseUrl` instead (Ende
+NEXT_RELEASE+).
+
 ## Where updates can apply
 
 Updates rewrite the app's own library file in place, so they only apply where
@@ -280,10 +345,17 @@ that copy can update.
 
 - **Sign your manifests.** TLS plus the required per-patch `sha256` already stop
   a tampered patch from being applied, but anyone able to serve from your URL
-  could still push a validly-hashed malicious patch. For defense in depth, sign
-  the manifest with an Ed25519 key and configure `publicKey` (see
+  could still push a validly-hashed malicious patch. Sign the manifest with an
+  Ed25519 key and set `desktop.release.publicKey` (see
   [Signed manifests](#signed-manifests)). Keep the private key off the release
   host.
+- **Use one key per app.** With a key shared across apps, one app's signed
+  patch can be served to another.
+- **Rotate a key with a signed update.** Ship the new key in an update signed
+  with the old one. If that update fails its trial launch, the app rolls back to
+  the old build and its old key (see
+  [Rollback on failed launch](#rollback-on-failed-launch)), so keep signing with
+  the old key until the new build is confirmed.
 - **Test patches against a real install.** A patch that applies cleanly but
   produces a non-bootable binary triggers rollback, but only after a failed
   launch, so your users see a brief startup failure once. Run the patched binary

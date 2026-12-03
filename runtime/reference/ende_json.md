@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-03
 title: "Configuration file (ende.json)"
 description: "Reference for every ende.json field: dependencies and import maps, tasks, lint and fmt, lockfile, TypeScript compiler options, unstable flags, include/exclude, exports, permissions, extensions, isolate, compile, desktop, and proxies."
 oldUrl:
@@ -970,25 +970,26 @@ field in depth.
 }
 ```
 
-| Field                                | Type                          | Description                                                                                                                                              |
-| ------------------------------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app.name`                           | string                        | The application name.                                                                                                                                    |
-| `app.identifier`                     | string                        | Reverse-DNS identifier, such as `com.example.myapp`. Keys the app's origin and storage; defaults to `sh.ende.desktop.<name>`, derived from the app name. |
-| `app.icons.macos`                    | string or array               | An `.icns` or `.png` file, or PNG files at specific sizes (`[{ "path": "icon-512.png", "size": 512 }]`).                                                 |
-| `app.icons.windows`                  | string or array               | An `.ico` file, or PNG files at specific sizes.                                                                                                          |
-| `app.icons.linux`                    | string or array               | A `.png` file, or PNG files at specific sizes (the largest is used).                                                                                     |
-| `app.deepLinks`                      | string array                  | Custom URL schemes the app registers with the OS, without `://`.                                                                                         |
-| `backend`                            | `"webview"`, `"cef"`, `"raw"` | The rendering backend. Default `"webview"`.                                                                                                              |
-| `output.macos`, `.windows`, `.linux` | string                        | Output path per OS; the extension picks the format (`.app`, `.dmg`, `.msi`, `.AppImage`, `.deb`, `.rpm`).                                                |
-| `initialWindow.width`, `.height`     | integer                       | Size of the window the app starts with, 1 to 65535. Default `800` × `600`.                                                                               |
-| `initialWindow.frameless`            | boolean                       | Remove the title bar and window chrome. Default `false`.                                                                                                 |
-| `initialWindow.noActivate`           | boolean                       | Floating, non-activating panel. Default `false`.                                                                                                         |
-| `initialWindow.transparentTitlebar`  | boolean                       | Transparent title bar. Default `false`.                                                                                                                  |
-| `initialWindow.transparent`          | boolean                       | Transparent window background (macOS and Linux with `webview`). Default `false`.                                                                         |
-| `initialWindow.showOnFirstLoad`      | boolean                       | Show the window once its first page has loaded. Default `true`.                                                                                          |
-| `macos.codesignIdentity`             | string                        | Identity passed to `codesign --sign`, or `"-"` for an ad-hoc signature. Without it, builds on macOS are signed ad hoc.                                   |
-| `release.baseUrl`                    | string                        | Base URL of the [auto-update](/runtime/desktop/auto_update/) release server; must be `https://`.                                                         |
-| `errorReporting.url`                 | string                        | An `https://` URL [error reports](/runtime/desktop/error_reporting/) are posted to, or a `file://` URL of a local file they're appended to.              |
+| Field                                | Type                          | Description                                                                                                                                                     |
+| ------------------------------------ | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app.name`                           | string                        | The application name.                                                                                                                                           |
+| `app.identifier`                     | string                        | Reverse-DNS identifier, such as `com.example.myapp`. Keys the app's origin and storage; defaults to `sh.ende.desktop.<name>`, derived from the app name.        |
+| `app.icons.macos`                    | string or array               | An `.icns` or `.png` file, or PNG files at specific sizes (`[{ "path": "icon-512.png", "size": 512 }]`).                                                        |
+| `app.icons.windows`                  | string or array               | An `.ico` file, or PNG files at specific sizes.                                                                                                                 |
+| `app.icons.linux`                    | string or array               | A `.png` file, or PNG files at specific sizes (the largest is used).                                                                                            |
+| `app.deepLinks`                      | string array                  | Custom URL schemes the app registers with the OS, without `://`.                                                                                                |
+| `backend`                            | `"webview"`, `"cef"`, `"raw"` | The rendering backend. Default `"webview"`.                                                                                                                     |
+| `output.macos`, `.windows`, `.linux` | string                        | Output path per OS; the extension picks the format (`.app`, `.dmg`, `.msi`, `.AppImage`, `.deb`, `.rpm`).                                                       |
+| `initialWindow.width`, `.height`     | integer                       | Size of the window the app starts with, 1 to 65535. Default `800` × `600`.                                                                                      |
+| `initialWindow.frameless`            | boolean                       | Remove the title bar and window chrome. Default `false`.                                                                                                        |
+| `initialWindow.noActivate`           | boolean                       | Floating, non-activating panel. Default `false`.                                                                                                                |
+| `initialWindow.transparentTitlebar`  | boolean                       | Transparent title bar. Default `false`.                                                                                                                         |
+| `initialWindow.transparent`          | boolean                       | Transparent window background (macOS and Linux with `webview`). Default `false`.                                                                                |
+| `initialWindow.showOnFirstLoad`      | boolean                       | Show the window once its first page has loaded. Default `true`.                                                                                                 |
+| `macos.codesignIdentity`             | string                        | Identity passed to `codesign --sign`, or `"-"` for an ad-hoc signature. Without it, builds on macOS are signed ad hoc.                                          |
+| `release.baseUrl`                    | string                        | Base URL of the [auto-update](/runtime/desktop/auto_update/) release server; must be `https://`.                                                                |
+| `release.publicKey`                  | string                        | Base64 Ed25519 public key update manifests must be [signed](/runtime/desktop/auto_update/#signed-manifests) with; needs `release.baseUrl` (Ende NEXT_RELEASE+). |
+| `errorReporting.url`                 | string                        | An `https://` URL [error reports](/runtime/desktop/error_reporting/) are posted to, or a `file://` URL of a local file they're appended to.                     |
 
 The `initialWindow` section was added in Ende 2026.11.10. Each section must be
 an object, and unknown keys are errors. The top-level `version` field is the

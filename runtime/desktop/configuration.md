@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-03
 title: "Configuration"
 description: "Configure ende desktop in ende.json: app metadata and identifier, icons, deep-link URL schemes, backend selection, output paths, the initial window, error reporting, and the auto-update server."
 ---
@@ -285,8 +285,31 @@ patch flow.
 ```
 
 This is the **only** server URL the runtime polls automatically.
-[`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/) defaults to this URL, but
-can override it per call.
+[`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/) defaults to this URL, and
+can override it per call unless [`release.publicKey`](#releasepublickey) is
+set. Without `publicKey`, `ende desktop` warns that the app will install
+unsigned updates (Ende NEXT_RELEASE+).
+
+### `release.publicKey`
+
+The Ed25519 public key update manifests must be signed with, as standard padded
+base64 of the 32-byte key (Ende NEXT_RELEASE+). It's built into the app, and an
+update is then staged only if its manifest is signed with this key and offers a
+newer version than the running app. `Ende.autoUpdate()` throws when it's passed
+a `url` or `publicKey` different from the ones set here. See
+[Signed manifests](/runtime/desktop/auto_update/#signed-manifests).
+
+```jsonc
+"release": {
+  "baseUrl": "https://releases.example.com/my-app",
+  "publicKey": "<base64-encoded 32-byte Ed25519 public key>"
+}
+```
+
+It requires `release.baseUrl`, and a top-level `version` that is ChronVer
+(`YYYY.MM.DD[.N]`) or semver, so the app can refuse older updates. Use one key
+per app: with a key shared across apps, one app's signed patch can be served to
+another.
 
 ## `errorReporting`
 
@@ -361,6 +384,10 @@ error that names the key:
   `invalid "initialWindow.width"`).
 - `app.identifier` must be a valid host (see [`app.identifier`](#appidentifier)).
 - `app.deepLinks` entries must be valid, non-reserved URL schemes.
+- `release.publicKey` must decode to a 32-byte Ed25519 public key
+  (`invalid "release.publicKey"`), and needs `release.baseUrl`
+  (`"release.publicKey" needs "release.baseUrl"`). With it set, the top-level
+  `version` must be ChronVer or semver (Ende NEXT_RELEASE+).
 
 A missing icon file is reported as a warning, and the app is built without that
 icon.
