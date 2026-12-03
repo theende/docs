@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-03
 title: "File system events"
 description: "Tutorial on monitoring file system changes with Ende. Learn how to watch directories for file modifications, handle change events, and understand platform-specific behaviors across Linux, macOS, and Windows."
 url: /examples/file_system_events_tutorial/
@@ -34,6 +34,11 @@ ende run --allow-read watcher.ts
 
 Now try adding, removing and modifying files in the same directory as
 `watcher.ts`.
+
+Events only name paths the program may read (Ende NEXT_RELEASE+). Run it with
+`--allow-read --deny-read=./secret` and changes inside `secret` aren't reported.
+See
+[Watching the file system](/runtime/reference/permissions/#watching-the-file-system).
 
 Note that the exact ordering of the events can vary between operating systems.
 This feature uses different syscalls depending on the platform:

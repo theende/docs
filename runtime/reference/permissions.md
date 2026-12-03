@@ -379,6 +379,28 @@ A [compiled binary](/runtime/reference/cli/compile/) or desktop app shows lines
 from the files embedded in it. A file on disk needs the read access the binary
 was compiled with.
 
+### Watching the file system
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases reported every path under a watched folder, so a recursive
+> watch on a parent folder showed the names of the files in a denied folder
+> inside it, and when they changed. Upstream Deno still does.
+
+[`Ende.watchFs`](https://docs.ende.sh/api/ende/~/Ende.watchFs) reports a path
+only if the program may read it. A path under a `--deny-read` or `--ignore-read`
+rule, or whose read access the program revoked with `Ende.permissions.revoke`,
+is left out of an event's `paths`, and an event with no paths left isn't
+reported. A rename that moves a file out of a denied folder names only where it
+went.
+
+With `--allow-read=. --deny-read=./data/secret`, a recursive watch on `data`
+reports changes in `data/public` but nothing from `data/secret`.
+
+Revoking read access to a folder also revokes a broader grant that holds it. If
+the program was run with `--allow-read=.` and revokes `data/secret`, the watch
+stops reporting the rest of `.` too, except paths with a grant of their own.
+
 ### Symbolic links
 
 When reading or writing through a symbolic link, Ende checks permissions based
