@@ -344,6 +344,41 @@ ende run --allow-read=../shared main.ts
 
 A remote module can't import local files at all, as before.
 
+### Source lines in error messages
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases read any local file a source map named, with no permission,
+> to show a line of it under an uncaught error. A map could print a line of a
+> file such as `~/.ssh/config` to stderr. Upstream Deno still does.
+
+An uncaught error shows the line of source it points at. A source map can point
+it at another file, so Ende reads a file a source map names, or a separate
+`.map` file, only if the program could read it itself: with read access for
+that path, or, under `ende run`, inside the project folder. Modules the program
+loaded are always shown. Extensions and sandboxed dependencies don't get the
+project folder: they need read access. Ende never prompts for this.
+
+Otherwise the stack trace still points at the original file and position, but
+the line is left out:
+
+```text
+error: Uncaught (in promise) Error: boom
+    at file:///work/repo/src/main.ts:2:1
+```
+
+When the `.map` file itself can't be read, the trace points at the file that
+ran.
+
+If you [transpile](/runtime/reference/cli/transpile/#source-maps) into `dist/`
+with separate source maps that point at `../src`, and run `dist/main.js`, keep
+an `ende.json` in the folder that holds both, so the sources are in the project
+folder, or grant `--allow-read` for them.
+
+A [compiled binary](/runtime/reference/cli/compile/) or desktop app shows lines
+from the files embedded in it. A file on disk needs the read access the binary
+was compiled with.
+
 ### Symbolic links
 
 When reading or writing through a symbolic link, Ende checks permissions based

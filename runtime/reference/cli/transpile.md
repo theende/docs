@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-03
 title: "ende transpile"
 command: transpile
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -83,6 +83,13 @@ Pass `--source-map` with one of:
 ```sh
 ende transpile main.ts -o dist/main.js --source-map separate
 ```
+
+An uncaught error in the output shows the line from your original source only
+if the program could read it (Ende NEXT_RELEASE+): keep an `ende.json` in the
+folder that holds `dist/` and the sources, or grant `--allow-read` for them.
+Otherwise the stack trace points at the original file and position without the
+line. See
+[Source lines in error messages](/runtime/reference/permissions/#source-lines-in-error-messages).
 
 ### Type declarations
 

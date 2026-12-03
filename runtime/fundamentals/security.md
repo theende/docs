@@ -120,6 +120,11 @@ try {
 }
 ```
 
+Error messages don't widen access either. An uncaught error shows a line of
+another file that a source map names only if the program could read that file
+(Ende NEXT_RELEASE+). See
+[Source lines in error messages](/runtime/reference/permissions/#source-lines-in-error-messages).
+
 When stdin and stderr are both terminals and you have not passed a flag, Ende
 pauses and asks instead of failing, so you can grant access interactively as it
 is requested:

@@ -230,6 +230,13 @@ that relied on them fails with `NotCapable` or a load error:
   (`.ts`, `.tsx`, `.mts`, `.js`, `.jsx` or `.mjs`). `jsr:` and `https:` plugins
   still work. See [Permissions](/runtime/reference/lint_plugins/#permissions) in
   the lint plugins guide.
+- **Errors show source lines only from files the program may read** (Ende
+  NEXT_RELEASE+). Deno reads any local file a source map names to show a line
+  of it under an uncaught error. Ende reads it only with read access, or from
+  inside the project folder, and otherwise leaves the line out of the stack
+  trace. Running transpiled code from `dist/` with maps that point at `../src`?
+  Put an `ende.json` in the folder that holds both. See
+  [Source lines in error messages](/runtime/reference/permissions/#source-lines-in-error-messages).
 
 Ende is also stricter about where credentials and local traffic go:
 
