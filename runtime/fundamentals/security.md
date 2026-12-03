@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-03
 title: "Security and permissions"
 description: "A guide to Ende's security model: secure-by-default execution, the permission sandbox, evaluating and executing untrusted code, and the permission broker. See the Permissions reference for the flags."
 ---
@@ -57,18 +57,21 @@ the key principles of Ende's security model:
 - **The initial static module graph can import modules without restrictions**:
   All modules that are imported in the initial static module graph (local files,
   jsr packages, and remote URLs) are loaded by the runtime without consulting
-  the permission system. No `--allow-read` is required to load local files, and
-  no `--allow-net` is required to fetch remote modules. The static graph
-  includes static `import` statements and `import()` calls whose specifier is a
-  string literal: anything that can be resolved without running code. This
-  exemption applies only to loading. Once code runs, anything it does still goes
-  through the permission system, and `import()` calls with non-literal
-  specifiers (e.g. `import(someVariable)`) are checked against `--allow-read` /
-  `--allow-import` at runtime. Extensions and sandboxed dependencies are
-  exceptions (Ende 2026.12.01+): an extension's static graph may read local
-  files only from its own folder, and a sandboxed dependency needs its own read
-  permission for local files outside its folder. See
-  [the Permissions reference](/runtime/reference/permissions/#file-system-access).
+  the permission system. No `--allow-read` is required to load local files in
+  the project folder, and no `--allow-net` is required to fetch remote modules.
+  The static graph includes static `import` statements and `import()` calls
+  whose specifier is a string literal: anything that can be resolved without
+  running code. This exemption applies only to loading. Once code runs, anything
+  it does still goes through the permission system, and `import()` calls with
+  non-literal specifiers (e.g. `import(someVariable)`) are checked against
+  `--allow-read` / `--allow-import` at runtime. Extensions and sandboxed
+  dependencies are exceptions (Ende 2026.12.01+): an extension's static graph
+  may read local files only from its own folder, and a sandboxed dependency
+  needs its own read permission for local files outside its folder. The app's
+  own graph has limits too (Ende NEXT_RELEASE+): a local file outside the
+  project folder, code or data, loads only with `--allow-read` for its path, and
+  a `--deny-read=<path>` rule refuses every import of that path. See
+  [the Permissions reference](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
 
 These key principles are designed to provide an environment where a user can
 execute code with minimal risk of harm to the host machine or network. The

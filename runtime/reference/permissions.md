@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-03
 title: "Permissions"
 description: "Reference for Ende's permission system: how the runtime sandbox works and how to grant or deny file system, network, environment, system, subprocess, FFI, and import access with the --allow and --deny flags."
 oldUrl:
@@ -219,7 +219,15 @@ explicit permissions, and sometimes is allowed by default:
   `import` statements and dynamic `import()` calls where the argument is a
   string literal that points to a specific file or a directory of files. The
   full list of files that are in this list can be printed using
-  `ende info <entrypoint>`.
+  `ende info <entrypoint>`. This covers only files inside the project folder:
+  importing a local file from outside it needs read access (Ende
+  NEXT_RELEASE+). See
+  [Imports from outside the project folder](#imports-from-outside-the-project-folder).
+- A `--deny-read=<path>` rule refuses every import of that path, static or
+  dynamic, code or data (Ende NEXT_RELEASE+). So do `--ignore-read=<path>` and
+  a refused prompt for the path. A bare `--deny-read`, with no path, doesn't
+  block imports from inside the project folder, code or data. Imports from
+  outside it are refused, since they need read access.
 - Files that are dynamically imported in a way that can not be statically
   analyzed require runtime read permissions.
 - A Web Worker's script is loaded as if it were a dynamic import, so a worker
@@ -254,6 +262,65 @@ When fetching modules from the network, or when transpiling code from TypeScript
 to JavaScript, Ende uses the file system as a cache. This means that file system
 resources like storage space can be consumed by Ende even if the user has not
 explicitly granted read/write permissions.
+
+### Imports from outside the project folder
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases loaded any local file in the static module graph without
+> flags, wherever it was. Imported as text, bytes or JSON, that hands the
+> program the whole file. Upstream Deno still does.
+
+Any import of a local file outside the project folder needs read access for
+that path: code or data (JavaScript, TypeScript, Wasm, JSON, text, bytes or
+CSS), static or dynamic. Ende checks it before reading the file:
+
+```text
+error: Requires read access to "/work/repo/shared/util.ts", which is imported from outside the project folder "/work/repo/app". Run again with --allow-read=/work/repo/shared/util.ts, or put an ende.json in a folder that holds both
+    at file:///work/repo/app/main.ts:1:24
+```
+
+The message says `is imported as text` (or `as JSON`, `as bytes`) for data.
+The hint about `ende.json` is left out when the only folder that holds both is
+one that can't be a project folder.
+
+The project folder is:
+
+- the folder of the root `ende.json`, when it holds the entry point;
+- otherwise, the entry point's folder. The entry point is the main module for
+  `ende run`, `ende serve`, `ende compile` and `ende desktop`, and the current
+  folder for `ende eval`, `ende repl`, code read from stdin, `ende test` and
+  `ende bench`.
+
+Workspace members and `links` inside the project folder count as part of it.
+`links` and import map paths outside it don't widen it. Paths are compared with
+symlinks resolved, so a symlink inside the project folder that points outside
+it is outside. `/`, the home folder and any folder that holds the home folder
+never count: with one of them as the project folder, every local import other
+than the entry point needs `--allow-read`.
+
+Files named on the command line are entry points and need no flag wherever they
+are: the main module, `--preload` files, and the files passed to `ende test` or
+`ende bench`. Their own imports are checked as usual. Files the config adds
+through `test.include` or `bench.include` from outside the project folder need
+`--allow-read`.
+
+Commands that read code without running it don't check these imports:
+`ende check`, `ende cache`, `ende info`, `ende doc`, `ende lint`,
+`ende publish` and `ende vendor`.
+[`ende compile`](/runtime/reference/cli/compile/#imports-from-outside-the-project-folder)
+and `ende desktop` embed a file from outside the project folder only when the
+`--allow-read` they're given covers it.
+
+In a monorepo where an app imports a shared folder next to it, put an
+`ende.json` in the folder that holds both, or grant `--allow-read` for the
+shared folder:
+
+```sh
+ende run --allow-read=../shared main.ts
+```
+
+A remote module can't import local files at all, as before.
 
 ### Symbolic links
 

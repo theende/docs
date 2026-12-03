@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-03
 title: "Workspaces and monorepos"
 description: "A guide to managing workspaces and monorepos in Ende. Learn about workspace configuration, package management, dependency resolution, and how to structure multi-package projects effectively."
 oldUrl: /runtime/manual/basics/workspaces
@@ -236,6 +236,13 @@ When `project-a/mod.ts` imports from `"@scope/project-b"`, Ende:
 3. Finds `project-b` in the workspace array
 4. Verifies `project-b/ende.json` exists and has matching package name
 5. Resolves the import using `project-b`'s exports
+
+When you run code in a member, the root `ende.json` holds it, so the workspace
+root is the project folder and imports from other members need no
+`--allow-read`. A folder added with `links` from outside the root isn't part of
+the project folder, so imports from it need `--allow-read` (Ende
+NEXT_RELEASE+). See
+[Imports from outside the project folder](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
 
 ### Important note for containerization
 

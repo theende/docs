@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-03
 title: "Modules"
 description: "Learn how Ende's ECMAScript module system works: importing local and third-party modules, import attributes, import maps, and supported import types such as Wasm and data URLs."
 oldUrl:
@@ -79,6 +79,12 @@ module graph and loads without extra permissions. One whose specifier is
 computed at runtime is checked against the permission system when it runs: local
 paths need `--allow-read` and remote URLs need `--allow-import`. See
 [Security](/runtime/fundamentals/security/) for details.
+
+Either way, importing a local file from outside the project folder needs
+`--allow-read` for its path (Ende NEXT_RELEASE+). The project folder is the
+folder of your `ende.json` when it holds the main module, and otherwise the main
+module's folder. See
+[Imports from outside the project folder](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
 
 ## Import metadata
 
@@ -181,6 +187,13 @@ Static imports and dynamic imports with a statically analyzable specifier are
 loaded as part of the module graph and need no permission. Only a dynamic import
 whose specifier can't be analyzed, such as `import(base + "styles.css")`, reads
 the file at runtime and therefore requires read permission (`--allow-read`).
+
+Two rules apply to every import type, code or data (Ende NEXT_RELEASE+). A
+file from outside the project folder needs `--allow-read` for its path, and a
+`--deny-read=<path>` rule refuses any import of that path. So
+`ende run --deny-read=./secrets main.ts` can't load `./secrets/key.txt` with
+`with { type: "text" }`, and a text import of `../notes.txt` needs
+`--allow-read=../notes.txt`.
 
 Ende implements the small slice of the `CSSStyleSheet` interface that browser
 module graphs rely on:

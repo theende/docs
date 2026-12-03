@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-03
 title: Coming from Deno
 description: "Move a Deno project to Ende: what keeps working, what to rename, how to replace npm and Node imports, and which Deno features Ende removed."
 ---
@@ -212,6 +212,14 @@ that relied on them fails with `NotCapable` or a load error:
   `http:` or `https:` can redirect only to another `http:` or `https:` URL, also
   when the redirect comes from the cache. See
   [Importing from the Web](/runtime/reference/permissions/#importing-from-the-web).
+- **Imports from outside the project folder need read access** (Ende
+  NEXT_RELEASE+). Deno loads any local file in the static module graph without
+  flags. In Ende, importing a file from outside the folder of your `ende.json`
+  (or the main module's folder), code or data, needs `--allow-read` for it, and
+  a `--deny-read=<path>` rule refuses every import of that path. In a monorepo,
+  put an `ende.json` in the folder that holds both, or grant `--allow-read` for
+  the shared folder. See
+  [Imports from outside the project folder](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
 
 Ende is also stricter about where credentials and local traffic go:
 

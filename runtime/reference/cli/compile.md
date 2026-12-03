@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-03
 title: "ende compile"
 oldUrl:
   - /runtime/manual/tools/compile/
@@ -259,6 +259,31 @@ To include non-statically analyzable dynamic imports, specify an
 ```sh
 ende compile --include calc.ts --include better_calc.ts main.ts
 ```
+
+## Imports from outside the project folder
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases embedded every local file in the module graph.
+
+A local file imported from outside the
+[project folder](/runtime/reference/permissions/#imports-from-outside-the-project-folder),
+code or data, is embedded only when the `--allow-read` you compile with covers
+it, as `ende run` would need. Otherwise compiling fails:
+
+```console
+$ ende compile app/main.ts
+error: Requires read access to "/work/repo/outside/secret.txt", which is imported as text from outside the project folder "/work/repo/app". Run again with --allow-read=/work/repo/outside/secret.txt, or put an ende.json in a folder that holds both
+    at file:///work/repo/app/main.ts:2:21
+```
+
+```sh
+ende compile --allow-read=outside app/main.ts
+```
+
+The entry point and the files you pass to `--include` are embedded either way.
+Embedded files load without flags when the binary runs.
+[`ende desktop`](/runtime/reference/cli/desktop/) embeds files the same way.
 
 ## Including Data Files or Directories
 

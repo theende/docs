@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-03
 title: "Dependency management"
 description: "Use Ende as your package manager for JSR: install, add, update and inspect dependencies, manage the lockfile, and override packages."
 oldUrl:
@@ -221,6 +221,10 @@ Key points:
   workspace will be included.
 - This feature is only respected in the workspace root. Using `links` elsewhere
   will trigger warnings.
+- A linked folder outside the project folder, like `../some-package-or-workspace`
+  here, doesn't become part of it: running code that imports from it needs
+  `--allow-read` for that folder (Ende NEXT_RELEASE+). See
+  [Imports from outside the project folder](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
 
 Limitations:
 
