@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-03
 title: "Lint Plugins"
 description: "Guide to creating and using custom lint plugins in Ende. Learn how to write custom lint rules, use selectors for AST matching, implement fixes, and test your plugins using Ende's lint plugin API."
 ---
@@ -81,6 +81,53 @@ const plugin: Ende.lint.Plugin = {
 };
 export default plugin;
 ```
+
+## Permissions
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases ran lint plugins with read and environment access, and
+> loaded local plugins and their imports from anywhere. Upstream Deno still
+> does.
+
+Lint plugins run with no permissions, in `ende lint` and in the language server:
+no read, write, env, net, run, sys or ffi access, and they can't create workers.
+A plugin gets the name and source text of the file being linted from the linter
+(`context.filename` and `context.sourceCode`), and nothing else. A call such as
+`Ende.readTextFile()` or `Ende.env.get()` in a plugin fails with `NotCapable`.
+
+`ende lint` runs the plugins that a project's `ende.json` names, so linting a
+checkout you don't trust, such as a pull request in CI, runs its code. Without
+permissions, a plugin can't read your files or environment variables and print
+them in its diagnostics.
+
+A local plugin must be inside the project folder: the folder of the root
+`ende.json` when it holds the folder you lint from, otherwise that folder.
+`ende lint` refuses a plugin outside it before loading it:
+
+```console
+$ ende lint
+error: Lint plugin "/work/shared/plugin.ts" is outside the project folder "/work/repo". Lint plugins have no read access, so they load only from the project folder: move the plugin into it, or use a jsr: or https: plugin.
+```
+
+`jsr:` and `https:` plugins still work. The CLI downloads them, but the plugin
+itself has no network access.
+
+A plugin can import local files only as code, by extension: `.ts`, `.tsx`,
+`.mts`, `.js`, `.jsx` or `.mjs`, and inside the project folder. Ende refuses
+other local imports before reading the file: text, bytes, JSON and CSS imports,
+and files with no extension or another one, such as `.git/config` or `.env`:
+
+```console
+error: Lint plugins can't import local files as data, nor as code unless the extension says so: "/work/repo/credentials" isn't a .ts, .tsx, .mts, .js, .jsx or .mjs file. Lint plugins have no read access; they get the file's text and AST from the linter.
+    at file:///work/repo/my-plugin.ts:1:8
+```
+
+> [!WARNING]
+> A plugin can still import the project's own code files, and it sees the text
+> of every file it lints. Don't keep secrets in code files inside the project,
+> such as a gitignored `config.local.js`: a plugin could print them in its
+> diagnostics, which end up in CI logs.
 
 ## Using selectors to match nodes
 
@@ -294,6 +341,10 @@ Ende.test("my-plugin", () => {
 > available in the `ende test` and `ende bench` subcommands.
 >
 > Trying to use it with any other subcommand will throw an error.
+>
+> The plugin runs with the test's permissions there, not with none as in
+> `ende lint`, so a plugin that reads files can pass its tests and still fail
+> when linting.
 
 Consult [the API reference](/api/ende/) for more information on
 [`Ende.lint.runPlugin`](/api/ende/~/Ende.lint.runPlugin/) and

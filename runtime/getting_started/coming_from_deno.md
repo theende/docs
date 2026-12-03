@@ -220,6 +220,13 @@ that relied on them fails with `NotCapable` or a load error:
   put an `ende.json` in the folder that holds both, or grant `--allow-read` for
   the shared folder. See
   [Imports from outside the project folder](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
+- **Lint plugins run with no permissions** (Ende NEXT_RELEASE+). Deno runs them
+  with read and env access. In Ende, a plugin gets only the name and text of the
+  file being linted, in `ende lint` and in the language server. A local plugin
+  must be inside the project folder, and it can import local files only as code
+  (`.ts`, `.tsx`, `.mts`, `.js`, `.jsx` or `.mjs`). `jsr:` and `https:` plugins
+  still work. See [Permissions](/runtime/reference/lint_plugins/#permissions) in
+  the lint plugins guide.
 
 Ende is also stricter about where credentials and local traffic go:
 

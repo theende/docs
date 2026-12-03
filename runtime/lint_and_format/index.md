@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-03
 title: "Linting and formatting"
 description: "A guide to Ende's built-in code quality tools. Learn how to use ende lint and ende fmt commands, configure rules, integrate with CI/CD pipelines, and maintain consistent code style across your projects."
 oldUrl:
@@ -79,6 +79,9 @@ directive forms.
 The linter can be configured in a
 [`ende.json`](/runtime/reference/ende_json/#linting) file. You can specify
 custom rules, plugins, and settings to tailor the linting process to your needs.
+[Lint plugins](/runtime/reference/lint_plugins/) run with no permissions (Ende
+NEXT_RELEASE+), so linting a checkout you don't trust can't leak your files or
+environment.
 
 ### Linting rules
 

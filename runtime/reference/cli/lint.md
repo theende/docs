@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-03
 title: "ende lint"
 oldUrl:
   - /runtime/tools/linter/
@@ -126,6 +126,10 @@ ende lint --ignore=dist/,build/
 
 You can extend the linter with custom rules using
 [lint plugins](/runtime/reference/lint_plugins/).
+
+Plugins run with no permissions (Ende NEXT_RELEASE+): they get the name and text
+of the file being linted and nothing else. A local plugin must be inside the
+project folder. See [Permissions](/runtime/reference/lint_plugins/#permissions).
 
 ## Ignore directives
 

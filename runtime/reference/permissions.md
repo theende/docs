@@ -307,7 +307,10 @@ through `test.include` or `bench.include` from outside the project folder need
 
 Commands that read code without running it don't check these imports:
 `ende check`, `ende cache`, `ende info`, `ende doc`, `ende lint`,
-`ende publish` and `ende vendor`.
+`ende publish` and `ende vendor`. Lint plugins, which `ende lint` does run, have
+no read access at all and load local code only from the project folder. See
+[Permissions](/runtime/reference/lint_plugins/#permissions) in the lint plugins
+guide.
 [`ende compile`](/runtime/reference/cli/compile/#imports-from-outside-the-project-folder)
 and `ende desktop` embed a file from outside the project folder only when the
 `--allow-read` they're given covers it.
