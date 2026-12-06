@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-03
+last_modified: 2026-12-06
 title: "Security and permissions"
 description: "A guide to Ende's security model: secure-by-default execution, the permission sandbox, evaluating and executing untrusted code, and the permission broker. See the Permissions reference for the flags."
 ---
@@ -127,6 +127,10 @@ another file that a source map names only if the program could read that file
 Neither do file system events: `Ende.watchFs` leaves out paths the program may
 not read (Ende NEXT_RELEASE+). See
 [Watching the file system](/runtime/reference/permissions/#watching-the-file-system).
+Nor does a path that changes while a call uses it: a file system call or an
+import acts only on the file or folder its check approved, and a path that keeps
+changing is refused (Ende NEXT_RELEASE+). See
+[Paths that change during a call](/runtime/reference/permissions/#paths-that-change-during-a-call).
 
 When stdin and stderr are both terminals and you have not passed a flag, Ende
 pauses and asks instead of failing, so you can grant access interactively as it

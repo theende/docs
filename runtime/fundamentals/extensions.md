@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-02
+last_modified: 2026-12-06
 title: "Extensions"
 description: "Run a plugin in a sandbox of its own: declare it in ende.json with the permissions it gets, import it with extension:, approve changes in ende.lock, and know what an extension can't do."
 ---
@@ -249,7 +249,11 @@ error: Uncaught (in promise) NotCapable: @demo/notes: Requires write access to "
 
 Config files and lockfiles are refused the same way. See
 [What a sandbox can't write](/runtime/fundamentals/sandboxed_dependencies/#what-a-sandbox-cant-write)
-for the full list, which applies to extensions too.
+for the full list, which applies to extensions too. So do the rules for
+[grants and symlinks](/runtime/fundamentals/sandboxed_dependencies/#grants-and-symlinks)
+and for
+[moving links and folders](/runtime/fundamentals/sandboxed_dependencies/#moving-links-and-folders)
+(Ende NEXT_RELEASE+).
 
 ## Approving changes
 

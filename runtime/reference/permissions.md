@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-03
+last_modified: 2026-12-06
 title: "Permissions"
 description: "Reference for Ende's permission system: how the runtime sandbox works and how to grant or deny file system, network, environment, system, subprocess, FFI, and import access with the --allow and --deny flags."
 oldUrl:
@@ -247,6 +247,12 @@ explicit permissions, and sometimes is allowed by default:
   a refused prompt for the path. A bare `--deny-read`, with no path, doesn't
   block imports from inside the project folder, code or data. Imports from
   outside it are refused, since they need read access.
+- Imports follow the [special file rules](#symbolic-links) of `Ende.readFile`
+  (Ende NEXT_RELEASE+): importing `/dev/stdin` or a Linux `/proc` file needs
+  `-A`, and a link to `/proc/self/environ` needs `--allow-env`. On Windows an
+  import must be a file on a disk, not a pipe or a device, even under `-A`. An
+  import reads the file its check approved, as other file system calls do (see
+  [Paths that change during a call](#paths-that-change-during-a-call)).
 - Files that are dynamically imported in a way that can not be statically
   analyzed require runtime read permissions.
 - A Web Worker's script is loaded as if it were a dynamic import, so a worker
@@ -408,21 +414,48 @@ on the symlink's location, not the target it points to. This means if you have
 `--allow-read=/app`, you can read through a symlink at `/app/link` even if it
 points to a file outside `/app`.
 
+Allow rules, such as `--allow-read`, `--allow-write` and the grants in
+`ende.json`, match the path as written: a grant isn't resolved through
+symlinks. Granting a symlink lets the program use that path, and read or write
+through it, but doesn't grant its target by the target's own path. With `link` pointing to
+`../outside/secret.txt`, `--allow-read=link` lets the program read `link`, but
+not the file by its own path:
+
+```sh
+$ ende run --allow-read=link main.ts   # main.ts reads ../outside/secret.txt
+error: Uncaught (in promise) NotCapable: Requires read access to "../outside/secret.txt", run again with the --allow-read flag
+```
+
+Sandboxed dependencies and extensions are stricter: their grants must also hold
+the path with symlinks resolved. See
+[Grants and symlinks](/runtime/fundamentals/sandboxed_dependencies/#grants-and-symlinks).
+
 Deny rules are matched both ways: as written, and with symlinks resolved on both
 the rule and the path being accessed (Ende 2026.12.01+). Given a symlink
 `link` that points to `real`, `--deny-read=link` also denies reading
 `real/secret.txt`, and `--deny-read=real` also denies reading
 `link/secret.txt`. The same holds for `--deny-write` and for deny rules in
-`ende.json`. Allow rules are still matched only as written.
+`ende.json`.
 
 ```sh
 $ ende run --allow-read --deny-read=link main.ts   # main.ts reads real/secret.txt
 error: Uncaught (in promise) NotCapable: Requires read access to "real/secret.txt", run again with the --allow-read flag
 ```
 
+A deny or ignore rule also keeps covering where its path led when the program
+started (Ende NEXT_RELEASE+). Deleting or re-pointing `link` while the program
+runs doesn't lift `--deny-read=link` from `real`.
+
 This also covers symlinks you didn't create. On macOS, `/var` and `/tmp` are
 symlinks into `/private`, so a rule written with one spelling now holds for a
 path written with the other.
+
+A symlink itself is judged by where it lives, not where it points (Ende
+NEXT_RELEASE+). With `--deny-read=real`, `Ende.lstat` and `Ende.readLink` of a
+link elsewhere that points into `real` still work, and `Ende.remove`,
+`Ende.rename` and `Ende.link` of such a link act on the link alone. A link that
+lives in a denied folder is denied however it is reached, and a deny rule naming
+a link covers it through any other path to its folder.
 
 However, Ende prevents privilege escalation through symlinks. If a symlink
 resolves to a sensitive system path, additional permissions are required:
@@ -437,12 +470,60 @@ resolves to a sensitive system path, additional permissions are required:
 
 Creating symlinks with [`Ende.symlink()`](/api/ende/~/Ende.symlink/) requires
 both `--allow-read` and `--allow-write` with full access (not path-specific),
-because symlinks can point to arbitrary locations.
+because symlinks can point to arbitrary locations. The new link's own path is
+checked too (Ende NEXT_RELEASE+), so `--deny-write=d` refuses creating a link
+inside `d`.
 
 > **Note**: Symlinks that already exist on the filesystem can be read through
 > using the permissions for the symlink's location. The full read/write
 > permission requirement only applies to _creating_ new symlinks with
 > [`Ende.symlink()`](/api/ende/~/Ende.symlink/).
+
+### Paths that change during a call
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> New in this release.
+
+A file system call acts only on the file or folder its permission check
+approved. Ende resolves the path once, checks it, opens it without following any
+symlink on the way, and confirms that what it opened is where the check said.
+Calls that create, remove, rename, link or change an entry act on its name
+inside the parent folder, opened and confirmed the same way. This covers reads
+and writes (`Ende.open`, `readFile`, `writeFile` and their variants), `stat`,
+`lstat`, `readLink`, `readDir`, `realPath`, `chdir`, `mkdir`, `makeTempFile`,
+`makeTempDir`, `remove`, `rename`, `link`, `symlink`, `truncate`, `chmod`,
+`chown`, `utime`, `copyFile`, `fetch` of `file:` URLs, TLS certificate files and
+local imports.
+
+If the path changed between the check and the call, Ende checks where it leads
+now, with the same rules, and tries once more. If it changes again, the call
+fails:
+
+```text
+NotCapable: the path changed while it was being opened: readfile 'data/report.txt'
+```
+
+When every permission is granted and no deny or ignore rule is set (`-A` alone),
+Ende skips these extra steps.
+
+Platform notes:
+
+- **Linux**: Ende opens paths with `openat2` (Linux 5.6+). Where it is missing
+  or blocked, Ende confirms each open through `/proc/self/fd`; without `/proc`
+  either, paths are used by name, as in earlier releases. On a case-insensitive
+  volume, a path written in another case than the name on disk is checked again
+  with the name on disk.
+- **macOS**: a path written as `/System/Volumes/Data/Users/...` is checked again
+  as `/Users/...`, where the opened file says it is, so a grant written only in
+  the `/System/Volumes/Data` form refuses it.
+- **Windows**: with scoped permissions, `mkdir`, `rename` and `link` refuse a
+  new name Windows takes for a device (`NUL`, `CON`, `COM1`), and `copyFile`
+  keeps named streams such as `Zone.Identifier` and refuses a file encrypted
+  with EFS.
+- **File systems without `ftruncate`**, such as some FUSE and network mounts: a
+  write that truncates a file fails, since Ende truncates it only after the open
+  is confirmed.
 
 ### Roots
 

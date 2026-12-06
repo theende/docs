@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-03
+last_modified: 2026-12-06
 title: Coming from Deno
 description: "Move a Deno project to Ende: what keeps working, what to rename, how to replace npm and Node imports, and which Deno features Ende removed."
 ---
@@ -199,7 +199,9 @@ that relied on them fails with `NotCapable` or a load error:
 - **Deny rules hold through symlinks.** A `--deny-read` or `--deny-write` rule
   also matches with symlinks resolved, on the rule and on the path. If `link`
   points to `real`, `--deny-read=link` denies `real/secret.txt` too. On macOS
-  that includes `/tmp` and `/var`, which are symlinks into `/private`. See
+  that includes `/tmp` and `/var`, which are symlinks into `/private`. The rule
+  keeps covering `real` when `link` is deleted or re-pointed (Ende
+  NEXT_RELEASE+). See
   [Symbolic links](/runtime/reference/permissions/#symbolic-links).
 - **Renaming a directory needs write access to all of it.** `Ende.rename` on a
   directory is denied when a `--deny-write` rule covers anything inside it, as

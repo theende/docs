@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-06
 title: "Per-package permissions"
 description: "Run a dependency in a sandbox of its own with only the permissions you grant it in ende.json: isolate rules, what crosses the boundary, approval in ende.lock, and the limits of the sandbox."
 ---
@@ -218,6 +218,27 @@ error: Uncaught (in promise) NotCapable: ./vendor/csv/: Requires read access to 
 A [permission broker](/runtime/fundamentals/security/#permission-broker) can
 deny a sandbox's request, but its "allow" never widens a sandbox.
 
+### Grants and symlinks
+
+The app's grants match a path as written
+([Symbolic links](/runtime/reference/permissions/#symbolic-links)). A sandbox's
+grant must also hold the path with symlinks resolved, on the grant and on the
+path. A link inside `./data` that points outside it gives the sandbox nothing.
+When the app re-points a link that a grant names, the sandbox follows it.
+
+A grant whose path goes through a symlink whose target contains `..` gives a
+sandbox nothing, and neither does one through a link whose target can't be read
+or through more than 40 links (Ende NEXT_RELEASE+). This is checked each time
+the grant is used, so it also holds when the app re-points a link later. It
+applies to `read` grants too, such as Homebrew's `/opt/homebrew/bin/<tool>`
+(a link to `../Cellar/...`) or a `node_modules/.bin/*` entry. Grant the real
+path instead:
+
+```sh
+$ ende run -A main.ts
+NotCapable: ./vendor/tool/: Requires read access to "/opt/homebrew/bin/tool"; grant it in ende.json under isolate["./vendor/tool/"].permissions.read. Its grant "/opt/homebrew/bin/tool" leads through "/opt/homebrew/bin/tool", a symlink whose target "../Cellar/tool/1.0/bin/tool" climbs with "..", and no sandbox or extension may use a grant that follows such a link
+```
+
 ### Manifests
 
 A package may say what it needs with a manifest in its entry module, the same
@@ -400,6 +421,37 @@ holds a file that starts with `#!` or is executable. Once you remove the grant,
 nothing stops Ende loading what the sandbox left there, and other tools that
 read or run files in it were never guarded. Check what a sandbox wrote before
 you run or move it.
+
+## Moving links and folders
+
+A sandbox can't create symlinks, since `Ende.symlink()` needs unscoped read and
+write access, but it can move ones that exist. A move is judged by what it
+carries (Ende NEXT_RELEASE+). These rules apply to `Ende.rename`, `Ende.link`
+and `Ende.Root.rename`:
+
+- Moving or hard-linking a symlink needs read and write access to where it will
+  lead from its new place. A sandbox granted only `read`, or only `write`, can't
+  move a symlink at all.
+- A symlink that leads to a folder can't be moved or hard-linked, even inside
+  the grants. On Windows, that includes junctions.
+- Moving a folder checks every symlink in it, at any depth, the same way: from
+  where it will lead after the move. A folder holding a link that would lead
+  outside the grants, or to a folder, can't be moved, wherever it would land.
+- On Windows, a link whose target names a share, a device, a drive without a
+  root (`C:x`) or a root without a drive (`\x`) isn't moved or carried, even
+  when it leads inside the grants. Nor is a link whose target Ende can't read,
+  such as a WSL symlink.
+
+```sh
+$ ende run -A main.ts
+NotCapable: ./vendor/tool/: Requires write access to "/Users/me/app/out/archive" to move "/Users/me/app/out/folder" there, but it holds "/Users/me/app/out/folder/notes", a link to "../../elsewhere/notes.txt", which from there would lead where it may not read and write, so no sandbox or extension may move it
+```
+
+A folder move checks again when another move by any sandbox or extension lands
+while it checks the folder, and fails with
+`NotCapable: the path changed while it was being opened` if that happens twice.
+If you start several folder moves at once, such as `Ende.rename` calls awaited
+together, move one folder at a time instead.
 
 ## Approving changes
 
