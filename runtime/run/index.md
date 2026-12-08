@@ -66,9 +66,7 @@ $ ende run main.ts arg1 arg2 arg3
 ```
 
 For anything beyond a flat list, parse the arguments with
-[`parseArgs` from `jsr:@ende/cli`](https://jsr.io/@ende/cli/doc/parse-args/~/parseArgs)
-or
-[`parseArgs` from `node:util`](https://nodejs.org/api/util.html#utilparseargsconfig).
+[`parseArgs` from `jsr:@ende/cli`](https://jsr.io/@ende/cli/doc/parse-args/~/parseArgs).
 
 ### Argument and flag ordering
 

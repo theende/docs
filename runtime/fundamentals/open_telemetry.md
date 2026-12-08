@@ -103,8 +103,6 @@ Ende automatically creates spans for various operations, such as:
 
 - Incoming HTTP requests served with [`Ende.serve`](/api/ende/~/Ende.serve/).
 - Outgoing HTTP requests made with [`fetch`](/api/web/~/fetch/).
-- HTTP/2 traffic over `node:http2`, both client requests and incoming server
-  requests, with trace context propagated across services.
 - [`Ende.cron()`](/api/ende/~/Ende.cron/) job invocations.
 
 #### [`Ende.serve`](/api/ende/~/Ende.serve/)
