@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-09
 title: "Web Platform APIs"
 description: "A guide to the Web Platform APIs available in Ende. Learn about fetch, events, workers, storage, and other web standard APIs, including implementation details and deviations from browser specifications."
 oldUrl:
@@ -842,8 +842,10 @@ const hash = await crypto.subtle.digest("SHA3-256", data);
 console.log(new Uint8Array(hash));
 ```
 
-An `HMAC` key can also use a SHA-3 hash. Pass the algorithm name as the `hash`
-when you generate or import the key:
+SHA-3 also works as the `hash` of `RSASSA-PKCS1-v1_5`, `RSA-PSS`, `RSA-OAEP`,
+`ECDSA`, `HMAC`, `HKDF`, and `PBKDF2` (`RSASSA-PKCS1-v1_5`, `RSA-PSS`, `ECDSA`,
+`HKDF`, and `PBKDF2` since Ende NEXT_RELEASE). Pass the algorithm name as the
+`hash`:
 
 ```ts
 const key = await crypto.subtle.generateKey(
@@ -854,25 +856,35 @@ const key = await crypto.subtle.generateKey(
 const signature = await crypto.subtle.sign("HMAC", key, data);
 ```
 
+JSON Web Keys have no `alg` names for SHA-3 (Ende NEXT_RELEASE+). Exporting an
+RSA key with a SHA-3 hash in the `"jwk"` format rejects with a
+`NotSupportedError`, so export it as `"spki"` or `"pkcs8"` instead. An `HMAC` key
+with a SHA-3 hash exports a JWK without `alg`. Importing a JWK whose `alg` is
+one of the non-standard SHA-3 names Deno uses (`RS3-256`, `PS3-384`,
+`RSA-OAEP3-512`, `HS3-256`, and so on) rejects with a `DataError`; remove `alg`
+and the JWK imports.
+
 ### Extendable-output functions
 
-Ende supports the SHAKE, cSHAKE, TurboSHAKE, and KangarooTwelve
-extendable-output functions (XOFs). Unlike a fixed-size hash, an XOF can produce
-a digest of any length, so `crypto.subtle.digest` requires an `outputLength`
-option giving the output size in bits. `outputLength` must be a positive
-multiple of 8. The supported names are:
+Ende supports the cSHAKE, TurboSHAKE, and KangarooTwelve extendable-output
+functions (XOFs). Unlike a fixed-size hash, an XOF can produce a digest of any
+length, so `crypto.subtle.digest` requires an `outputLength` option giving the
+output size in bits. `outputLength` must be a multiple of 8, and TurboSHAKE and
+KangarooTwelve reject `0`. The supported names are:
 
-- `SHAKE128`, `SHAKE256`
 - `cSHAKE128`, `cSHAKE256`
 - `TurboSHAKE128`, `TurboSHAKE256`
 - `KT128` (also accepted as `KangarooTwelve`) and `KT256`
+
+There is no `SHAKE128` or `SHAKE256` algorithm: `cSHAKE128` and `cSHAKE256`
+without `functionName` or `customization` compute SHAKE128 and SHAKE256.
 
 ```ts
 const data = new TextEncoder().encode("Hello, Ende!");
 
 // 256-bit (32-byte) SHAKE256 digest.
 const digest = await crypto.subtle.digest(
-  { name: "SHAKE256", outputLength: 256 },
+  { name: "cSHAKE256", outputLength: 256 },
   data
 );
 console.log(new Uint8Array(digest).length); // 32
@@ -936,17 +948,22 @@ const mac = await crypto.subtle.sign(params, key, data);
 const valid = await crypto.subtle.verify(params, key, mac, data);
 ```
 
-KMAC keys can be imported and exported in the `"raw"`, `"raw-secret"`, and
-`"jwk"` formats.
+KMAC keys can be imported and exported in the `"raw-secret"` and `"jwk"`
+formats; `"raw"` rejects with a `NotSupportedError` (Ende NEXT_RELEASE+). Ende
+stores KMAC keys as whole bytes, so a `length` that isn't a multiple of 8
+rejects with a `NotSupportedError`, as the draft asks of such implementations.
 
 ### Argon2
 
 `Argon2d`, `Argon2i`, and `Argon2id` are password-hashing key-derivation
-functions. Import the password as a key in the `"raw-secret"` format with the
-`deriveBits` usage, then call `deriveBits`. The parameters are `memory` (memory
-cost in kibibytes), `passes` (iterations), `parallelism` (degree of
-parallelism), and a `nonce` `BufferSource` (the salt). `secretValue` and
-`associatedData` are optional `BufferSource` values:
+functions. Import the password as a non-extractable key in the `"raw-secret"`
+format with the `deriveBits` usage, then call `deriveBits`. The parameters are
+`memory` (memory cost in kibibytes, at least 8 times `parallelism`), `passes`
+(iterations), `parallelism` (degree of parallelism), and a `nonce`
+`BufferSource` (the salt). `secretValue` and `associatedData` are optional
+`BufferSource` values, and `version` is optional too; the only Argon2 version
+is 19 (`0x13`), and any other rejects with an `OperationError` (Ende
+NEXT_RELEASE+). The output length must be a multiple of 8 and at least 32 bits:
 
 ```ts
 const password = new TextEncoder().encode("correct horse battery staple");
@@ -971,6 +988,11 @@ const derived = await crypto.subtle.deriveBits(
 );
 ```
 
+Since Ende NEXT_RELEASE, importing an Argon2 key in the `"raw"` format rejects
+with a `NotSupportedError`, and importing one as extractable rejects with a
+`SyntaxError`, as for `HKDF` and `PBKDF2` keys. `deriveKey` can derive an
+Argon2 key from another key, such as an `X25519` shared secret.
+
 ### ChaCha20-Poly1305
 
 Ende supports the `ChaCha20-Poly1305` authenticated encryption algorithm through
@@ -984,22 +1006,22 @@ const key = await crypto.subtle.generateKey(
 );
 ```
 
-Each `encrypt` and `decrypt` call takes a 12-byte `nonce` and optional
+Each `encrypt` and `decrypt` call takes a 12-byte nonce as `iv`, and optional
 `additionalData` that is authenticated but not encrypted. Use a fresh nonce for
 every message encrypted under the same key:
 
 ```ts
-const nonce = crypto.getRandomValues(new Uint8Array(12));
+const iv = crypto.getRandomValues(new Uint8Array(12));
 const data = new TextEncoder().encode("Hello, Ende!");
 
 const ciphertext = await crypto.subtle.encrypt(
-  { name: "ChaCha20-Poly1305", nonce },
+  { name: "ChaCha20-Poly1305", iv },
   key,
   data
 );
 
 const plaintext = await crypto.subtle.decrypt(
-  { name: "ChaCha20-Poly1305", nonce },
+  { name: "ChaCha20-Poly1305", iv },
   key,
   ciphertext
 );
@@ -1007,6 +1029,71 @@ console.log(new TextDecoder().decode(plaintext)); // "Hello, Ende!"
 ```
 
 The returned ciphertext includes the 16-byte Poly1305 authentication tag.
+ChaCha20-Poly1305 keys can be imported and exported in the `"raw-secret"` and
+`"jwk"` formats.
+
+### AES-OCB
+
+`AES-OCB` is an authenticated encryption mode for AES keys of 128, 192, or 256
+bits. `encrypt` and `decrypt` take a nonce of 6 to 15 bytes as `iv`, optional
+`additionalData`, and an optional `tagLength` of 64, 96, or 128 bits (the
+default). See [Spec deviations](#spec-deviations-2) for why shorter nonces are
+rejected. AES-OCB keys can be imported and exported in the `"raw-secret"` and
+`"jwk"` formats; `"raw"` rejects with a `NotSupportedError` (Ende
+NEXT_RELEASE+):
+
+```ts
+const key = await crypto.subtle.generateKey(
+  { name: "AES-OCB", length: 256 },
+  true,
+  ["encrypt", "decrypt"]
+);
+const iv = crypto.getRandomValues(new Uint8Array(12));
+const ciphertext = await crypto.subtle.encrypt(
+  { name: "AES-OCB", iv },
+  key,
+  new TextEncoder().encode("Hello, Ende!")
+);
+```
+
+### Ed448
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Ed448 is new in this release.
+
+`Ed448` (RFC 8032) is an EdDSA signature scheme on Curve448, from the WICG
+[Secure Curves in the Web Cryptography API](https://wicg.github.io/webcrypto-secure-curves/)
+draft. It works like `Ed25519`, and `sign` and `verify` accept an optional
+`context`, a `BufferSource` of at most 255 bytes that binds the signature to an
+application-specific value. The same `context` must be supplied to both calls,
+and both reject a longer one with an `OperationError`:
+
+```ts
+const { publicKey, privateKey } = await crypto.subtle.generateKey(
+  "Ed448",
+  true,
+  ["sign", "verify"]
+);
+
+const data = new TextEncoder().encode("Hello, Ende!");
+const context = new TextEncoder().encode("v1");
+const signature = await crypto.subtle.sign(
+  { name: "Ed448", context },
+  privateKey,
+  data
+);
+const valid = await crypto.subtle.verify(
+  { name: "Ed448", context },
+  publicKey,
+  signature,
+  data
+);
+console.log(valid); // true
+```
+
+Ed448 keys can be imported and exported in the `"raw"` (also `"raw-public"`),
+`"spki"`, `"pkcs8"`, and `"jwk"` formats. Signatures are 114 bytes.
 
 ### Post-quantum cryptography
 
@@ -1043,10 +1130,10 @@ const valid = await crypto.subtle.verify(
 console.log(valid); // true
 ```
 
-`sign` and `verify` accept an optional `context`, a `BufferSource` of at most
-255 bytes that binds the signature to an application-specific value. The same
-`context` must be supplied to both calls. `sign` rejects a longer `context`
-with an `OperationError`, and `verify` returns `false`:
+`sign` and `verify` accept an optional `context` (Ende NEXT_RELEASE+), a
+`BufferSource` of at most 255 bytes that binds the signature to an
+application-specific value. The same `context` must be supplied to both calls,
+and both reject a longer one with an `OperationError`:
 
 ```ts
 const context = new TextEncoder().encode("v1");
@@ -1058,7 +1145,7 @@ const signature = await crypto.subtle.sign(
 ```
 
 ML-DSA keys can be imported and exported in the `"pkcs8"`, `"spki"`, `"jwk"`,
-`"raw-public"`, `"raw-private"`, and `"raw-seed"` formats.
+`"raw-public"`, and `"raw-seed"` formats.
 
 #### SLH-DSA signatures
 
@@ -1073,7 +1160,9 @@ security level (`128`, `192`, or `256`), and a `s` (small signature) or `f`
   `SLH-DSA-SHAKE-192f`, `SLH-DSA-SHAKE-256s`, `SLH-DSA-SHAKE-256f`
 
 SLH-DSA uses the same `generateKey`, `sign`, and `verify` flow as ML-DSA,
-including the optional `context`:
+including the optional `context`. `sign` rejects a `context` longer than 255
+bytes with an `OperationError`, and `verify` returns `false` for one, as FIPS 205
+specifies:
 
 ```ts
 const { publicKey, privateKey } = await crypto.subtle.generateKey(
@@ -1135,8 +1224,44 @@ const recovered = await crypto.subtle.decapsulateKey(
 
 `encapsulateBits` and `decapsulateBits` are the lower-level variants: they
 return the raw shared secret as an `ArrayBuffer` instead of importing it as a
-`CryptoKey`. A decapsulation (private) key also exposes `getPublicKey()`, which
-returns its matching encapsulation (public) key.
+`CryptoKey`.
+
+`crypto.subtle.getPublicKey(privateKey, keyUsages)` returns the public key that
+matches a private key, such as the encapsulation key of an ML-KEM decapsulation
+key. It works for every asymmetric algorithm, and the private key doesn't need
+to be extractable.
+
+### Spec deviations
+
+These behaviors are Ende-specific, and differ from the Web Cryptography API
+specifications on purpose:
+
+- `crypto.subtle` is always available. Ende has no insecure contexts, so it
+  exists in every program and worker, even with `--location` set to an `http:`
+  URL.
+- `AES-GCM` rejects 32- and 64-bit tags with an `OperationError` (Ende
+  NEXT_RELEASE+). NIST SP 800-38D (section 5.2.1.2 and Appendix C) allows them
+  only under limits on message length and key use that a general-purpose API
+  can't enforce. Tags of 96 to 128 bits work, with an `iv` of any length from 1
+  byte.
+- `AES-CTR` rejects data that would repeat a counter block with an
+  `OperationError` (Ende NEXT_RELEASE+). With a `length` of _n_ counter bits, a
+  call can encrypt or decrypt at most 2<sup>_n_</sup> blocks of 16 bytes; past
+  that the counter wraps around and reuses the keystream (NIST SP 800-38A,
+  Appendix B).
+- `AES-OCB` rejects an `iv` shorter than 6 bytes with an `OperationError`. The
+  draft allows 0 to 15 bytes, but shorter nonces enable an attack
+  ([IACR ePrint 2023/326](https://eprint.iacr.org/2023/326)), and the `ocb3`
+  crate Ende uses refuses them.
+- `Ed448` `verify` returns `false` when the public key or the signature's `R` is
+  a point of mixed order (Ende NEXT_RELEASE+), as it does for small-order
+  points. The Secure Curves draft only rejects small-order points.
+- RSA keys can be at most 16384 bits, the limit browsers use (Ende
+  NEXT_RELEASE+). `importKey` rejects a larger key with a `DataError`, and
+  `generateKey` rejects a larger `modulusLength` with an `OperationError`.
+- `importKey` rejects an RSA public key whose public exponent _e_ is 1, even,
+  or 2<sup>33</sup> or more with a `DataError` (Ende NEXT_RELEASE+), as it
+  already did for private keys.
 
 ## createImageBitmap
 

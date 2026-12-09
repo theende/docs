@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-06
+last_modified: 2026-12-09
 title: Coming from Deno
 description: "Move a Deno project to Ende: what keeps working, what to rename, how to replace npm and Node imports, and which Deno features Ende removed."
 ---
@@ -251,6 +251,38 @@ Ende is also stricter about where credentials and local traffic go:
   `HTTPS_PROXY` and `ALL_PROXY` don't apply to `localhost`, names under it or
   loopback addresses, as in browsers. See
   [Proxies](/runtime/reference/env_variables/#proxies).
+
+Web Crypto and the global object follow the web specs more closely (Ende
+NEXT_RELEASE+), which can break code written for Deno:
+
+- **SHA-3 keys have no JWK `alg` names.** Deno exports and imports the
+  non-standard names `RS3-*`, `PS3-*`, `RSA-OAEP3-*` and `HS3-*`. In Ende,
+  exporting an RSA key with a SHA-3 hash as a JWK rejects with a
+  `NotSupportedError` (export it as `"spki"` or `"pkcs8"`), an HMAC key with a
+  SHA-3 hash exports a JWK without `alg`, and importing a JWK with one of those
+  names rejects with a `DataError`. See
+  [SHA-3 hash algorithms](/runtime/reference/web_platform_apis/#sha-3-hash-algorithms).
+- **ECDSA and ECDH JWKs have no `alg`.** Deno sets `alg` on the JWKs it exports
+  for these keys, such as `ES256` for a P-256 ECDSA key. The spec sets none, and
+  neither does Ende. JWKs exported by Deno still import.
+- **KDF keys are never extractable.** Deno ignores `extractable: true` when it
+  imports an `HKDF`, `PBKDF2` or Argon2 key. Ende rejects it with a
+  `SyntaxError`; pass `false`.
+- **The newer algorithms have no `"raw"` format.** `AES-OCB`, `KMAC128`,
+  `KMAC256` and Argon2 keys use `"raw-secret"`, as `ChaCha20-Poly1305` keys
+  already did; `"raw"` rejects with a `NotSupportedError`.
+- **`ML-DSA` `verify` rejects a long `context`.** A `context` longer than 255
+  bytes makes `verify` reject with an `OperationError`, as `sign` does. Deno
+  returns `false`.
+- **Byte-sized parameters are range-checked.** A `tagLength` (AES-GCM, AES-OCB,
+  ChaCha20-Poly1305) or AES-CTR `length` outside 0 to 255, or a missing
+  ChaCha20-Poly1305 `iv`, rejects with a `TypeError` before the key is checked.
+  Deno rejects a too-large `tagLength` or `length` with an `OperationError`.
+- **Global attributes are read-only.** `crypto`, `navigator`, `localStorage`,
+  `sessionStorage`, `caches` and `closed` have a getter and no setter, as in
+  browsers. Deno ignores an assignment to them; Ende throws a `TypeError` in
+  strict-mode code, which includes every ES module. To swap one out in a test,
+  use `Object.defineProperty(globalThis, "crypto", { value, configurable: true })`.
 
 Ende also adds ways to run part of a program with its own permissions, which
 Deno doesn't have:
