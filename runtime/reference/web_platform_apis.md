@@ -1043,9 +1043,10 @@ const valid = await crypto.subtle.verify(
 console.log(valid); // true
 ```
 
-`sign` and `verify` accept an optional `context`, a `BufferSource` that binds
-the signature to an application-specific value. The same `context` must be
-supplied to both calls:
+`sign` and `verify` accept an optional `context`, a `BufferSource` of at most
+255 bytes that binds the signature to an application-specific value. The same
+`context` must be supplied to both calls. `sign` rejects a longer `context`
+with an `OperationError`, and `verify` returns `false`:
 
 ```ts
 const context = new TextEncoder().encode("v1");
