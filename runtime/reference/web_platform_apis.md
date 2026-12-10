@@ -1383,6 +1383,13 @@ file.close();
   NEXT_RELEASE+).
 - `onrejectionhandled` is supported next to `onunhandledrejection`, on the main
   global object and in workers (Ende NEXT_RELEASE+).
+- Many interfaces, such as `Response`, `Headers`, `ReadableStream`,
+  `TextEncoder` and `BroadcastChannel`, are loaded the first time your program
+  uses them, which keeps startup fast. Until you assign to one, it's an
+  accessor property of the global object rather than the data property browsers
+  have: `Object.getOwnPropertyDescriptor(globalThis, "Response")` shows `get`
+  and `set` instead of `value` and `writable`. Reading, assigning and deleting
+  work as in browsers, and assigning turns it into a data property.
 
 ### Cache API
 
