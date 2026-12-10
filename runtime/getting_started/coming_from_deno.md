@@ -287,6 +287,28 @@ NEXT_RELEASE+), which can break code written for Deno:
   `name`. Ende converts it to a string, as browsers do: `name = 1` stores `"1"`,
   and `name = Symbol()` throws a `TypeError`. See
   [Global object](/runtime/reference/web_platform_apis/#global-object).
+- **Global functions reject a foreign `this`.** `fetch`, `atob`, `btoa`,
+  `queueMicrotask`, `structuredClone`, `createImageBitmap`, `alert`, `confirm`,
+  `prompt` and `close`, and in a worker `postMessage` and `importScripts`,
+  throw a `TypeError` when called on anything other than the global object,
+  `undefined` or `null`, as browsers do; `fetch` and `createImageBitmap` return
+  a promise rejected with one. Deno ignores `this` for these. Code that keeps
+  `fetch` in an object and calls it as a method, such as
+  `const options = { fetch }; options.fetch(url)`, now fails: store
+  `fetch.bind(globalThis)` or `(input, init) => fetch(input, init)` instead.
+- **EventTarget methods reject a proxy.** `addEventListener`,
+  `removeEventListener` and `dispatchEvent` called on a `Proxy` of an
+  `EventTarget`, or of the global object, throw a `TypeError`, as in browsers.
+  Call them on the target itself.
+- **The global object's prototype can't be changed.**
+  `Object.setPrototypeOf(globalThis, proto)` throws a `TypeError`, and
+  `Reflect.setPrototypeOf` returns `false`, unless `proto` is already its
+  prototype.
+- **Worker globals live on `WorkerGlobalScope.prototype`.** In a worker,
+  `fetch`, `setTimeout`, `onerror` and the other members that aren't the
+  worker's own are inherited rather than own properties of `self`, as in
+  browsers. `"fetch" in self` is still `true`, but `Object.hasOwn(self, "fetch")`
+  and `Object.keys(self)` no longer see them.
 
 Ende also adds ways to run part of a program with its own permissions, which
 Deno doesn't have:

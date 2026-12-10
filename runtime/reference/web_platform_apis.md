@@ -1347,6 +1347,42 @@ file.close();
   window to name. As in browsers, the value is converted to a string, so
   `name = 1` stores `"1"` (Ende NEXT_RELEASE+). In a worker, `name` is the
   `name` option passed to the `Worker` constructor.
+- `isSecureContext` is always `true`: Ende has no insecure contexts, since
+  every program runs with the permissions you grant it rather than with the
+  trust of a page's origin (Ende NEXT_RELEASE+).
+- `crossOriginIsolated` is always `true`, matching what Ende provides:
+  `SharedArrayBuffer` and precise timers are always available, without the
+  `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers a
+  browser page needs. There are no other origins' documents in the process to
+  isolate from (Ende NEXT_RELEASE+).
+- `origin` is the origin of `location`: with `--location https://example.com`
+  it's `"https://example.com"`, and without `--location` it's `"null"`. In a
+  worker it's the origin of the worker's script URL, `"null"` for a `file:`
+  URL. As in browsers, you can assign another value to it (Ende
+  NEXT_RELEASE+).
+- `requestAnimationFrame` and `cancelAnimationFrame` aren't provided: there is
+  no rendering to synchronize with. Use `setTimeout` instead.
+- The global object's prototype can't be changed:
+  `Object.setPrototypeOf(globalThis, proto)` throws a `TypeError` unless
+  `proto` is already its prototype, as in browsers (Ende NEXT_RELEASE+). The
+  prototypes further up its chain, such as `Window.prototype` and
+  `EventTarget.prototype`, can still be changed, which browsers don't allow.
+- Global functions such as `fetch`, `setTimeout` and `atob` check `this`, as
+  in browsers: called on anything other than the global object, `undefined`
+  or `null`, they throw a `TypeError`, and `fetch` and `createImageBitmap`
+  return a promise rejected with one (Ende NEXT_RELEASE+). So
+  `({ fetch }).fetch(url)` fails; pass `fetch.bind(globalThis)` or
+  `(input, init) => fetch(input, init)` instead.
+- In a worker, as in browsers, the members `WorkerGlobalScope` defines, and
+  those every global object has (such as `fetch`, `setTimeout`, `onerror` and
+  `performance`), are properties of `WorkerGlobalScope.prototype`, not of the
+  global object itself. Only the worker's own members (`postMessage`, `close`,
+  `name`, `onmessage` and `onmessageerror`) are own properties, so
+  `Object.hasOwn(self, "fetch")` is `false`. In the main program, where the
+  global object is a `Window`, they're all own properties (Ende
+  NEXT_RELEASE+).
+- `onrejectionhandled` is supported next to `onunhandledrejection`, on the main
+  global object and in workers (Ende NEXT_RELEASE+).
 
 ### Cache API
 
