@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-09
+last_modified: 2026-12-10
 title: "Web Platform APIs"
 description: "A guide to the Web Platform APIs available in Ende. Learn about fetch, events, workers, storage, and other web standard APIs, including implementation details and deviations from browser specifications."
 oldUrl:
@@ -184,6 +184,10 @@ events happening in an application. It is implemented as specified in the
 - Events do not bubble, because Ende does not have a DOM hierarchy, so there is
   no tree for Events to bubble/capture through.
 - `timeStamp` property is always set to `0`.
+- `isTrusted` is a getter on `Event.prototype`, not an own property of each
+  event as the spec's `[LegacyUnforgeable]` asks. It returns the same value,
+  but `Object.hasOwn(event, "isTrusted")` is `false`. An own property on every
+  event would make creating events about ten times slower.
 
 ## Typings
 
@@ -214,14 +218,28 @@ console.log(location.href);
 // "https://example.com/path"
 ```
 
-You must pass `--location <href>` for this to work. If you don't, any access to
-the `location` global will throw an error.
+You must pass `--location <href>` for this to work. If you don't, `location` is
+`undefined`, so reading any of its fields throws.
 
 ```ts
 // ende run main.ts
 
 console.log(location.href);
-// error: Uncaught ReferenceError: Access to "location", run again with --location <href>.
+// error: Uncaught TypeError: Cannot read properties of undefined (reading 'href')
+```
+
+Without the flag, `location` is also writable, so a program or a test can put
+its own object in its place:
+
+```ts
+// ende run main.ts
+
+globalThis.location = {
+  href: "https://example.com/path",
+  pathname: "/path"
+} as Location;
+console.log(location.pathname);
+// "/path"
 ```
 
 Setting `location` or any of its fields will normally cause navigation in
@@ -1317,6 +1335,18 @@ file.close();
 ```
 
 ## Deviations of other APIs from spec
+
+### Global object
+
+- Without the `--location` flag, `location` is a writable `undefined` rather
+  than a `Location` object, so you can set your own. See
+  [Location flag](#location-flag).
+- The legacy `window.event` and `window.clientInformation` aren't provided. Use
+  the event passed to your listener and `navigator` instead.
+- `name` only holds the string you assign to it, since there is no browser
+  window to name. As in browsers, the value is converted to a string, so
+  `name = 1` stores `"1"` (Ende NEXT_RELEASE+). In a worker, `name` is the
+  `name` option passed to the `Worker` constructor.
 
 ### Cache API
 

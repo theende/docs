@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-09
+last_modified: 2026-12-10
 title: Coming from Deno
 description: "Move a Deno project to Ende: what keeps working, what to rename, how to replace npm and Node imports, and which Deno features Ende removed."
 ---
@@ -283,6 +283,10 @@ NEXT_RELEASE+), which can break code written for Deno:
   browsers. Deno ignores an assignment to them; Ende throws a `TypeError` in
   strict-mode code, which includes every ES module. To swap one out in a test,
   use `Object.defineProperty(globalThis, "crypto", { value, configurable: true })`.
+- **`name` holds a string.** Deno keeps whatever you assign to the global
+  `name`. Ende converts it to a string, as browsers do: `name = 1` stores `"1"`,
+  and `name = Symbol()` throws a `TypeError`. See
+  [Global object](/runtime/reference/web_platform_apis/#global-object).
 
 Ende also adds ways to run part of a program with its own permissions, which
 Deno doesn't have:
