@@ -20,7 +20,7 @@ export default function Layout(props: LayoutProps) {
         <meta name="description" content={description}/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <meta property="og:description" content={description}/>
-        <meta property="og:image" content="/og.png"/>
+        <meta property="og:image" content="https://docs.ende.sh/og.png"/>
         <meta property="og:title" content={title ? `${title} | Ende Docs` : "Ende Docs"}/>
 
         <title>{title ? `${title} | Ende Docs` : "Ende Docs"}</title>
