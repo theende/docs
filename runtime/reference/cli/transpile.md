@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-03
+last_modified: 2026-12-10
 title: "ende transpile"
 command: transpile
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -63,6 +63,13 @@ ende transpile src/*.ts --outdir dist
 | `.jsx` | `.js`  | `.js.map`  |
 | `.mts` | `.mjs` | `.mjs.map` |
 | `.cts` | `.cjs` | `.cjs.map` |
+
+A `.cts` file is emitted as CommonJS, so write it with `require()` (or
+`import x = require()`) and `module.exports`. `ende transpile` doesn't convert
+`import` and `export` statements to CommonJS: a `.cts` file that uses them is
+refused with an error, since the `.cjs` file wouldn't be valid JavaScript.
+Type-only imports, such as `import type { Stats } from "node:fs"`, are fine.
+Rename the file to `.ts` to emit an ES module instead.
 
 JSX transform, decorators, target, and other emit settings come from
 `compilerOptions` in your `ende.json` (or `tsconfig.json`), so the output
