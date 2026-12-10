@@ -274,8 +274,10 @@ dependency which is frivolously accessing the `location` global.
 ## Web Storage
 
 The [Web Storage API](/api/web/storage/) provides an API for storing string keys
-and values. Persisting data works similar to a browser, and has a 10MB storage
-limit. The global `sessionStorage` object only persists data for the current
+and values. Persisting data works similar to a browser, and each storage holds
+up to 10 MiB of keys and values, counted as UTF-8 bytes (Ende NEXT_RELEASE+;
+before, the limit counted the database's own pages). A `setItem` that would go
+over it throws a `QuotaExceededError`. The global `sessionStorage` object only persists data for the current
 execution context, while `localStorage` persists data from execution to
 execution.
 
