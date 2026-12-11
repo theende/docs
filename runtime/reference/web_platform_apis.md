@@ -1283,6 +1283,10 @@ specifications on purpose:
 - `importKey` rejects an RSA public key whose public exponent _e_ is 1, even,
   or 2<sup>33</sup> or more with a `DataError` (Ende NEXT_RELEASE+), as it
   already did for private keys.
+- `importKey` rejects an RSA private key whose primes differ much in size with a
+  `DataError` (Ende NEXT_RELEASE+): the larger prime may be at most half the
+  modulus length, rounded up. OpenSSL and `generateKey` always make primes of
+  equal size, so this only affects keys built by hand.
 
 ## createImageBitmap
 
