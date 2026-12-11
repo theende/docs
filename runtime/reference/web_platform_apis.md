@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-10
+last_modified: 2026-12-11
 title: "Web Platform APIs"
 description: "A guide to the Web Platform APIs available in Ende. Learn about fetch, events, workers, storage, and other web standard APIs, including implementation details and deviations from browser specifications."
 oldUrl:
@@ -1275,7 +1275,8 @@ specifications on purpose:
   crate Ende uses refuses them.
 - `Ed448` `verify` returns `false` when the public key or the signature's `R` is
   a point of mixed order (Ende NEXT_RELEASE+), as it does for small-order
-  points. The Secure Curves draft only rejects small-order points.
+  points. The Secure Curves draft only rejects small-order points, and
+  `Ed25519` follows it there, as the Web Platform Tests require.
 - RSA keys can be at most 16384 bits, the limit browsers use (Ende
   NEXT_RELEASE+). `importKey` rejects a larger key with a `DataError`, and
   `generateKey` rejects a larger `modulusLength` with an `OperationError`.
