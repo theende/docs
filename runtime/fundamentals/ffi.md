@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-11
 title: "Foreign Function Interface (FFI)"
 description: "Learn how to use Ende's Foreign Function Interface (FFI) to call native libraries directly from JavaScript or TypeScript. Includes examples, best practices, and security considerations."
 ---
@@ -351,7 +351,9 @@ callback.close();
 ## Best practices with FFI
 
 1. Always close resources. Close libraries with `dylib.close()` and callbacks
-   with `callback.close()` when done.
+   with `callback.close()` when done. After `close()`, don't call the library's
+   symbols or use pointers into its memory: native code isn't checked, so doing
+   so can crash the process or corrupt its memory.
 
 2. Prefer TypeScript. Use TypeScript for better type-checking when working with
    FFI.
