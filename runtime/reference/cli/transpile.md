@@ -98,6 +98,45 @@ Otherwise the stack trace points at the original file and position without the
 line. See
 [Source lines in error messages](/runtime/reference/permissions/#source-lines-in-error-messages).
 
+### Import specifiers
+
+Relative imports are rewritten to the names of the emitted files, so the output
+runs without the sources (Ende 2026.10.22+). A specifier that starts with `./` or
+`../` and names a `.ts`, `.tsx`, `.jsx`, `.mts`, or `.cts` file gets the output
+extension from the table above, and keeps any query string or fragment:
+
+| Source                   | Output                   |
+| ------------------------ | ------------------------ |
+| `import "./util.ts"`     | `import "./util.js"`     |
+| `import "../view.tsx"`   | `import "../view.js"`    |
+| `import "./lib.mts"`     | `import "./lib.mjs"`     |
+| `import "./util.ts?v=1"` | `import "./util.js?v=1"` |
+
+This applies to `import` and `export ... from` statements,
+`import x = require()`, `import()` called with a string literal, and `import()`
+types in declaration files. Everything else is left as written: `.js`, `.json`,
+and `.d.ts` specifiers, `jsr:`, `https:`, bare, and absolute specifiers,
+`import()` called with a variable or template literal, and plain `require()`
+calls.
+
+A rewritten import points at the file `ende transpile` would emit, so pass every
+local file your inputs import, or the output won't find it.
+
+### Type checking
+
+`ende transpile` doesn't type-check by default. Pass `--check` to type-check the
+inputs and the local modules they import before anything is written, or
+`--check=all` to type-check remote modules too (Ende 2026.10.22+). If the check
+fails, nothing is written.
+
+```sh
+ende transpile --check src/*.ts --outdir dist
+```
+
+`--declaration` type-checks local modules the same way, since `tsc` produces the
+declarations. Add `--no-check` to write declarations even when there are type
+errors.
+
 ### Type declarations
 
 Use `--declaration` to emit `.d.ts` declaration files. Declarations are produced
@@ -112,6 +151,26 @@ JavaScript output is going to stdout or a single `-o` file.
 ende transpile src/*.ts --outdir dist --declaration
 ```
 
+When a declaration needs a type from a JSR package module that the file doesn't
+import, the `.d.ts` names that module with a `jsr:` specifier for the package
+export, pinned to the version that was type-checked, such as
+`import("jsr:@scope/pkg@1.2.3/sub").Foo` (Ende NEXT_RELEASE+). If the package
+doesn't export the module that declares the type, no `jsr:` specifier can reach
+it, and `ende transpile` stops with an error. Give the declaration that uses the
+type an explicit annotation with a type the package exports.
+
+### Importing from the web
+
+`--check` and `--declaration` load the modules your files import. As with
+`ende check`, remote modules can only come from the default hosts unless you
+pass `--allow-import` with the hosts to allow, and `--deny-import` refuses hosts
+(Ende NEXT_RELEASE+). See
+[Importing from the web](/runtime/reference/permissions/#importing-from-the-web).
+
+```sh
+ende transpile --check --allow-import=example.com main.ts --outdir dist
+```
+
 ## How it differs from `tsc`
 
 `ende transpile` and TypeScript's `tsc` overlap, but they aren't drop-in
@@ -119,22 +178,24 @@ replacements for each other:
 
 | Concern                  | `ende transpile`                                       | `tsc`                            |
 | ------------------------ | ------------------------------------------------------ | -------------------------------- |
-| **Type checking**        | None — emit only. Use `ende check` separately.         | Full type checking by default.   |
+| **Type checking**        | Off unless you pass `--check` or `--declaration`.      | Full type checking by default.   |
 | **`.d.ts` generation**   | Yes, with `--declaration`. Delegates to bundled `tsc`. | Yes.                             |
 | **JSR / remote imports** | Resolves them.                                         | Doesn't resolve them.            |
 | **Config source**        | `ende.json` (or `tsconfig.json`).                      | `tsconfig.json` only.            |
 | **Speed**                | Fast SWC-based emit.                                   | Slower (type-checking included). |
 
-If you want type errors to surface, run
-[`ende check`](/runtime/reference/cli/check/) before or after transpilation.
-`ende transpile` will happily emit code that fails to type-check.
+Without `--check` or `--declaration`, `ende transpile` emits code that fails to
+type-check without complaint. Pass `--check`, or run
+[`ende check`](/runtime/reference/cli/check/) separately, to surface type
+errors.
 
 ## Caveats
 
-- **No bundling.** Each input file produces one output file, and import
-  specifiers are left as written: `./foo.ts` stays `./foo.ts` in the output, so
-  rewrite relative imports yourself if the JavaScript will run somewhere that
-  doesn't resolve `.ts` files.
+- **No bundling.** Each input file produces one output file, and imports stay
+  imports. Relative imports of TypeScript files are renamed to the emitted
+  JavaScript files (see [Import specifiers](#import-specifiers)); `jsr:` and other
+  remote imports are left as written, so the output only runs where they
+  resolve.
 - **No directory crawl.** Passing a directory does nothing — pass the files
   explicitly (`src/**/*.ts`) or via a glob.
 - **Source maps and stdout.** `--source-map inline` works when writing to

@@ -6487,6 +6487,24 @@
           "help": "(Unstable) The age in minutes, ISO-8601 duration or RFC3339 absolute timestamp (e.g. '120' for two hours, 'P2D' for two days, '2025-09-16' for cutoff date, '2025-09-16T12:00:00+00:00' for cutoff time, '0' to disable)",
           "help_heading": null,
           "usage": "--min-dep-age"
+        },
+        {
+          "name": "allow-import",
+          "short": "I",
+          "long": "allow-import",
+          "required": false,
+          "help": "Allow importing from remote hosts. Optionally specify allowed IP addresses and host names, with ports as necessary. Default value: jsr.io:443,esm.sh:443,raw.esm.sh:443,cdn.jsdelivr.net:443,raw.githubusercontent.com:443,gist.githubusercontent.com:443",
+          "help_heading": null,
+          "usage": "-I, --allow-import"
+        },
+        {
+          "name": "deny-import",
+          "short": null,
+          "long": "deny-import",
+          "required": false,
+          "help": "Deny importing from remote hosts. Optionally specify denied IP addresses and host names, with ports as necessary.",
+          "help_heading": null,
+          "usage": "--deny-import"
         }
       ],
       "subcommands": []
