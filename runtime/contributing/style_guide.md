@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-12
 title: "Ende Style Guide"
 description: "Comprehensive style guide for contributing to Ende's internal runtime code and Standard Library. Covers coding conventions, documentation standards, testing requirements, and best practices for TypeScript and Rust development."
 oldUrl:
@@ -62,8 +62,6 @@ Follow Rust conventions and be consistent with existing code.
 ### TypeScript
 
 The TypeScript portion of the code base is the Standard Library `std`.
-
-#### Use TypeScript instead of JavaScript
 
 #### Do not use the filename `index.ts`/`index.js`
 
