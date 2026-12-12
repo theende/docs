@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-01
+last_modified: 2026-12-11
 title: "Distribution"
 description: "Cross-compile a ende desktop app for macOS, Windows, and Linux from one machine, and produce per-platform output formats: .app, .dmg, .exe directory, AppImage."
 ---
@@ -53,8 +53,10 @@ MyApp.app/
     MacOS/
       laufey_webview         # the backend executable (the bundle's executable)
       libruntime.dylib       # Ende runtime + your code
+      ffmpeg                 # sidecars (desktop.sidecars)
     Resources/
       AppIcon.icns           # icon (optional)
+      …                      # desktop.resources
     Frameworks/
       Chromium Embedded Framework.framework/    # CEF backend
       …
@@ -83,6 +85,8 @@ MyApp/
   *.dll, …                # backend support files (CEF libraries with `cef`)
   AppIcon.ico             # icon (optional; also embedded in MyApp.exe)
   register-deep-links.bat # only with desktop.app.deepLinks
+  ffmpeg.exe              # sidecars (desktop.sidecars)
+  resources/              # desktop.resources
 ```
 
 `MyApp.exe` loads the `MyApp.dll` next to it, so double-clicking it starts the
@@ -135,6 +139,8 @@ my-app/
   *.so, …                 # backend support files (CEF libraries with `cef`)
   AppIcon.png             # icon (optional)
   <identifier>.desktop    # desktop entry
+  ffmpeg                  # sidecars (desktop.sidecars)
+  resources/              # desktop.resources
 ```
 
 `my-app` loads the runtime library next to it, so running it starts the app;
@@ -157,6 +163,29 @@ and register a `.desktop` entry and icon. The `.desktop` entry also registers
 the app's [deep links](/runtime/desktop/configuration/#appdeeplinks) (Ende
 2026.11.10+). Like the `.AppImage`, they are assembled in pure Rust and
 cross-compile from any host (only the target must be Linux).
+
+## Resources and sidecars
+
+The files of [`desktop.resources`](/runtime/desktop/configuration/#resources)
+and the executables of
+[`desktop.sidecars`](/runtime/desktop/configuration/#sidecars) go into every
+output format, the installers included (Ende NEXT_RELEASE+):
+
+| Layout                         | Resources                                    | Sidecars                                            |
+| ------------------------------ | -------------------------------------------- | --------------------------------------------------- |
+| macOS `.app`                   | `Contents/Resources/`                        | `Contents/MacOS/<name>`                             |
+| Windows app directory          | `resources/`                                 | `<name>.exe`, next to `MyApp.exe`                   |
+| Linux app directory            | `resources/`                                 | `<name>`, next to the `my-app` executable           |
+| Dev run (`--hmr`, `--inspect`) | `resources/` next to the dev runtime library | next to the dev runtime library, built for the host |
+
+The `.deb`, `.rpm`, `.AppImage` and `--compress` outputs mark the launcher and
+the sidecars executable whatever the build host, so a Linux package built on
+Windows runs as it is (Ende NEXT_RELEASE+; a launcher built on Windows used to
+ship without its executable bit). In an app directory built on macOS or Linux,
+sidecars get mode `0755`.
+
+A resource or sidecar can't replace a file the app already has: the build fails
+and asks you to choose another destination or rename the sidecar.
 
 ## Compressing the bundle
 
@@ -318,9 +347,52 @@ With a real identity, the bundle is signed with Hardened Runtime and a secure
 timestamp. **Notarization is still a separate step**. Submit the signed bundle
 with `xcrun notarytool submit` and staple the ticket.
 
+### Sidecars and resource code on macOS
+
+`ende desktop` signs each [sidecar](/runtime/desktop/configuration/#sidecars)
+with the identifier `<bundle_id>.<name>`, and each Mach-O file under
+`Contents/Resources`, such as a library loaded with
+[`Ende.dlopen()`](/api/ende/~/Ende.dlopen/), as `<bundle_id>.<file stem>`
+(`com.example.myapp.libfoo.1` for `libfoo.1.dylib`), since notarization refuses
+unsigned code (Ende NEXT_RELEASE+). This replaces any signature they came with.
+With a real identity they run under the Hardened Runtime too.
+
+Sidecars don't get the app's entitlements. Give one its own with
+`desktop.sidecars.<name>.entitlements`, a plist relative to `ende.json`. A
+sidecar built with `ende compile` or Deno runs V8, which needs JIT under the
+Hardened Runtime:
+
+```jsonc title="ende.json"
+"sidecars": {
+  "worker": { "path": "bin/worker", "entitlements": "worker.entitlements" }
+}
+```
+
+```xml title="worker.entitlements"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+</dict>
+</plist>
+```
+
+Code inside a nested bundle under resources (a folder named `*.app`,
+`*.framework`, `*.bundle`, `*.plugin`, `*.appex` or `*.xpc`) would have to be
+signed as a bundle, which `ende desktop` doesn't do, so it refuses such
+resources for macOS targets: ship that code another way, for example as a
+sidecar. Scripts can't be sidecars, since macOS can't sign one in
+`Contents/MacOS`: ship a script as a resource and run it through an interpreter.
+
+### Signing on Windows
+
 On Windows, sign the produced executables (`MyApp.exe` and `MyApp.dll`
 in the output directory) externally for now, e.g.
-`signtool sign /f cert.pfx /tr <timestamp> <file>`.
+`signtool sign /f cert.pfx /tr <timestamp> <file>`. `ende desktop` doesn't sign
+on Windows and copies sidecars as they are, so sign them with `signtool` before
+you build: the copies in the app directory and the `.msi` are then signed too.
 
 ## Distributing updates after release
 

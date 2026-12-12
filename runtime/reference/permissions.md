@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-06
+last_modified: 2026-12-11
 title: "Permissions"
 description: "Reference for Ende's permission system: how the runtime sandbox works and how to grant or deny file system, network, environment, system, subprocess, FFI, and import access with the --allow and --deny flags."
 oldUrl:
@@ -876,6 +876,42 @@ ende run --allow-run --deny-run="whoami,ps" script.ts
 # permission prompts.
 ende run --deny-run script.ts
 ```
+
+### Desktop app sidecars
+
+An app built with [`ende desktop`](/runtime/reference/cli/desktop/) can run the
+executables it bundles under
+[`desktop.sidecars`](/runtime/desktop/configuration/#sidecars) only with a run
+grant that names each one, `sidecar:<name>` (Ende NEXT_RELEASE+):
+
+```sh
+ende desktop --allow-run=sidecar:ffmpeg main.ts
+```
+
+The grant can also go in `compile.permissions.run` in `ende.json`, which
+`ende desktop` reads with `-P`.
+
+- When the app starts, `sidecar:ffmpeg` becomes the absolute path of the app's
+  own `ffmpeg`, the path `Ende.sidecarPath("ffmpeg")` returns. It allows that
+  file and nothing else, not an `ffmpeg` on `PATH`.
+- `ende desktop` fails before building when a sidecar has no grant,
+  `sidecar "ffmpeg" has no run permission, so the app couldn't start it. Build with --allow-run=sidecar:ffmpeg, or add "sidecar:ffmpeg" to "compile.permissions.run" in ende.json and build with -P`,
+  or when a `sidecar:` grant names no sidecar:
+  `the run permission "sidecar:ffprobe" names no sidecar in "desktop.sidecars", which has "ffmpeg"`.
+  `--allow-run` without a list covers every sidecar.
+- A deny list can't hold `sidecar:` entries:
+  `"sidecar:ffmpeg" can't be denied: "sidecar:" only grants a desktop app's sidecar. Leave it out of the run permission to deny it`.
+- The grant becomes the sidecar's path before
+  [`ENDE_ALLOW_RUN`](/runtime/reference/cli/compile/#narrowing-permissions-on-the-host)
+  narrows the app's permissions, so that variable takes the sidecar's absolute
+  path. A `sidecar:<name>` entry in it stops the app before it starts:
+  `ENDE_ALLOW_RUN entry "sidecar:ffmpeg" is invalid: give the sidecar's path, as Ende.sidecarPath("ffmpeg") returns it`.
+- Other commands have no sidecars. They drop `sidecar:` grants with a warning,
+  ``Ignoring the run permission "sidecar:ffmpeg": only apps built with `ende desktop` have sidecars``,
+  and a run list left empty by that grants nothing, not every program.
+
+A desktop app with [`desktop.resources`](/runtime/desktop/configuration/#resources)
+can also read its resources folder without a read grant.
 
 ## FFI (Foreign Function Interface)
 

@@ -1,7 +1,7 @@
 ---
-last_modified: 2026-12-03
+last_modified: 2026-12-11
 title: "Configuration"
-description: "Configure ende desktop in ende.json: app metadata and identifier, icons, deep-link URL schemes, backend selection, output paths, the initial window, error reporting, and the auto-update server."
+description: "Configure ende desktop in ende.json: app metadata and identifier, icons, deep-link URL schemes, backend selection, output paths, the initial window, error reporting, the auto-update server, and bundled resources and sidecars."
 ---
 
 All configuration for `ende desktop` lives in the `desktop` block in
@@ -360,6 +360,106 @@ An invalid value fails `ende desktop`.
 >
 > The `initialWindow` section is new in this release.
 
+## `resources`
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `resources` and [`sidecars`](#sidecars) are new in this release.
+
+Files the app ships as real files on disk, for data another program reads, a
+library loaded with [`Ende.dlopen()`](/api/ende/~/Ende.dlopen/), a script run
+through an interpreter, and the like. Paths are relative to the `ende.json` that
+sets them.
+
+```jsonc
+"resources": [
+  "assets/**/*.png",
+  "models",
+  { "from": "vendor/licenses", "to": "licenses" },
+  { "from": "build/app.db", "to": "data/" },
+  { "from": "build/config.prod.json", "to": "config.json" }
+]
+```
+
+- A string is a glob, or a file or directory path. The files it matches keep
+  their path relative to `ende.json`: `assets/**/*.png` puts `assets/logo.png`
+  at `assets/logo.png` in the app's resources. It can't be absolute or contain
+  `..`; copy files from elsewhere with an object.
+- An object copies `from`, a file or directory, to `to`, a path inside the app's
+  resources. A directory's files go under `to`. A file is copied to `to`, or
+  keeps its name inside it when `to` ends in `/`: `build/app.db` above becomes
+  `data/app.db`. `to` can't be absolute or contain `..`.
+
+A symlink to a file is copied as the file. A symlink to a directory is an error:
+name the directory itself. See
+[Distribution](/runtime/desktop/distribution/#resources-and-sidecars) for where
+the files land, and [Finding them at runtime](#finding-them-at-runtime) for
+their paths.
+
+## `sidecars`
+
+Executables the app ships with and can run, by name:
+
+```jsonc
+"sidecars": {
+  "ffmpeg": { "path": "bin/ffmpeg" },
+  "worker": {
+    "path": "bin/worker",
+    "targets": { "x86_64-pc-windows-msvc": "vendor/worker-win64.exe" },
+    "entitlements": "worker.entitlements"
+  }
+}
+```
+
+A name is letters, digits, `.`, `_` and `-`, not starting with `.`, and two
+names can't differ only in case. The sidecar is installed as `<name>`
+(`<name>.exe` on Windows) next to the app's executable.
+
+`path` is relative to `ende.json` and has no target suffix: for each target it
+builds, `ende desktop` uses `<path>-<target triple>`, with `.exe` for Windows.
+You only need the files for the targets you build:
+
+```
+bin/
+  ffmpeg-aarch64-apple-darwin
+  ffmpeg-x86_64-pc-windows-msvc.exe
+  ffmpeg-aarch64-unknown-linux-gnu
+  ffmpeg-x86_64-unknown-linux-gnu
+```
+
+`targets` maps a target triple to a file to use instead, also relative to
+`ende.json`.
+
+A sidecar must be a native executable for its target: Mach-O for macOS, PE for
+Windows, ELF for Linux. Its CPU architecture isn't checked. Scripts are refused:
+ship a script under [`resources`](#resources) and run it through an interpreter.
+
+`entitlements` is macOS only: a plist the sidecar is signed with. It's ignored
+for other targets. See
+[Distribution](/runtime/desktop/distribution/#code-signing).
+
+### Run permission
+
+The app can run a sidecar only with a run grant that names it,
+`sidecar:<name>`, given when you build:
+
+```sh
+ende desktop --allow-run=sidecar:ffmpeg,sidecar:worker main.ts
+```
+
+Or in `ende.json`, built with `-P`:
+
+```jsonc
+"compile": {
+  "permissions": { "run": ["sidecar:ffmpeg", "sidecar:worker"] }
+}
+```
+
+`--allow-run` without a list covers every sidecar. The build fails when a
+sidecar has no grant. See
+[Desktop app sidecars](/runtime/reference/permissions/#desktop-app-sidecars) for
+how the grant works.
+
 ## Working directory & assets
 
 The compiled binary runs with the current working directory set to the user's
@@ -369,9 +469,42 @@ or the framework's own resolution; do not assume
 [`Ende.cwd()`](/api/ende/~/Ende.cwd/).
 
 `ende desktop` needs an explicit entrypoint and doesn't detect frameworks. To
-ship build output or other static assets, include them in the binary with
-`--include` and read them relative to your module, for example with
-`new URL("./dist/", import.meta.url)`.
+ship build output or other static assets your own code reads, include them in
+the binary with `--include` and read them relative to your module, for example
+with `new URL("./dist/", import.meta.url)`. Included files are in the binary's
+virtual file system, not on disk: other programs can't open them, and they can't
+be run. Ship those as [`resources`](#resources) and [`sidecars`](#sidecars).
+
+### Finding them at runtime
+
+An app built with `ende desktop` finds its resources and sidecars with
+`Ende.resourceDir`, `Ende.resourcePath()` and `Ende.sidecarPath()` (Ende
+NEXT_RELEASE+):
+
+```ts
+const defaults = JSON.parse(
+  await Ende.readTextFile(Ende.resourcePath("config/defaults.json"))
+);
+
+const { stdout } = await new Ende.Command(Ende.sidecarPath("ffmpeg"), {
+  args: ["-i", input, "-vn", output]
+}).output();
+```
+
+- `Ende.resourceDir` is the absolute path of the folder holding the resources:
+  `Contents/Resources` in a macOS app, `resources` next to the app's executable
+  on Windows and Linux. It's set even when the app has no resources. An app with
+  resources can read this folder without a read grant.
+- `Ende.resourcePath(path)` is the absolute path of the resource at `path`,
+  relative to `Ende.resourceDir` and separated with `/` (or `\` on Windows). It
+  throws a `TypeError` when `path` is absolute or has a `..` component.
+- `Ende.sidecarPath(name)` is the absolute path of the sidecar `name`. It throws
+  a `TypeError` naming the app's sidecars when it has none called `name`.
+
+The paths come from where the app's runtime library is, not from the working
+directory or an environment variable. A dev run (`--hmr`, `--inspect`) copies
+the resources and the host's sidecars next to its runtime library, so the same
+code works there. Under `ende run` these are `undefined`.
 
 ## Validation
 
@@ -379,7 +512,8 @@ ship build output or other static assets, include them in the binary with
 error that names the key:
 
 - Each section (`app`, `app.icons`, `output`, `release`, `errorReporting`,
-  `macos`, `initialWindow`) must be an object, and unknown keys are errors.
+  `macos`, `initialWindow`, `sidecars` and each sidecar) must be an object, and
+  unknown keys are errors. `resources` must be an array.
 - `initialWindow` values must have the right type and range (for example
   `invalid "initialWindow.width"`).
 - `app.identifier` must be a valid host (see [`app.identifier`](#appidentifier)).
@@ -388,6 +522,26 @@ error that names the key:
   (`invalid "release.publicKey"`), and needs `release.baseUrl`
   (`"release.publicKey" needs "release.baseUrl"`). With it set, the top-level
   `version` must be ChronVer or semver (Ende NEXT_RELEASE+).
+- `resources` and `sidecars` are checked for every target the build makes,
+  before anything is downloaded (Ende NEXT_RELEASE+):
+  - A glob must match at least one file
+    (`"desktop.resources" entry "assets/*.jpg" matched no files`).
+  - A destination can't be absolute or contain `..`
+    (`"to" can't contain "..", got "../logo.png"`), be used by two files
+    (ignoring case), or be inside another file's destination.
+  - A resource can't replace a file of the app, such as `AppIcon.icns` on
+    macOS, and for a macOS target can't go inside a folder named like a bundle
+    (`.app`, `.framework`, `.bundle`, `.plugin`, `.appex`, `.xpc`).
+  - A sidecar's name can't be one the app already uses for a file.
+  - Each sidecar needs a file for each target:
+    `sidecar "ffmpeg" has no file for x86_64-pc-windows-msvc: expected …/bin/ffmpeg-x86_64-pc-windows-msvc.exe. Add it, or set "desktop.sidecars.ffmpeg.targets" for "x86_64-pc-windows-msvc" to the file to use`.
+  - That file must be a native executable for the target:
+    `sidecar "tool": …/bin/tool-x86_64-unknown-linux-gnu isn't a native executable for x86_64-unknown-linux-gnu (ELF). Ship a script under "desktop.resources" instead, and run it through an interpreter`.
+  - For a macOS target, `entitlements` must be an existing plist file holding a
+    dictionary.
+  - Each sidecar needs a run grant:
+    `sidecar "ffmpeg" has no run permission, so the app couldn't start it. Build with --allow-run=sidecar:ffmpeg, or add "sidecar:ffmpeg" to "compile.permissions.run" in ende.json and build with -P`.
+    A grant must name a declared sidecar, and `sidecar:` can't be denied.
 
 A missing icon file is reported as a warning, and the app is built without that
 icon.

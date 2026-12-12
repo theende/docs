@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-03
+last_modified: 2026-12-11
 title: "Auto-update"
 description: "Ship binary-diff updates to ende desktop apps with Ende.autoUpdate(): bsdiff patches, manifest polling, automatic rollback on failed launch."
 ---
@@ -113,10 +113,10 @@ SHA-256 hash of the library the patch produces:
 }
 ```
 
-| Field     | Meaning                                                                                                                                                                                                                                                                                       |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version` | The latest available version. Compared with [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/).                                                                                                                                                                                        |
-| `patches` | Map of from-version → `{ name, sha256, targetSha256 }`. `name` is the patch filename relative to the manifest's URL; `sha256` is the lowercase hex SHA-256 of the patch bytes; `targetSha256` is the lowercase hex SHA-256 of the new version's runtime library, the file the patch produces. |
+| Field     | Meaning                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `version` | The latest available version. Compared with [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/).                                                                                                                                                                                                                                                                                           |
+| `patches` | Map of from-version → `{ name, sha256, targetSha256 }`. `name` is the patch filename relative to the manifest's URL; `sha256` is the lowercase hex SHA-256 of the patch bytes; `targetSha256` is the lowercase hex SHA-256 of the new version's runtime library, the file the patch produces. An entry can also carry a [`bundleHash`](#resources-and-sidecars-bundlehash) (Ende NEXT_RELEASE+). |
 
 Both hashes are **required**. The runtime refuses a patch whose bytes don't hash
 to `sha256`, so a tampered or truncated download is never applied. It then
@@ -210,6 +210,65 @@ ChronVer and is read as semver. Keep one spelling for every release of an app.
 If a release switches spellings, apps built with a key can't order its versions
 against theirs and refuse every update from it, so those users are stranded.
 
+### Resources and sidecars (`bundleHash`)
+
+> [!NOTE] Ende NEXT_RELEASE
+>
+> `bundleHash` is new in this release.
+
+A patch only replaces the runtime library, so it can't change the app's
+[`desktop.resources`](/runtime/desktop/configuration/#resources) or
+[`desktop.sidecars`](/runtime/desktop/configuration/#sidecars). To keep a patch
+from reaching an app whose bundled files differ, `ende desktop` prints a hash of
+them right after the final `Bundle` line of every packaged build:
+
+```
+Bundle <path>
+Bundle hash <64 lowercase hex characters>
+```
+
+It prints one per target with `--all-targets`, and prints one even when the app
+bundles no files. Dev runs (`--hmr`, `--inspect`) don't print it. The hash is
+per target, since a sidecar's file name and contents differ between targets.
+
+Copy it into each patch entry of that target's manifest as `bundleHash`, next to
+`targetSha256`:
+
+```json
+"1.4.0": { "name": "patch-1.4.0-to-1.5.0.bin", "sha256": "<64-hex-chars>", "targetSha256": "<64-hex-chars>", "bundleHash": "<64-hex-chars>" }
+```
+
+`bundleHash` is inside the `signed` string, so the signature covers it. The app
+checks it against its own hash:
+
+- An entry whose `bundleHash` isn't a 64-character hex string is refused.
+- An entry whose `bundleHash` differs from the app's is refused:
+  `Auto-update: 1.5.0 changes the app's bundled resources or sidecars, which a patch can't update; reinstall the app to get 1.5.0`.
+  The app logs it like other refused updates,
+  `Ende.autoUpdate: check failed: Auto-update: …`. Ship that release as a full
+  installer instead.
+- An entry without `bundleHash` is checked as before, with no guard.
+
+As with a library that was rolled back, the patch has already been downloaded
+when it's refused.
+
+Apps built before this release ignore `bundleHash`. Don't offer them a patch to
+a release that adds or changes bundled files; give them a full installer.
+
+Copy the printed hash rather than computing it. A script that writes manifests
+can compute it as the SHA-256 of a sequence of fields, each written as its
+length in bytes (a little-endian 64-bit integer) followed by its bytes:
+
+1. The tag `ende-desktop-bundle-v1`.
+2. Each resource, sorted by its `/`-separated destination compared as bytes:
+   `resource`, the destination, the file's contents.
+3. Each sidecar, sorted by name: `sidecar`, the name, the file name (`<name>`,
+   or `<name>.exe` on Windows), the file's contents. For a macOS target, a
+   sidecar with `entitlements` uses `sidecar+entitlements`, the name, the file
+   name, the entitlements file's contents, then the file's contents.
+
+Contents are the source files as configured, before signing.
+
 ## Update flow
 
 1. **Fetch manifest.** `GET <url>/latest.json`. On a non-2xx response, the check
@@ -230,7 +289,9 @@ against theirs and refuse every update from it, so those users are stranded.
    to the app's runtime dylib using the
    [`qbsdiff`](https://crates.io/crates/qbsdiff) crate. The patched bytes must
    hash to `targetSha256`. A library that was rolled back before (see below)
-   isn't staged again, even though its patch has been downloaded.
+   isn't staged again, even though its patch has been downloaded, and neither
+   is a patch whose [`bundleHash`](#resources-and-sidecars-bundlehash) doesn't
+   match the app (Ende NEXT_RELEASE+).
 6. **Stage the result.** Write the patched dylib as `<dylib>.update` next to the
    original. The running dylib is left untouched.
 7. **Fire `onUpdateReady`.**
@@ -296,8 +357,10 @@ shasum -a 256 patch-1.4.0-to-1.5.0.bin # the sha256 for the manifest entry
 shasum -a 256 new-dylib                # the targetSha256
 ```
 
-Then add the patch's `name`, `sha256` and `targetSha256` to `latest.json` and
-upload both the patch and the manifest to your release server.
+Then add the patch's `name`, `sha256` and `targetSha256`, and the `Bundle hash`
+that `ende desktop` printed for the new build as `bundleHash` (see
+[Resources and sidecars](#resources-and-sidecars-bundlehash)), to `latest.json`
+and upload both the patch and the manifest to your release server.
 
 For shipping multiple architectures (macOS arm64, Linux arm64 and x86_64),
 generate patches per-architecture. Either serve the right
@@ -309,7 +372,12 @@ keys and pick on the client:
 {
   "version": "1.5.0",
   "patches": {
-    "1.4.0": { "name": "patch-1.4.0-to-1.5.0.bin", "sha256": "<64-hex-chars>", "targetSha256": "<64-hex-chars>" }
+    "1.4.0": {
+      "name": "patch-1.4.0-to-1.5.0.bin",
+      "sha256": "<64-hex-chars>",
+      "targetSha256": "<64-hex-chars>",
+      "bundleHash": "<64-hex-chars>"
+    }
   }
 }
 ```
