@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-11
+last_modified: 2026-12-12
 title: "Web Platform APIs"
 description: "A guide to the Web Platform APIs available in Ende. Learn about fetch, events, workers, storage, and other web standard APIs, including implementation details and deviations from browser specifications."
 oldUrl:
@@ -1119,7 +1119,9 @@ Ed448 keys can be imported and exported in the `"raw"` (also `"raw-public"`),
 
 Ende implements the NIST post-quantum algorithms from the WICG
 [Modern Algorithms in the Web Cryptography API](https://wicg.github.io/webcrypto-modern-algos/)
-draft: ML-DSA and SLH-DSA signatures, and ML-KEM key encapsulation.
+draft: ML-DSA and SLH-DSA signatures, and ML-KEM key encapsulation. TLS
+connections use a post-quantum key exchange too; see
+[Post-quantum TLS](#post-quantum-tls).
 
 #### ML-DSA signatures
 
@@ -1250,6 +1252,18 @@ return the raw shared secret as an `ArrayBuffer` instead of importing it as a
 matches a private key, such as the encapsulation key of an ML-KEM decapsulation
 key. It works for every asymmetric algorithm, and the private key doesn't need
 to be extractable.
+
+#### Post-quantum TLS
+
+TLS connections use the hybrid X25519MLKEM768 key exchange, which combines
+X25519 with ML-KEM-768 (Ende 2026.12.12+). When both sides support it, traffic
+recorded today stays private even if a future quantum computer breaks X25519.
+This covers `fetch`, `WebSocket`, `Ende.connectTls`, `Ende.startTls`,
+`Ende.listenTls`, `Ende.serve` with a certificate, and QUIC connections.
+
+Ende offers X25519MLKEM768 first, as Chrome and Firefox do. If the other side
+doesn't support it, the handshake falls back to X25519, then to the NIST curves
+P-256 and P-384. There is nothing to configure.
 
 ### Spec deviations
 
