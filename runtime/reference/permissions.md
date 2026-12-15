@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-11
+last_modified: 2026-12-15
 title: "Permissions"
 description: "Reference for Ende's permission system: how the runtime sandbox works and how to grant or deny file system, network, environment, system, subprocess, FFI, and import access with the --allow and --deny flags."
 oldUrl:
@@ -194,21 +194,21 @@ inside it denies the operation. With `--allow-write --deny-write=data/d/secret`,
 while renaming a file elsewhere in `data/d` still works.
 
 A rename also needs read access to everything inside the old path (Ende
-NEXT_RELEASE+), or it would move denied files to a path you can read. A
+2026.12.07+), or it would move denied files to a path you can read. A
 `--deny-read` or `--ignore-read` rule for any path inside a directory denies
 renaming it. With `--allow-read --allow-write --deny-read=data/d/secret`, the
 same call throws
 `NotCapable: Requires read access to "data/d" and everything inside it, but a path inside it is denied`.
 
 `Ende.copyFile` copies only files. A source that isn't a regular file, such as a
-directory, throws a `TypeError` on every platform (Ende NEXT_RELEASE+).
+directory, throws a `TypeError` on every platform (Ende 2026.12.07+).
 
 > [!NOTE] Ende 2026.12.01
 >
 > `Ende.rename` used to check only the old path itself, so renaming a directory
 > could move a denied path out from under its rule. Upstream Deno still does.
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.07
 >
 > Earlier releases checked read access only for the old path itself, so
 > renaming a directory with read and write access to it moved the
@@ -240,15 +240,15 @@ explicit permissions, and sometimes is allowed by default:
   full list of files that are in this list can be printed using
   `ende info <entrypoint>`. This covers only files inside the project folder:
   importing a local file from outside it needs read access (Ende
-  NEXT_RELEASE+). See
+  2026.12.07+). See
   [Imports from outside the project folder](#imports-from-outside-the-project-folder).
 - A `--deny-read=<path>` rule refuses every import of that path, static or
-  dynamic, code or data (Ende NEXT_RELEASE+). So do `--ignore-read=<path>` and
+  dynamic, code or data (Ende 2026.12.07+). So do `--ignore-read=<path>` and
   a refused prompt for the path. A bare `--deny-read`, with no path, doesn't
   block imports from inside the project folder, code or data. Imports from
   outside it are refused, since they need read access.
 - Imports follow the [special file rules](#symbolic-links) of `Ende.readFile`
-  (Ende NEXT_RELEASE+): importing `/dev/stdin` or a Linux `/proc` file needs
+  (Ende 2026.12.07+): importing `/dev/stdin` or a Linux `/proc` file needs
   `-A`, and a link to `/proc/self/environ` needs `--allow-env`. On Windows an
   import must be a file on a disk, not a pipe or a device, even under `-A`. An
   import reads the file its check approved, as other file system calls do (see
@@ -290,7 +290,7 @@ explicitly granted read/write permissions.
 
 ### Imports from outside the project folder
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.07
 >
 > Earlier releases loaded any local file in the static module graph without
 > flags, wherever it was. Imported as text, bytes or JSON, that hands the
@@ -352,7 +352,7 @@ A remote module can't import local files at all, as before.
 
 ### Source lines in error messages
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.07
 >
 > Earlier releases read any local file a source map named, with no permission,
 > to show a line of it under an uncaught error. A map could print a line of a
@@ -387,7 +387,7 @@ was compiled with.
 
 ### Watching the file system
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.07
 >
 > Earlier releases reported every path under a watched folder, so a recursive
 > watch on a parent folder showed the names of the files in a denied folder
@@ -443,7 +443,7 @@ error: Uncaught (in promise) NotCapable: Requires read access to "real/secret.tx
 ```
 
 A deny or ignore rule also keeps covering where its path led when the program
-started (Ende NEXT_RELEASE+). Deleting or re-pointing `link` while the program
+started (Ende 2026.12.07+). Deleting or re-pointing `link` while the program
 runs doesn't lift `--deny-read=link` from `real`.
 
 This also covers symlinks you didn't create. On macOS, `/var` and `/tmp` are
@@ -451,7 +451,7 @@ symlinks into `/private`, so a rule written with one spelling now holds for a
 path written with the other.
 
 A symlink itself is judged by where it lives, not where it points (Ende
-NEXT_RELEASE+). With `--deny-read=real`, `Ende.lstat` and `Ende.readLink` of a
+2026.12.07+). With `--deny-read=real`, `Ende.lstat` and `Ende.readLink` of a
 link elsewhere that points into `real` still work, and `Ende.remove`,
 `Ende.rename` and `Ende.link` of such a link act on the link alone. A link that
 lives in a denied folder is denied however it is reached, and a deny rule naming
@@ -471,7 +471,7 @@ resolves to a sensitive system path, additional permissions are required:
 Creating symlinks with [`Ende.symlink()`](/api/ende/~/Ende.symlink/) requires
 both `--allow-read` and `--allow-write` with full access (not path-specific),
 because symlinks can point to arbitrary locations. The new link's own path is
-checked too (Ende NEXT_RELEASE+), so `--deny-write=d` refuses creating a link
+checked too (Ende 2026.12.07+), so `--deny-write=d` refuses creating a link
 inside `d`.
 
 > **Note**: Symlinks that already exist on the filesystem can be read through
@@ -481,7 +481,7 @@ inside `d`.
 
 ### Paths that change during a call
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.07
 >
 > New in this release.
 
@@ -552,7 +552,7 @@ A root never gives the code that opened it more access than it already has:
   write access:
   `NotCapable: Ende.Root.writeFile() needs a root opened with { write: true }; pass it to Ende.openRoot()`.
 - Renaming a directory under a root needs write access to everything inside it,
-  and read access too (Ende NEXT_RELEASE+), as with
+  and read access too (Ende 2026.12.07+), as with
   [`Ende.rename`](#file-system-access).
 
 A name that would resolve outside the root throws `Ende.errors.PathEscape`, a
@@ -882,7 +882,7 @@ ende run --deny-run script.ts
 An app built with [`ende desktop`](/runtime/reference/cli/desktop/) can run the
 executables it bundles under
 [`desktop.sidecars`](/runtime/desktop/configuration/#sidecars) only with a run
-grant that names each one, `sidecar:<name>` (Ende NEXT_RELEASE+):
+grant that names each one, `sidecar:<name>` (Ende 2026.12.12+):
 
 ```sh
 ende desktop --allow-run=sidecar:ffmpeg main.ts

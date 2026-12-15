@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-03
+last_modified: 2026-12-15
 title: "Modules"
 description: "Learn how Ende's ECMAScript module system works: importing local and third-party modules, import attributes, import maps, and supported import types such as Wasm and data URLs."
 oldUrl:
@@ -81,7 +81,7 @@ paths need `--allow-read` and remote URLs need `--allow-import`. See
 [Security](/runtime/fundamentals/security/) for details.
 
 Either way, importing a local file from outside the project folder needs
-`--allow-read` for its path (Ende NEXT_RELEASE+). The project folder is the
+`--allow-read` for its path (Ende 2026.12.07+). The project folder is the
 folder of your `ende.json` when it holds the main module, and otherwise the main
 module's folder. See
 [Imports from outside the project folder](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
@@ -188,7 +188,7 @@ loaded as part of the module graph and need no permission. Only a dynamic import
 whose specifier can't be analyzed, such as `import(base + "styles.css")`, reads
 the file at runtime and therefore requires read permission (`--allow-read`).
 
-Two rules apply to every import type, code or data (Ende NEXT_RELEASE+). A
+Two rules apply to every import type, code or data (Ende 2026.12.07+). A
 file from outside the project folder needs `--allow-read` for its path, and a
 `--deny-read=<path>` rule refuses any import of that path. So
 `ende run --deny-read=./secrets main.ts` can't load `./secrets/key.txt` with

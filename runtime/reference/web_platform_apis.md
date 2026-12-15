@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-12
+last_modified: 2026-12-15
 title: "Web Platform APIs"
 description: "A guide to the Web Platform APIs available in Ende. Learn about fetch, events, workers, storage, and other web standard APIs, including implementation details and deviations from browser specifications."
 oldUrl:
@@ -293,7 +293,7 @@ dependency which is frivolously accessing the `location` global.
 
 The [Web Storage API](/api/web/storage/) provides an API for storing string keys
 and values. Persisting data works similar to a browser, and each storage holds
-up to 10 MiB of keys and values, counted as UTF-8 bytes (Ende NEXT_RELEASE+;
+up to 10 MiB of keys and values, counted as UTF-8 bytes (Ende 2026.12.12+;
 before, the limit counted the database's own pages). A `setItem` that would go
 over it throws a `QuotaExceededError`. The global `sessionStorage` object only persists data for the current
 execution context, while `localStorage` persists data from execution to
@@ -864,7 +864,7 @@ console.log(new Uint8Array(hash));
 
 SHA-3 also works as the `hash` of `RSASSA-PKCS1-v1_5`, `RSA-PSS`, `RSA-OAEP`,
 `ECDSA`, `HMAC`, `HKDF`, and `PBKDF2` (`RSASSA-PKCS1-v1_5`, `RSA-PSS`, `ECDSA`,
-`HKDF`, and `PBKDF2` since Ende NEXT_RELEASE). Pass the algorithm name as the
+`HKDF`, and `PBKDF2` since Ende 2026.12.12). Pass the algorithm name as the
 `hash`:
 
 ```ts
@@ -876,7 +876,7 @@ const key = await crypto.subtle.generateKey(
 const signature = await crypto.subtle.sign("HMAC", key, data);
 ```
 
-JSON Web Keys have no `alg` names for SHA-3 (Ende NEXT_RELEASE+). Exporting an
+JSON Web Keys have no `alg` names for SHA-3 (Ende 2026.12.12+). Exporting an
 RSA key with a SHA-3 hash in the `"jwk"` format rejects with a
 `NotSupportedError`, so export it as `"spki"` or `"pkcs8"` instead. An `HMAC` key
 with a SHA-3 hash exports a JWK without `alg`. Importing a JWK whose `alg` is
@@ -969,7 +969,7 @@ const valid = await crypto.subtle.verify(params, key, mac, data);
 ```
 
 KMAC keys can be imported and exported in the `"raw-secret"` and `"jwk"`
-formats; `"raw"` rejects with a `NotSupportedError` (Ende NEXT_RELEASE+). Ende
+formats; `"raw"` rejects with a `NotSupportedError` (Ende 2026.12.12+). Ende
 stores KMAC keys as whole bytes, so a `length` that isn't a multiple of 8
 rejects with a `NotSupportedError`, as the draft asks of such implementations.
 
@@ -983,7 +983,7 @@ format with the `deriveBits` usage, then call `deriveBits`. The parameters are
 `BufferSource` (the salt). `secretValue` and `associatedData` are optional
 `BufferSource` values, and `version` is optional too; the only Argon2 version
 is 19 (`0x13`), and any other rejects with an `OperationError` (Ende
-NEXT_RELEASE+). The output length must be a multiple of 8 and at least 32 bits:
+2026.12.12+). The output length must be a multiple of 8 and at least 32 bits:
 
 ```ts
 const password = new TextEncoder().encode("correct horse battery staple");
@@ -1008,7 +1008,7 @@ const derived = await crypto.subtle.deriveBits(
 );
 ```
 
-Since Ende NEXT_RELEASE, importing an Argon2 key in the `"raw"` format rejects
+Since Ende 2026.12.12, importing an Argon2 key in the `"raw"` format rejects
 with a `NotSupportedError`, and importing one as extractable rejects with a
 `SyntaxError`, as for `HKDF` and `PBKDF2` keys. `deriveKey` can derive an
 Argon2 key from another key, such as an `X25519` shared secret.
@@ -1060,7 +1060,7 @@ bits. `encrypt` and `decrypt` take a nonce of 6 to 15 bytes as `iv`, optional
 default). See [Spec deviations](#spec-deviations-2) for why shorter nonces are
 rejected. AES-OCB keys can be imported and exported in the `"raw-secret"` and
 `"jwk"` formats; `"raw"` rejects with a `NotSupportedError` (Ende
-NEXT_RELEASE+):
+2026.12.12+):
 
 ```ts
 const key = await crypto.subtle.generateKey(
@@ -1078,7 +1078,7 @@ const ciphertext = await crypto.subtle.encrypt(
 
 ### Ed448
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.12
 >
 > Ed448 is new in this release.
 
@@ -1152,7 +1152,7 @@ const valid = await crypto.subtle.verify(
 console.log(valid); // true
 ```
 
-`sign` and `verify` accept an optional `context` (Ende NEXT_RELEASE+), a
+`sign` and `verify` accept an optional `context` (Ende 2026.12.12+), a
 `BufferSource` of at most 255 bytes that binds the signature to an
 application-specific value. The same `context` must be supplied to both calls,
 and both reject a longer one with an `OperationError`:
@@ -1274,12 +1274,12 @@ specifications on purpose:
   exists in every program and worker, even with `--location` set to an `http:`
   URL.
 - `AES-GCM` rejects 32- and 64-bit tags with an `OperationError` (Ende
-  NEXT_RELEASE+). NIST SP 800-38D (section 5.2.1.2 and Appendix C) allows them
+  2026.12.12+). NIST SP 800-38D (section 5.2.1.2 and Appendix C) allows them
   only under limits on message length and key use that a general-purpose API
   can't enforce. Tags of 96 to 128 bits work, with an `iv` of any length from 1
   byte.
 - `AES-CTR` rejects data that would repeat a counter block with an
-  `OperationError` (Ende NEXT_RELEASE+). With a `length` of _n_ counter bits, a
+  `OperationError` (Ende 2026.12.12+). With a `length` of _n_ counter bits, a
   call can encrypt or decrypt at most 2<sup>_n_</sup> blocks of 16 bytes; past
   that the counter wraps around and reuses the keystream (NIST SP 800-38A,
   Appendix B).
@@ -1288,17 +1288,17 @@ specifications on purpose:
   ([IACR ePrint 2023/326](https://eprint.iacr.org/2023/326)), and the `ocb3`
   crate Ende uses refuses them.
 - `Ed448` `verify` returns `false` when the public key or the signature's `R` is
-  a point of mixed order (Ende NEXT_RELEASE+), as it does for small-order
+  a point of mixed order (Ende 2026.12.12+), as it does for small-order
   points. The Secure Curves draft only rejects small-order points, and
   `Ed25519` follows it there, as the Web Platform Tests require.
 - RSA keys can be at most 16384 bits, the limit browsers use (Ende
-  NEXT_RELEASE+). `importKey` rejects a larger key with a `DataError`, and
+  2026.12.12+). `importKey` rejects a larger key with a `DataError`, and
   `generateKey` rejects a larger `modulusLength` with an `OperationError`.
 - `importKey` rejects an RSA public key whose public exponent _e_ is 1, even,
-  or 2<sup>33</sup> or more with a `DataError` (Ende NEXT_RELEASE+), as it
+  or 2<sup>33</sup> or more with a `DataError` (Ende 2026.12.12+), as it
   already did for private keys.
 - `importKey` rejects an RSA private key whose primes differ much in size with a
-  `DataError` (Ende NEXT_RELEASE+): the larger prime may be at most half the
+  `DataError` (Ende 2026.12.12+): the larger prime may be at most half the
   modulus length, rounded up. OpenSSL and `generateKey` always make primes of
   equal size, so this only affects keys built by hand.
 
@@ -1364,32 +1364,32 @@ file.close();
   the event passed to your listener and `navigator` instead.
 - `name` only holds the string you assign to it, since there is no browser
   window to name. As in browsers, the value is converted to a string, so
-  `name = 1` stores `"1"` (Ende NEXT_RELEASE+). In a worker, `name` is the
+  `name = 1` stores `"1"` (Ende 2026.12.12+). In a worker, `name` is the
   `name` option passed to the `Worker` constructor.
 - `isSecureContext` is always `true`: Ende has no insecure contexts, since
   every program runs with the permissions you grant it rather than with the
-  trust of a page's origin (Ende NEXT_RELEASE+).
+  trust of a page's origin (Ende 2026.12.12+).
 - `crossOriginIsolated` is always `true`, matching what Ende provides:
   `SharedArrayBuffer` and precise timers are always available, without the
   `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers a
   browser page needs. There are no other origins' documents in the process to
-  isolate from (Ende NEXT_RELEASE+).
+  isolate from (Ende 2026.12.12+).
 - `origin` is the origin of `location`: with `--location https://example.com`
   it's `"https://example.com"`, and without `--location` it's `"null"`. In a
   worker it's the origin of the worker's script URL, `"null"` for a `file:`
   URL. As in browsers, you can assign another value to it (Ende
-  NEXT_RELEASE+).
+  2026.12.12+).
 - `requestAnimationFrame` and `cancelAnimationFrame` aren't provided: there is
   no rendering to synchronize with. Use `setTimeout` instead.
 - The global object's prototype can't be changed:
   `Object.setPrototypeOf(globalThis, proto)` throws a `TypeError` unless
-  `proto` is already its prototype, as in browsers (Ende NEXT_RELEASE+). The
+  `proto` is already its prototype, as in browsers (Ende 2026.12.12+). The
   prototypes further up its chain, such as `Window.prototype` and
   `EventTarget.prototype`, can still be changed, which browsers don't allow.
 - Global functions such as `fetch`, `setTimeout` and `atob` check `this`, as
   in browsers: called on anything other than the global object, `undefined`
   or `null`, they throw a `TypeError`, and `fetch` and `createImageBitmap`
-  return a promise rejected with one (Ende NEXT_RELEASE+). So
+  return a promise rejected with one (Ende 2026.12.12+). So
   `({ fetch }).fetch(url)` fails; pass `fetch.bind(globalThis)` or
   `(input, init) => fetch(input, init)` instead.
 - In a worker, as in browsers, the members `WorkerGlobalScope` defines, and
@@ -1399,9 +1399,9 @@ file.close();
   `name`, `onmessage` and `onmessageerror`) are own properties, so
   `Object.hasOwn(self, "fetch")` is `false`. In the main program, where the
   global object is a `Window`, they're all own properties (Ende
-  NEXT_RELEASE+).
+  2026.12.12+).
 - `onrejectionhandled` is supported next to `onunhandledrejection`, on the main
-  global object and in workers (Ende NEXT_RELEASE+).
+  global object and in workers (Ende 2026.12.12+).
 - Many interfaces, such as `Response`, `Headers`, `ReadableStream`,
   `TextEncoder` and `BroadcastChannel`, are loaded the first time your program
   uses them, which keeps startup fast. Until you assign to one, it's an

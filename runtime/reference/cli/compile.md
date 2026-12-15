@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-11
+last_modified: 2026-12-15
 title: "ende compile"
 oldUrl:
   - /runtime/manual/tools/compile/
@@ -58,7 +58,7 @@ for its kind:
 - Deny flags given at compile time still apply.
 - `ENDE_ALLOW_RUN` names a [desktop app's sidecar](/runtime/reference/permissions/#desktop-app-sidecars)
   by its absolute path, as `Ende.sidecarPath()` returns it. A `sidecar:<name>`
-  entry stops the binary before it runs (Ende NEXT_RELEASE+):
+  entry stops the binary before it runs (Ende 2026.12.12+):
   `ENDE_ALLOW_RUN entry "sidecar:ffmpeg" is invalid: give the sidecar's path, as Ende.sidecarPath("ffmpeg") returns it`.
 
 This lets one build serve every host. For example, build a runner once with
@@ -266,7 +266,7 @@ ende compile --include calc.ts --include better_calc.ts main.ts
 
 ## Imports from outside the project folder
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.07
 >
 > Earlier releases embedded every local file in the module graph.
 

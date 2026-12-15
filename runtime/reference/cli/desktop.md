@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-11
+last_modified: 2026-12-15
 title: "ende desktop"
 openGraphLayout: "/open_graph/cli-commands.jsx"
 openGraphTitle: "ende desktop"
@@ -32,7 +32,7 @@ ende desktop --allow-read --allow-net main.ts
 
 Each executable the app bundles under `desktop.sidecars` needs a run grant of
 its own, `--allow-run=sidecar:<name>`, or `"sidecar:<name>"` in
-`compile.permissions.run` in `ende.json` with `-P` (Ende NEXT_RELEASE+). See
+`compile.permissions.run` in `ende.json` with `-P` (Ende 2026.12.12+). See
 [Desktop app sidecars](/runtime/reference/permissions/#desktop-app-sidecars).
 
 ## Backend
@@ -72,7 +72,7 @@ compiled binary. In `ende.json`, set icons with `desktop.app.icons` (see
 too (see [Compile config](/runtime/reference/ende_json/#compile-config)).
 Files the app must have on disk go in `desktop.resources`, and executables it
 runs in `desktop.sidecars` (see
-[Configuration](/runtime/desktop/configuration/#resources); Ende NEXT_RELEASE+).
+[Configuration](/runtime/desktop/configuration/#resources); Ende 2026.12.12+).
 
 ## Cross-compilation
 

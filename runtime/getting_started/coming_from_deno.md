@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-10
+last_modified: 2026-12-15
 title: Coming from Deno
 description: "Move a Deno project to Ende: what keeps working, what to rename, how to replace npm and Node imports, and which Deno features Ende removed."
 ---
@@ -201,12 +201,12 @@ that relied on them fails with `NotCapable` or a load error:
   points to `real`, `--deny-read=link` denies `real/secret.txt` too. On macOS
   that includes `/tmp` and `/var`, which are symlinks into `/private`. The rule
   keeps covering `real` when `link` is deleted or re-pointed (Ende
-  NEXT_RELEASE+). See
+  2026.12.07+). See
   [Symbolic links](/runtime/reference/permissions/#symbolic-links).
 - **Renaming a directory needs write access to all of it.** `Ende.rename` on a
   directory is denied when a `--deny-write` rule covers anything inside it, as
   a recursive `Ende.remove` already was. It needs read access to all of it too
-  (Ende NEXT_RELEASE+), so a `--deny-read` or `--ignore-read` rule inside it
+  (Ende 2026.12.07+), so a `--deny-read` or `--ignore-read` rule inside it
   also denies the rename. `Ende.copyFile` refuses a directory with a
   `TypeError`. See
   [File system access](/runtime/reference/permissions/#file-system-access).
@@ -218,14 +218,14 @@ that relied on them fails with `NotCapable` or a load error:
   when the redirect comes from the cache. See
   [Importing from the Web](/runtime/reference/permissions/#importing-from-the-web).
 - **Imports from outside the project folder need read access** (Ende
-  NEXT_RELEASE+). Deno loads any local file in the static module graph without
+  2026.12.07+). Deno loads any local file in the static module graph without
   flags. In Ende, importing a file from outside the folder of your `ende.json`
   (or the main module's folder), code or data, needs `--allow-read` for it, and
   a `--deny-read=<path>` rule refuses every import of that path. In a monorepo,
   put an `ende.json` in the folder that holds both, or grant `--allow-read` for
   the shared folder. See
   [Imports from outside the project folder](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
-- **Lint plugins run with no permissions** (Ende NEXT_RELEASE+). Deno runs them
+- **Lint plugins run with no permissions** (Ende 2026.12.07+). Deno runs them
   with read and env access. In Ende, a plugin gets only the name and text of the
   file being linted, in `ende lint` and in the language server. A local plugin
   must be inside the project folder, and it can import local files only as code
@@ -233,7 +233,7 @@ that relied on them fails with `NotCapable` or a load error:
   still work. See [Permissions](/runtime/reference/lint_plugins/#permissions) in
   the lint plugins guide.
 - **Errors show source lines only from files the program may read** (Ende
-  NEXT_RELEASE+). Deno reads any local file a source map names to show a line
+  2026.12.07+). Deno reads any local file a source map names to show a line
   of it under an uncaught error. Ende reads it only with read access, or from
   inside the project folder, and otherwise leaves the line out of the stack
   trace. Running transpiled code from `dist/` with maps that point at `../src`?
@@ -253,7 +253,7 @@ Ende is also stricter about where credentials and local traffic go:
   [Proxies](/runtime/reference/env_variables/#proxies).
 
 Web Crypto and the global object follow the web specs more closely (Ende
-NEXT_RELEASE+), which can break code written for Deno:
+2026.12.12+), which can break code written for Deno:
 
 - **SHA-3 keys have no JWK `alg` names.** Deno exports and imports the
   non-standard names `RS3-*`, `PS3-*`, `RSA-OAEP3-*` and `HS3-*`. In Ende,

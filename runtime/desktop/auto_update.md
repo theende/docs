@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-11
+last_modified: 2026-12-15
 title: "Auto-update"
 description: "Ship binary-diff updates to ende desktop apps with Ende.autoUpdate(): bsdiff patches, manifest polling, automatic rollback on failed launch."
 ---
@@ -37,14 +37,14 @@ Two pieces of configuration are required, and a third is strongly recommended:
      }
    }
    ```
-3. A `desktop.release.publicKey` in your `ende.json` (Ende NEXT_RELEASE+), the
+3. A `desktop.release.publicKey` in your `ende.json` (Ende 2026.12.07+), the
    key your update manifests are signed with. See
    [Signed manifests](#signed-manifests).
 
 All three are baked into the compiled binary. When `publicKey` is set, `version`
 must be ChronVer (`YYYY.MM.DD[.N]`) or semver, and `ende desktop` fails the
 build otherwise. When `baseUrl` is set without `publicKey`, `ende desktop` warns
-that the app will install unsigned updates (Ende NEXT_RELEASE+).
+that the app will install unsigned updates (Ende 2026.12.07+).
 
 The version is exposed at runtime as
 [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/):
@@ -89,13 +89,13 @@ Or pass a URL string for a single one-shot check on startup:
 Ende.autoUpdate("https://releases.example.com/my-app");
 ```
 
-| Option          | Type                        | Notes                                                                                                                                          |
-| --------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `url`           | `string`                    | Required if no `desktop.release.baseUrl` is set in `ende.json`. With a key built in, any URL other than `baseUrl` throws (Ende NEXT_RELEASE+). |
-| `interval`      | `number` (milliseconds)     | Poll interval. If omitted, only a single check is performed.                                                                                   |
-| `onUpdateReady` | `(version: string) => void` | Called once a patch is applied and staged for next launch.                                                                                     |
-| `onRollback`    | `(reason: string) => void`  | Called shortly after this call if the previous launch failed.                                                                                  |
-| `publicKey`     | `string`                    | Deprecated (Ende NEXT_RELEASE+): set `desktop.release.publicKey` instead. See [Signed manifests](#signed-manifests).                           |
+| Option          | Type                        | Notes                                                                                                                                        |
+| --------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `url`           | `string`                    | Required if no `desktop.release.baseUrl` is set in `ende.json`. With a key built in, any URL other than `baseUrl` throws (Ende 2026.12.07+). |
+| `interval`      | `number` (milliseconds)     | Poll interval. If omitted, only a single check is performed.                                                                                 |
+| `onUpdateReady` | `(version: string) => void` | Called once a patch is applied and staged for next launch.                                                                                   |
+| `onRollback`    | `(reason: string) => void`  | Called shortly after this call if the previous launch failed.                                                                                |
+| `publicKey`     | `string`                    | Deprecated (Ende 2026.12.07+): set `desktop.release.publicKey` instead. See [Signed manifests](#signed-manifests).                           |
 
 ## Manifest format
 
@@ -113,10 +113,10 @@ SHA-256 hash of the library the patch produces:
 }
 ```
 
-| Field     | Meaning                                                                                                                                                                                                                                                                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `version` | The latest available version. Compared with [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/).                                                                                                                                                                                                                                                                                           |
-| `patches` | Map of from-version → `{ name, sha256, targetSha256 }`. `name` is the patch filename relative to the manifest's URL; `sha256` is the lowercase hex SHA-256 of the patch bytes; `targetSha256` is the lowercase hex SHA-256 of the new version's runtime library, the file the patch produces. An entry can also carry a [`bundleHash`](#resources-and-sidecars-bundlehash) (Ende NEXT_RELEASE+). |
+| Field     | Meaning                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version` | The latest available version. Compared with [`Ende.desktopVersion`](/api/ende/~/Ende.desktopVersion/).                                                                                                                                                                                                                                                                                         |
+| `patches` | Map of from-version → `{ name, sha256, targetSha256 }`. `name` is the patch filename relative to the manifest's URL; `sha256` is the lowercase hex SHA-256 of the patch bytes; `targetSha256` is the lowercase hex SHA-256 of the new version's runtime library, the file the patch produces. An entry can also carry a [`bundleHash`](#resources-and-sidecars-bundlehash) (Ende 2026.12.12+). |
 
 Both hashes are **required**. The runtime refuses a patch whose bytes don't hash
 to `sha256`, so a tampered or truncated download is never applied. It then
@@ -184,7 +184,7 @@ so call it without one:
 Ende.autoUpdate({ interval: 60 * 60 * 1000 });
 ```
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.07
 >
 > `desktop.release.publicKey` is new, and the `publicKey` option of
 > `Ende.autoUpdate()` is deprecated. Without a key in `ende.json`, the option
@@ -200,7 +200,7 @@ ordered when both are ChronVer (`YYYY.MM.DD[.N]`, by date) or both are semver
 
 - A manifest for the same version does nothing.
 - A manifest for an older version is refused, so a replayed old manifest can't
-  downgrade the app (Ende NEXT_RELEASE+).
+  downgrade the app (Ende 2026.12.07+).
 - With a key built in, a manifest whose version the app can't order against its
   own is refused too: one in the other scheme, or in neither. Without a key, an
   update the app can't order is applied as before.
@@ -212,7 +212,7 @@ against theirs and refuse every update from it, so those users are stranded.
 
 ### Resources and sidecars (`bundleHash`)
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.12
 >
 > `bundleHash` is new in this release.
 
@@ -274,7 +274,7 @@ Contents are the source files as configured, before signing.
 1. **Fetch manifest.** `GET <url>/latest.json`. On a non-2xx response, the check
    silently returns and waits for the next interval. Redirects are refused, and
    the runtime fetches with its own internal `fetch`, not the global one, which
-   the app's code can replace (Ende NEXT_RELEASE+).
+   the app's code can replace (Ende 2026.12.07+).
 2. **Compare versions.** If `manifest.version === Ende.desktopVersion`, nothing
    to do. Older versions are refused (see [Versions](#versions)).
 3. **Look up a patch.** `manifest.patches[Ende.desktopVersion]` →
@@ -284,14 +284,14 @@ Contents are the source files as configured, before signing.
 5. **Verify and apply.** When updates must be signed, the runtime verifies the
    manifest's signature in Rust, after the download and before anything is
    staged, and takes the patch hashes from the verified manifest (Ende
-   NEXT_RELEASE+). It checks the downloaded bytes against the manifest's
+   2026.12.07+). It checks the downloaded bytes against the manifest's
    `sha256` and refuses to continue on a mismatch, then applies the binary diff
    to the app's runtime dylib using the
    [`qbsdiff`](https://crates.io/crates/qbsdiff) crate. The patched bytes must
    hash to `targetSha256`. A library that was rolled back before (see below)
    isn't staged again, even though its patch has been downloaded, and neither
    is a patch whose [`bundleHash`](#resources-and-sidecars-bundlehash) doesn't
-   match the app (Ende NEXT_RELEASE+).
+   match the app (Ende 2026.12.12+).
 6. **Stage the result.** Write the patched dylib as `<dylib>.update` next to the
    original. The running dylib is left untouched.
 7. **Fire `onUpdateReady`.**
@@ -392,7 +392,7 @@ Ende.autoUpdate({
 
 With a key built in, the URL can't be chosen at runtime: build each
 architecture with its own `desktop.release.baseUrl` instead (Ende
-NEXT_RELEASE+).
+2026.12.07+).
 
 ## Where updates can apply
 

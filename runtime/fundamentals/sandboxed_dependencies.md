@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-06
+last_modified: 2026-12-15
 title: "Per-package permissions"
 description: "Run a dependency in a sandbox of its own with only the permissions you grant it in ende.json: isolate rules, what crosses the boundary, approval in ende.lock, and the limits of the sandbox."
 ---
@@ -228,7 +228,7 @@ When the app re-points a link that a grant names, the sandbox follows it.
 
 A grant whose path goes through a symlink whose target contains `..` gives a
 sandbox nothing, and neither does one through a link whose target can't be read
-or through more than 40 links (Ende NEXT_RELEASE+). This is checked each time
+or through more than 40 links (Ende 2026.12.07+). This is checked each time
 the grant is used, so it also holds when the app re-points a link later. It
 applies to `read` grants too, such as Homebrew's `/opt/homebrew/bin/<tool>`
 (a link to `../Cellar/...`) or a `node_modules/.bin/*` entry. Grant the real
@@ -426,7 +426,7 @@ you run or move it.
 
 A sandbox can't create symlinks, since `Ende.symlink()` needs unscoped read and
 write access, but it can move ones that exist. A move is judged by what it
-carries (Ende NEXT_RELEASE+). These rules apply to `Ende.rename`, `Ende.link`
+carries (Ende 2026.12.07+). These rules apply to `Ende.rename`, `Ende.link`
 and `Ende.Root.rename`:
 
 - Moving or hard-linking a symlink needs read and write access to where it will

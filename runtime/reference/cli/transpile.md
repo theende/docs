@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-10
+last_modified: 2026-12-15
 title: "ende transpile"
 command: transpile
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -92,7 +92,7 @@ ende transpile main.ts -o dist/main.js --source-map separate
 ```
 
 An uncaught error in the output shows the line from your original source only
-if the program could read it (Ende NEXT_RELEASE+): keep an `ende.json` in the
+if the program could read it (Ende 2026.12.07+): keep an `ende.json` in the
 folder that holds `dist/` and the sources, or grant `--allow-read` for them.
 Otherwise the stack trace points at the original file and position without the
 line. See
@@ -154,7 +154,7 @@ ende transpile src/*.ts --outdir dist --declaration
 When a declaration needs a type from a JSR package module that the file doesn't
 import, the `.d.ts` names that module with a `jsr:` specifier for the package
 export, pinned to the version that was type-checked, such as
-`import("jsr:@scope/pkg@1.2.3/sub").Foo` (Ende NEXT_RELEASE+). If the package
+`import("jsr:@scope/pkg@1.2.3/sub").Foo` (Ende 2026.12.12+). If the package
 doesn't export the module that declares the type, no `jsr:` specifier can reach
 it, and `ende transpile` stops with an error. Give the declaration that uses the
 type an explicit annotation with a type the package exports.
@@ -164,7 +164,7 @@ type an explicit annotation with a type the package exports.
 `--check` and `--declaration` load the modules your files import. As with
 `ende check`, remote modules can only come from the default hosts unless you
 pass `--allow-import` with the hosts to allow, and `--deny-import` refuses hosts
-(Ende NEXT_RELEASE+). See
+(Ende 2026.12.12+). See
 [Importing from the web](/runtime/reference/permissions/#importing-from-the-web).
 
 ```sh

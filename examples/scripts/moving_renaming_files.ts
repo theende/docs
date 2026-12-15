@@ -40,4 +40,4 @@ console.log(await Ende.readTextFile("./hello.txt"));
 // be writable. When the source is a directory, write access must also cover
 // everything inside it: a `--deny-write` rule for any path in the directory
 // denies the rename (Ende 2026.12.01+). So must read access: a `--deny-read`
-// rule for any path in the directory denies it too (Ende NEXT_RELEASE+).
+// rule for any path in the directory denies it too (Ende 2026.12.07+).

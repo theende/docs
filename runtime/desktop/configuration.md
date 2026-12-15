@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-11
+last_modified: 2026-12-15
 title: "Configuration"
 description: "Configure ende desktop in ende.json: app metadata and identifier, icons, deep-link URL schemes, backend selection, output paths, the initial window, error reporting, the auto-update server, and bundled resources and sidecars."
 ---
@@ -288,12 +288,12 @@ This is the **only** server URL the runtime polls automatically.
 [`Ende.autoUpdate()`](/api/ende/~/Ende.autoUpdate/) defaults to this URL, and
 can override it per call unless [`release.publicKey`](#releasepublickey) is
 set. Without `publicKey`, `ende desktop` warns that the app will install
-unsigned updates (Ende NEXT_RELEASE+).
+unsigned updates (Ende 2026.12.07+).
 
 ### `release.publicKey`
 
 The Ed25519 public key update manifests must be signed with, as standard padded
-base64 of the 32-byte key (Ende NEXT_RELEASE+). It's built into the app, and an
+base64 of the 32-byte key (Ende 2026.12.07+). It's built into the app, and an
 update is then staged only if its manifest is signed with this key and offers a
 newer version than the running app. `Ende.autoUpdate()` throws when it's passed
 a `url` or `publicKey` different from the ones set here. See
@@ -362,7 +362,7 @@ An invalid value fails `ende desktop`.
 
 ## `resources`
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.12
 >
 > `resources` and [`sidecars`](#sidecars) are new in this release.
 
@@ -479,7 +479,7 @@ be run. Ship those as [`resources`](#resources) and [`sidecars`](#sidecars).
 
 An app built with `ende desktop` finds its resources and sidecars with
 `Ende.resourceDir`, `Ende.resourcePath()` and `Ende.sidecarPath()` (Ende
-NEXT_RELEASE+):
+2026.12.12+):
 
 ```ts
 const defaults = JSON.parse(
@@ -521,9 +521,9 @@ error that names the key:
 - `release.publicKey` must decode to a 32-byte Ed25519 public key
   (`invalid "release.publicKey"`), and needs `release.baseUrl`
   (`"release.publicKey" needs "release.baseUrl"`). With it set, the top-level
-  `version` must be ChronVer or semver (Ende NEXT_RELEASE+).
+  `version` must be ChronVer or semver (Ende 2026.12.07+).
 - `resources` and `sidecars` are checked for every target the build makes,
-  before anything is downloaded (Ende NEXT_RELEASE+):
+  before anything is downloaded (Ende 2026.12.12+):
   - A glob must match at least one file
     (`"desktop.resources" entry "assets/*.jpg" matched no files`).
   - A destination can't be absolute or contain `..`

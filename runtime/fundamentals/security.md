@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-06
+last_modified: 2026-12-15
 title: "Security and permissions"
 description: "A guide to Ende's security model: secure-by-default execution, the permission sandbox, evaluating and executing untrusted code, and the permission broker. See the Permissions reference for the flags."
 ---
@@ -68,7 +68,7 @@ the key principles of Ende's security model:
   dependencies are exceptions (Ende 2026.12.01+): an extension's static graph
   may read local files only from its own folder, and a sandboxed dependency
   needs its own read permission for local files outside its folder. The app's
-  own graph has limits too (Ende NEXT_RELEASE+): a local file outside the
+  own graph has limits too (Ende 2026.12.07+): a local file outside the
   project folder, code or data, loads only with `--allow-read` for its path, and
   a `--deny-read=<path>` rule refuses every import of that path. See
   [the Permissions reference](/runtime/reference/permissions/#imports-from-outside-the-project-folder).
@@ -122,14 +122,14 @@ try {
 
 Error messages don't widen access either. An uncaught error shows a line of
 another file that a source map names only if the program could read that file
-(Ende NEXT_RELEASE+). See
+(Ende 2026.12.07+). See
 [Source lines in error messages](/runtime/reference/permissions/#source-lines-in-error-messages).
 Neither do file system events: `Ende.watchFs` leaves out paths the program may
-not read (Ende NEXT_RELEASE+). See
+not read (Ende 2026.12.07+). See
 [Watching the file system](/runtime/reference/permissions/#watching-the-file-system).
 Nor does a path that changes while a call uses it: a file system call or an
 import acts only on the file or folder its check approved, and a path that keeps
-changing is refused (Ende NEXT_RELEASE+). See
+changing is refused (Ende 2026.12.07+). See
 [Paths that change during a call](/runtime/reference/permissions/#paths-that-change-during-a-call).
 
 When stdin and stderr are both terminals and you have not passed a flag, Ende

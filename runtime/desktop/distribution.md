@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-11
+last_modified: 2026-12-15
 title: "Distribution"
 description: "Cross-compile a ende desktop app for macOS, Windows, and Linux from one machine, and produce per-platform output formats: .app, .dmg, .exe directory, AppImage."
 ---
@@ -169,7 +169,7 @@ cross-compile from any host (only the target must be Linux).
 The files of [`desktop.resources`](/runtime/desktop/configuration/#resources)
 and the executables of
 [`desktop.sidecars`](/runtime/desktop/configuration/#sidecars) go into every
-output format, the installers included (Ende NEXT_RELEASE+):
+output format, the installers included (Ende 2026.12.12+):
 
 | Layout                         | Resources                                    | Sidecars                                            |
 | ------------------------------ | -------------------------------------------- | --------------------------------------------------- |
@@ -180,7 +180,7 @@ output format, the installers included (Ende NEXT_RELEASE+):
 
 The `.deb`, `.rpm`, `.AppImage` and `--compress` outputs mark the launcher and
 the sidecars executable whatever the build host, so a Linux package built on
-Windows runs as it is (Ende NEXT_RELEASE+; a launcher built on Windows used to
+Windows runs as it is (Ende 2026.12.12+; a launcher built on Windows used to
 ship without its executable bit). In an app directory built on macOS or Linux,
 sidecars get mode `0755`.
 
@@ -354,7 +354,7 @@ with the identifier `<bundle_id>.<name>`, and each Mach-O file under
 `Contents/Resources`, such as a library loaded with
 [`Ende.dlopen()`](/api/ende/~/Ende.dlopen/), as `<bundle_id>.<file stem>`
 (`com.example.myapp.libfoo.1` for `libfoo.1.dylib`), since notarization refuses
-unsigned code (Ende NEXT_RELEASE+). This replaces any signature they came with.
+unsigned code (Ende 2026.12.12+). This replaces any signature they came with.
 With a real identity they run under the Hardened Runtime too.
 
 Sidecars don't get the app's entitlements. Give one its own with

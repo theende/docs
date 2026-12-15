@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-06
+last_modified: 2026-12-15
 title: "Extensions"
 description: "Run a plugin in a sandbox of its own: declare it in ende.json with the permissions it gets, import it with extension:, approve changes in ende.lock, and know what an extension can't do."
 ---
@@ -253,7 +253,7 @@ for the full list, which applies to extensions too. So do the rules for
 [grants and symlinks](/runtime/fundamentals/sandboxed_dependencies/#grants-and-symlinks)
 and for
 [moving links and folders](/runtime/fundamentals/sandboxed_dependencies/#moving-links-and-folders)
-(Ende NEXT_RELEASE+).
+(Ende 2026.12.07+).
 
 ## Approving changes
 

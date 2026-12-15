@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-03
+last_modified: 2026-12-15
 title: "Lint Plugins"
 description: "Guide to creating and using custom lint plugins in Ende. Learn how to write custom lint rules, use selectors for AST matching, implement fixes, and test your plugins using Ende's lint plugin API."
 ---
@@ -84,7 +84,7 @@ export default plugin;
 
 ## Permissions
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2026.12.07
 >
 > Earlier releases ran lint plugins with read and environment access, and
 > loaded local plugins and their imports from anywhere. Upstream Deno still
