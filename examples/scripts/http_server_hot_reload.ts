@@ -3,21 +3,34 @@
  * @difficulty beginner
  * @tags cli
  * @run -N --watch-hmr <url>
- * @resource {https://docs.ende.sh/runtime/run/watch_mode/} Doc: Watch mode
+ * @resource {https://docs.ende.sh/runtime/run/hmr/} Doc: Hot module replacement
  * @resource {/examples/http_server} Example: HTTP Server: Hello world
  * @group Network
  *
- * Restarting a server by hand after every edit gets old fast. The
- * `--watch-hmr` flag hot-replaces changed modules inside the running
- * process, so the server keeps serving while you edit.
+ * Restarting a server by hand after every edit gets old fast. With the
+ * `--watch-hmr` flag, a program can replace its changed modules while it
+ * runs, and keep its state.
  */
 
-// Nothing in the code needs to change; this is a plain HTTP server.
+// The previous copy of this module leaves the count in `data`, see below.
+let requests: number = import.meta.hot?.data.requests ?? 0;
+
 function handler(_req: Request): Response {
-  return new Response("Hello, World!");
+  return new Response(`Hello, World! (${++requests})\n`);
 }
 
-Ende.serve(handler);
+const server = Ende.serve(handler);
+
+// `import.meta.hot` only exists when hot module replacement is on.
+if (import.meta.hot) {
+  // Run this module again when it changes, instead of restarting the process.
+  import.meta.hot.accept();
+  // Before that, hand over the count and free the port for the new copy.
+  import.meta.hot.dispose(async (data) => {
+    data.requests = requests;
+    await server.shutdown();
+  });
+}
 
 // Run it with the `--watch-hmr` flag:
 //
@@ -25,22 +38,11 @@ Ende.serve(handler);
 //   HMR Process started.
 //   Listening on http://0.0.0.0:8000/
 //
-// Edit the response text and save. The module is swapped in place, without
-// a restart, and the next request already returns the new text:
+// Edit the response text and save. The next request returns the new text, and
+// the count goes on:
 //
 //   HMR Replaced changed module file:///.../server.ts
 //
-// When a change cannot be hot-replaced, the process restarts
-// automatically, so you never serve stale code.
-
-// The plain `--watch` flag is the simpler variant: it always restarts the
-// whole process on every change. Use it when you want a clean slate, for
-// example to rerun module-level setup.
-
-// By default every local file the server imports is watched. To watch
-// extra paths, like templates or static assets, list them explicitly:
-//
-//   ende run --watch-hmr=static/ -N server.ts
-
-// The `--watch` flag also works with ende serve, ende test, and most other
-// subcommands.
+// Without the `accept()` call, the process restarts on every change. That is
+// also what the simpler `--watch` flag does, which works with ende serve,
+// ende test, and most other subcommands.

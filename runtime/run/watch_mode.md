@@ -1,7 +1,7 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-27
 title: "Watch mode and HMR"
-description: "Ende's built-in file watcher: re-run code on change with --watch, control what gets watched, and hot-replace modules with --watch-hmr."
+description: "Ende's built-in file watcher: re-run code on change with --watch, control what gets watched, and replace modules without a restart."
 ---
 
 Ende has a built-in file watcher, so you don't need `nodemon` or any other
@@ -49,10 +49,9 @@ ende run --watch --watch-exclude='*.js' main.ts
 
 ## Hot module replacement
 
-`ende run` also supports the `--watch-hmr` flag, which hot-replaces changed
-modules in the running process instead of restarting it. This keeps your
-application's state across edits. If hot replacement fails, the process falls
-back to a full restart.
+`ende run` also supports the `--watch-hmr` flag. It lets your program replace
+changed modules while it keeps running, so its state survives an edit. If the
+program can't do that for a change, it restarts, as with `--watch`.
 
 ```shell
 ende run --watch-hmr main.ts
@@ -65,6 +64,17 @@ Because this is such a common development workflow,
 ```shell
 ende watch main.ts
 ```
+
+A program has to say which updates it can handle (Ende NEXT_RELEASE+). For
+example, a module that can simply run again accepts its own updates:
+
+```ts
+import.meta.hot?.accept();
+```
+
+Without such a call, every change restarts the program. See
+[Hot module replacement](/runtime/run/hmr/) for how to keep state, clean up, and
+accept updates of imported modules.
 
 ### Editors with atomic save
 

@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-10-20
+last_modified: 2026-12-27
 title: "ende watch"
 command: watch
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -10,8 +10,10 @@ description: "Run a program in watch mode with hot module replacement"
 The `ende watch` command runs a program and reloads it when its source files
 change. It is a shorthand for
 [`ende run --watch-hmr`](/runtime/reference/cli/run/): the program runs with hot
-module replacement enabled, so on a change Ende swaps the updated modules in
-place where it can instead of doing a full restart.
+module replacement enabled. On a change, Ende replaces the updated modules in
+the running program if it accepts that through `import.meta.hot`, and restarts
+the program otherwise (Ende NEXT_RELEASE+). See
+[Hot module replacement](/runtime/run/hmr/).
 
 ## Usage
 

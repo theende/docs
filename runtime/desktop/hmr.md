@@ -1,89 +1,101 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-27
 title: "Hot module replacement"
-description: "ende desktop --hmr keeps the runtime and rendering backend alive across edits, hot-swapping changed modules into the running app with V8."
+description: "ende desktop --hmr replaces changed modules in the running app through import.meta.hot, and rebuilds and relaunches the app when that isn't possible."
 ---
 
 ```sh
 ende desktop --hmr main.ts
 ```
 
-`--hmr` enables hot module replacement during development: a file watcher plus
-V8's `Debugger.setScriptSource`. The Ende runtime and the rendering backend
-(CEF, WebView, …) stay alive across changes. There is no full restart and no
-webview teardown.
+`--hmr` watches your source files during development. When a module that the app
+has loaded changes, the app gets to replace it while it keeps running. If it
+can't, Ende rebuilds and relaunches the app for you.
 
-## How it works
+> [!NOTE] Ende NEXT_RELEASE
+>
+> Earlier releases patched changed functions in place with V8's
+> `Debugger.setScriptSource`, which V8 has removed. An app now has to accept
+> updates with `import.meta.hot`, or it is relaunched on every change. In
+> return, changes that used to need a restart by hand, such as a new import, are
+> picked up automatically.
 
-`--hmr` watches your source files and uses V8's `Debugger.setScriptSource` to
-hot-swap modules into the running isolate.
+## Keep the app running
+
+A module says which updates it can handle with `import.meta.hot`:
+
+```ts title="greet.ts"
+export function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+```
 
 ```ts title="main.ts"
-Ende.serve((req) => {
-  return new Response("hello world");
-});
+import { greet } from "./greet.ts";
+
+let current = greet;
+let requests = 0;
+
+Ende.serve(() => new Response(`${current("World")} (${++requests})`));
+
+if (import.meta.hot) {
+  import.meta.hot.accept("./greet.ts", (mod) => {
+    if (mod) current = mod.greet;
+  });
+}
 ```
 
-```sh
-ende desktop --hmr main.ts
-```
+Change the greeting and save. The process, its windows, the server and
+`requests` all stay. Every open window then reloads its page, so it fetches from
+the new code.
 
-Edit `main.ts` (change the response body, add a route) and the change applies on
-save. The runtime does not restart and the listening socket stays bound. After a
-change is applied, every open window reloads its page, so it fetches from the
-new code.
+[Hot module replacement](/runtime/run/hmr/) explains the API: how to keep state
+in a module that is replaced itself, and how to clean up its timers and servers.
+It works the same in `ende watch`.
 
-Only modules the Ende runtime has loaded are hot-swapped. A change to any other
-file in the project (HTML, CSS, or scripts that only the page loads) doesn't
-trigger anything; reload the window yourself to see it.
+In a packaged app `import.meta.hot` is `undefined`, so check it before use as
+above.
 
-### What persists across reloads
+## When the app is rebuilt
 
-`Debugger.setScriptSource` replaces the **code** of a function with new code.
-Live values stay the same:
+If nothing accepts an update, Ende builds the app again while the old one keeps
+running, then stops the old one and launches the new one. State that only lives
+in memory is lost. This also happens when:
 
-- Module-level state (top-level `let`, top-level `Map`, etc.) is preserved.
-- Open file handles, network connections, child processes: all preserved.
-- The HTTP listener is preserved.
-- Timers and intervals keep firing on their original schedule unless you
-  `clearTimeout` / `clearInterval` them.
+- A file was removed.
+- A worker uses the file, or it is imported as data: JSON, text, bytes or Wasm.
+- The new code imports a file that isn't part of the app yet.
+- The module isn't embedded in the app, such as one that a framework's dev
+  server loads or that an import map resolves.
+- The compiler options can't be told from the nearest `ende.json`, because a
+  flag or a workspace root sets some.
+- The main module hasn't finished yet, because it awaits something at the top
+  level.
 
-### What changes on the next call
+If the build fails, the old app keeps running and the error is printed. Save
+again to retry.
 
-The replaced functions execute their new bodies the next time they are called.
-So:
+## Errors in new code
 
-- A request handler change takes effect on the next request.
-- A timer callback change takes effect on the next firing.
-- An event listener change takes effect on the next event.
+If the new code has a syntax error or throws while it loads, the error is
+printed in the terminal and the app keeps its old code. Save a fixed version to
+try again. After an error while loading, you may have to
+[restart by hand](/runtime/run/hmr/#errors).
 
-### What HMR cannot do
+## What isn't tracked
 
-`Debugger.setScriptSource` has limits. It cannot replace:
-
-- Top-level statements that have already executed (a `console.log` at module
-  scope only runs when the module is first loaded).
-- The signature of a class, such as adding fields or changing constructors. The
-  class declaration is replaced; existing instances keep their old shape.
-- The set of imports. Adding a new `import` line requires a full reload.
-
-When V8 rejects a change because it changes a module's imports, exports, or
-top-level `let` / `const` declarations, the runtime keeps running the old code.
-`--hmr` logs an error and reloads the open windows, which still get the old code
-from the server. Stop and start `ende desktop --hmr` to pick up such a change.
-Deleting a module the runtime has loaded also reloads the windows.
-
-Any other failure, such as a syntax error in the edited file or a change V8
-refuses for another reason, is logged and nothing reloads. The runtime keeps the
-old code until a later save succeeds.
+- **Files the app doesn't import.** A change to HTML, CSS or scripts that only
+  the page loads does nothing: reload the window to see it. The same goes for
+  files the app reads itself, for example with `Ende.readTextFile`: if it reads
+  them only once, restart it by hand.
+- **The frontend of a framework project.** The framework's own dev server
+  reloads that.
 
 ## Limitations and caveats
 
 - `--hmr` is for development only. It packages nothing: it builds a throwaway
   library under `<ENDE_DIR>/desktop/` and runs it, so there is nothing to ship.
   Build without `--hmr` to make the app.
-- Source maps are required for accurate line numbers in stack traces after a hot
-  swap. They are emitted by default; do not disable them in your bundler config.
-- HMR cooperates with `--inspect` (see [DevTools](/runtime/desktop/devtools/)).
-  You can attach a debugger to a running `--hmr` session and step through
-  newly-swapped code.
+- Old copies of replaced modules stay in memory until the app restarts.
+- `--hmr` works together with `--inspect` (see
+  [DevTools](/runtime/desktop/devtools/)).

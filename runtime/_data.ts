@@ -33,6 +33,10 @@ export const sidebar = [
           {
             title: "Watch mode and HMR",
             href: "/runtime/run/watch_mode/"
+          },
+          {
+            title: "Hot module replacement",
+            href: "/runtime/run/hmr/"
           }
         ]
       },

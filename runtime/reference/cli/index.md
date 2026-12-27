@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-11-30
+last_modified: 2026-12-27
 title: "Ende CLI Subcommands"
 oldUrl: "/runtime/reference/cli/all_commands"
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -18,8 +18,8 @@ below for more information on each subcommand.
 - [ende task](/runtime/reference/cli/task/) - run a task
 - [ende repl](/runtime/reference/cli/repl/) - starts a read-eval-print-loop
 - [ende eval](/runtime/reference/cli/eval/) - evaluate provided script
-- [ende watch](/runtime/reference/cli/watch/) - run a program, hot-replacing
-  modules on change
+- [ende watch](/runtime/reference/cli/watch/) - run a program, and
+  update or restart it on change
 
 ## Dependency management
 
