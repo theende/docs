@@ -64,6 +64,8 @@ in memory is lost. This also happens when:
 
 - A file was removed.
 - A worker uses the file, or it is imported as data: JSON, text, bytes or Wasm.
+- The new code fails because an address is in use, for example by a server that
+  an older copy of the module started.
 - The new code imports a file that isn't part of the app yet.
 - The module isn't embedded in the app, such as one that a framework's dev
   server loads or that an import map resolves.
@@ -79,8 +81,7 @@ again to retry.
 
 If the new code has a syntax error or throws while it loads, the error is
 printed in the terminal and the app keeps its old code. Save a fixed version to
-try again. After an error while loading, you may have to
-[restart by hand](/runtime/run/hmr/#errors).
+try again.
 
 ## What isn't tracked
 
