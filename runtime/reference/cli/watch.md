@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-27
+last_modified: 2027-01-01
 title: "ende watch"
 command: watch
 openGraphLayout: "/open_graph/cli-commands.jsx"
@@ -12,7 +12,7 @@ change. It is a shorthand for
 [`ende run --watch-hmr`](/runtime/reference/cli/run/): the program runs with hot
 module replacement enabled. On a change, Ende replaces the updated modules in
 the running program if it accepts that through `import.meta.hot`, and restarts
-the program otherwise (Ende NEXT_RELEASE+). See
+the program otherwise (Ende 2027.01.01+). See
 [Hot module replacement](/runtime/run/hmr/).
 
 ## Usage

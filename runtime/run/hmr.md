@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-27
+last_modified: 2027-01-01
 title: "Hot module replacement"
 description: "Replace changed modules in a running program with import.meta.hot: accept updates, keep state, clean up, and know when Ende restarts instead."
 ---
@@ -9,7 +9,7 @@ keeps running and keeps its state. The program decides which updates it can
 handle, with `import.meta.hot`: the same API as in
 [Vite](https://vite.dev/guide/api-hmr). Deno doesn't have it.
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2027.01.01
 >
 > `import.meta.hot` is new in this release. Before it, V8 patched changed
 > functions in place and programs needed no code for that. V8 has removed that

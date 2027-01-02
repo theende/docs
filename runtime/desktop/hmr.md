@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-27
+last_modified: 2027-01-01
 title: "Hot module replacement"
 description: "ende desktop --hmr replaces changed modules in the running app through import.meta.hot, and rebuilds and relaunches the app when that isn't possible."
 ---
@@ -12,7 +12,7 @@ ende desktop --hmr main.ts
 has loaded changes, the app gets to replace it while it keeps running. If it
 can't, Ende rebuilds and relaunches the app for you.
 
-> [!NOTE] Ende NEXT_RELEASE
+> [!NOTE] Ende 2027.01.01
 >
 > Earlier releases patched changed functions in place with V8's
 > `Debugger.setScriptSource`, which V8 has removed. An app now has to accept

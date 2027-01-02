@@ -1,5 +1,5 @@
 ---
-last_modified: 2026-12-27
+last_modified: 2027-01-01
 title: "Watch mode and HMR"
 description: "Ende's built-in file watcher: re-run code on change with --watch, control what gets watched, and replace modules without a restart."
 ---
@@ -65,7 +65,7 @@ Because this is such a common development workflow,
 ende watch main.ts
 ```
 
-A program has to say which updates it can handle (Ende NEXT_RELEASE+). For
+A program has to say which updates it can handle (Ende 2027.01.01+). For
 example, a module that can simply run again accepts its own updates:
 
 ```ts
